@@ -20,11 +20,18 @@ except ImportError as exc:
 
 def parse_data_line(line: str) -> dict[str, float]:
     parts = line.strip().split(",")
-    if len(parts) < 13 or parts[0] != "T":
+    if len(parts) >= 15 and parts[0] == "I" and parts[2] == "T":
+        values: dict[str, float] = {
+            "imu_id": float(parts[1]),
+            "timestamp_ms": float(parts[3]),
+        }
+        idx = 4
+    elif len(parts) >= 13 and parts[0] == "T":
+        values = {"imu_id": 0.0, "timestamp_ms": float(parts[1])}
+        idx = 2
+    else:
         raise ValueError("not a LuxGlove data line")
 
-    values: dict[str, float] = {"timestamp_ms": float(parts[1])}
-    idx = 2
     while idx < len(parts):
         tag = parts[idx]
         if tag == "Q0":
@@ -62,6 +69,7 @@ def main() -> int:
 
     fieldnames = [
         "host_time_s",
+        "imu_id",
         "timestamp_ms",
         "qx",
         "qy",
@@ -83,7 +91,7 @@ def main() -> int:
     try:
         with serial.Serial(args.port, args.baud, timeout=1) as ser:
             print(f"# opened {args.port} at {args.baud}")
-            print("# press Ctrl-C to stop; type c/d/r then Enter to send a command")
+            print("# press Ctrl-C to stop; type 0/1/2/3/c/d/r/s then Enter to send a command")
             while True:
                 if sys.stdin in select.select([sys.stdin], [], [], 0)[0]:
                     cmd = sys.stdin.readline().strip()
@@ -107,7 +115,7 @@ def main() -> int:
 
                 row["host_time_s"] = time.time()
                 print(
-                    "t={timestamp_ms:9.0f} q=({qx:+.4f},{qy:+.4f},{qz:+.4f},{qw:+.4f}) "
+                    "imu={imu_id:.0f} t={timestamp_ms:9.0f} q=({qx:+.4f},{qy:+.4f},{qz:+.4f},{qw:+.4f}) "
                     "ypr=({yaw_deg:+7.2f},{pitch_deg:+7.2f},{roll_deg:+7.2f}) "
                     "status={status:.0f}".format(**row)
                 )

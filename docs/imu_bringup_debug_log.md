@@ -438,3 +438,135 @@ USB-TTL GND         -> STM32 GND
 - 当前 SPI 模式必须保持 `PS0=3.3V` 且 `PS1=3.3V`。
 - 后续如果重新插线或换面包板，优先用万用表量模块侧 `PS0/PS1`，不要只看电源排。
 - 下一步可以进行单手指姿态验证：静止观察数值稳定性，弯曲/旋转传感器时观察 `YPR` 是否随动作变化。
+
+## 2026-05-19 四个 BNO085 同接后的扫描测试
+
+硬件目标：
+
+- 4 个 BNO085 共用 SPI：
+
+```text
+SCK  -> PA5
+MISO -> PA6
+MOSI -> PA7
+RST  -> PA8
+3V3 / GND 共用
+PS0/WAKE -> 3V3
+PS1      -> 3V3
+```
+
+- 每个 IMU 独立 `CS` 和 `INT`：
+
+```text
+IMU0 CS=PA0 INT=PB0
+IMU1 CS=PA1 INT=PB1
+IMU2 CS=PA2 INT=PB10
+IMU3 CS=PA3 INT=PB11
+```
+
+固件备份：
+
+- 已保留单 IMU 可用版本：
+
+```text
+firmware_backups/finger_imu_firmware_single_imu_2026-05-19.ino
+```
+
+4 路扫描固件说明：
+
+- 当前主固件 `finger_imu_firmware/finger_imu_firmware.ino` 已改为 4 路 SPI 扫描/单路选择调试版。
+- 启动时执行 `scanImus()`，逐个尝试初始化 `IMU0` 到 `IMU3`。
+- 串口命令：
+
+```text
+0/1/2/3 = 激活指定 IMU
+c       = 对当前 IMU 设零点
+d       = 开关 verbose 输出
+r       = 重置当前 IMU
+s       = 重新扫描 4 个 IMU
+```
+
+重要限制：
+
+- 当前使用的 Adafruit BNO08x Arduino 库内部把 `SPI device`、`INT pin`、`RESET pin` 和 SH2 会话做成全局单例。
+- 因此不能简单创建 4 个 `Adafruit_BNO08x` 对象来同时稳定读取 4 路。
+- 当前固件先用于确认 4 颗硬件是否都能被 SPI 识别；真正同时输出 4 路姿态需要后续改成多实例 BNO08x 驱动，或重构底层 SH2/SHTP 会话。
+
+编译命令：
+
+```bash
+arduino-cli --config-file /tmp/arduino-config/arduino-cli.yaml compile --fqbn STMicroelectronics:stm32:GenF1:pnum=BLUEPILL_F103C8 finger_imu_firmware/
+```
+
+编译结果：
+
+```text
+Sketch uses 34564 bytes (52%) of program storage space. Maximum is 65536 bytes.
+Global variables use 4476 bytes (21%) of dynamic memory, leaving 16004 bytes for local variables. Maximum is 20480 bytes.
+```
+
+烧录命令：
+
+```bash
+arduino-cli --config-file /tmp/arduino-config/arduino-cli.yaml upload --fqbn STMicroelectronics:stm32:GenF1:pnum=BLUEPILL_F103C8,upload_method=OpenOCDSTLink finger_imu_firmware/
+```
+
+重新扫描命令：
+
+```bash
+python3 -c 'import serial,time; ser=serial.Serial("/dev/ttyUSB0",115200,timeout=0.2); ser.reset_input_buffer(); ser.write(b"s"); end=time.time()+14; print("# sent s");
+while time.time()<end:
+    line=ser.readline().decode("utf-8","replace").strip()
+    if not line: continue
+    if line.startswith("#") or line.startswith("ERR") or "scan" in line:
+        print(line)
+ser.close()'
+```
+
+扫描结果：
+
+```text
+# scan_start
+# activate,I,0
+ERR,bno085_not_found,I,0
+# activate,I,1
+ERR,bno085_not_found,I,1
+# activate,I,2
+ERR,bno085_not_found,I,2
+# activate,I,3
+ERR,bno085_not_found,I,3
+# scan_result,I0=0,I1=0,I2=0,I3=0
+ERR,no_imu_online
+```
+
+交叉验证：
+
+- 为排除 4 路扫描固件本身的问题，临时烧录单 IMU 备份固件，只测试原先可用的 `PA0/PB0` 这一路。
+- 在 4 个 IMU 仍全部接在 SPI 总线上的情况下，单 IMU 固件也输出：
+
+```text
+ERR,bno085_not_found
+```
+
+阶段结论：
+
+- 新增 3 个 IMU 接上后，原先已验证成功的 IMU0 也无法被识别。
+- 这说明当前故障优先怀疑硬件总线/供电/接口模式，而不是 4 路扫描固件本身。
+
+下一步硬件排查顺序：
+
+1. 4 个 IMU 都接着、系统上电时，用万用表量每个模块侧：
+
+```text
+3V3 ~= 3.3V
+GND 共地
+PS0/WAKE = 3.3V
+PS1      = 3.3V
+CS       空闲时应接近 3.3V
+RST      空闲时应接近 3.3V
+```
+
+2. 优先检查新接的 3 个 IMU 是否有任意一个未进入 SPI 模式。如果某个模块 `PS0/PS1` 不对，它的 `SDA/MISO/TX` 可能以 UART/I2C 方式占用共享线，导致整条 MISO 总线失效。
+3. 若电压都正确，建议保留 4 个模块的 `3V3/GND/PS0/PS1/RST/SCK/MOSI/CS/INT`，先断开 `IMU1-IMU3` 的 `MISO`，只保留 `IMU0 MISO -> PA6`，验证 IMU0 是否恢复。
+4. 如果 IMU0 恢复，再逐个接回 `IMU1 MISO`、`IMU2 MISO`、`IMU3 MISO`，找到拉坏 MISO 总线的那一路。
+5. 如果只接 IMU0 的 MISO 仍失败，继续断开 IMU1-IMU3 的 `SCK/MOSI/CS/INT`，回到单 IMU 成功接法，再逐个加回模块。
