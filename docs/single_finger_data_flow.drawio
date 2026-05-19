@@ -1,0 +1,76 @@
+<mxfile host="app.diagrams.net" modified="2026-05-13T00:00:00.000Z" agent="Codex" version="24.7.17">
+  <diagram id="single-finger-flow" name="Single Finger Data Flow">
+    <mxGraphModel dx="1422" dy="794" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="title" value="VitGlove 类单指验证数据流" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=24;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="310" y="30" width="540" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="sensors" value="BNO085 x4&#xa;Palm / Proximal / Middle / Distal&#xa;输出 Game Rotation Vector quaternion" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e7f5ff;strokeColor=#1c7ed6;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="70" y="140" width="210" height="95" as="geometry"/>
+        </mxCell>
+        <mxCell id="stm" value="STM32 采集固件&#xa;轮询或中断读取 SH-2 报文&#xa;统一时间戳&#xa;打包原始四元数" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff4e6;strokeColor=#f08c00;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="340" y="140" width="210" height="95" as="geometry"/>
+        </mxCell>
+        <mxCell id="serial" value="USB 串口数据帧&#xa;t,palm_q,prox_q,mid_q,dist_q&#xa;首版不在 STM32 上做复杂标定" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff4e6;strokeColor=#f08c00" vertex="1" parent="1">
+          <mxGeometry x="610" y="140" width="220" height="95" as="geometry"/>
+        </mxCell>
+        <mxCell id="pc" value="PC Python 算法&#xa;载入标定外参&#xa;Q_bone = Q_sensor * Q_sensor_to_bone&#xa;滤波与异常值检测" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3f0ff;strokeColor=#7048e8;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="890" y="140" width="220" height="95" as="geometry"/>
+        </mxCell>
+        <mxCell id="calib" value="标定流程" style="swimlane;html=1;rounded=1;whiteSpace=wrap;fillColor=#f8f9fa;strokeColor=#495057;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="70" y="320" width="430" height="270" as="geometry"/>
+        </mxCell>
+        <mxCell id="pose1" value="1. 伸直零位&#xa;记录四个节点初始姿态" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ebfbee;strokeColor=#2b8a3e" vertex="1" parent="calib">
+          <mxGeometry x="30" y="60" width="170" height="65" as="geometry"/>
+        </mxCell>
+        <mxCell id="pose2" value="2. 单关节弯伸&#xa;估计 MCP/PIP/DIP 主旋转轴" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ebfbee;strokeColor=#2b8a3e" vertex="1" parent="calib">
+          <mxGeometry x="230" y="60" width="170" height="65" as="geometry"/>
+        </mxCell>
+        <mxCell id="pose3" value="3. 半弯/全弯姿态&#xa;拟合零点、方向、比例、限幅" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ebfbee;strokeColor=#2b8a3e" vertex="1" parent="calib">
+          <mxGeometry x="30" y="155" width="170" height="65" as="geometry"/>
+        </mxCell>
+        <mxCell id="pose4" value="4. 保存参数&#xa;sensor_to_bone 外参&#xa;joint_axis / offset / scale" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ebfbee;strokeColor=#2b8a3e" vertex="1" parent="calib">
+          <mxGeometry x="230" y="155" width="170" height="65" as="geometry"/>
+        </mxCell>
+        <mxCell id="runtime" value="运行时解算" style="swimlane;html=1;rounded=1;whiteSpace=wrap;fillColor=#f8f9fa;strokeColor=#495057;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="560" y="320" width="550" height="270" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel1" value="MCP = relative(Palm, Proximal)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3f0ff;strokeColor=#7048e8" vertex="1" parent="runtime">
+          <mxGeometry x="30" y="60" width="210" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel2" value="PIP = relative(Proximal, Middle)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3f0ff;strokeColor=#7048e8" vertex="1" parent="runtime">
+          <mxGeometry x="300" y="60" width="220" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel3" value="DIP = relative(Middle, Distal)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3f0ff;strokeColor=#7048e8" vertex="1" parent="runtime">
+          <mxGeometry x="30" y="145" width="210" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="mujoco" value="MuJoCo LeapHand 食指&#xa;ctrl[0] MCP flexion&#xa;ctrl[1] side 固定或后续映射&#xa;ctrl[2] PIP&#xa;ctrl[3] DIP" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3f0ff;strokeColor=#7048e8;fontStyle=1" vertex="1" parent="runtime">
+          <mxGeometry x="300" y="135" width="220" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="SPI/UART/I2C" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;strokeWidth=2;strokeColor=#1c7ed6" edge="1" parent="1" source="sensors" target="stm">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="采样帧" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;strokeWidth=2;strokeColor=#f08c00" edge="1" parent="1" source="stm" target="serial">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="USB CDC" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;strokeWidth=2;strokeColor=#f08c00" edge="1" parent="1" source="serial" target="pc">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="标定参数" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;strokeWidth=2;strokeColor=#2b8a3e" edge="1" parent="1" source="calib" target="pc">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="实时四元数" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;strokeWidth=2;strokeColor=#7048e8" edge="1" parent="1" source="pc" target="runtime">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="控制量" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;strokeWidth=2;strokeColor=#7048e8" edge="1" parent="runtime" source="rel3" target="mujoco">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="note" value="第一版原则：STM32 保持简单，只采集和打时间戳；标定、相对旋转、关节轴投影和 MuJoCo 映射先放 PC 端，便于快速迭代。" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff9db;strokeColor=#f59f00;fontSize=14" vertex="1" parent="1">
+          <mxGeometry x="170" y="650" width="820" height="60" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

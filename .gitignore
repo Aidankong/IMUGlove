@@ -1,0 +1,52 @@
+# Local agent and tool state
+.agents/
+.codex/
+.arduino-user/
+__pycache__/
+*.py[cod]
+
+# Nested repositories copied in as references
+**/.git/
+SmartTextileGlove/
+
+# Arduino / embedded build outputs
+**/build/
+**/Build/
+**/Debug/
+**/Release/
+**/bin/
+**/obj/
+**/*.elf
+**/*.hex
+**/*.bin
+**/*.map
+**/*.o
+**/*.a
+**/*.lib
+
+# Unity generated state
+**/Library/
+**/Temp/
+**/Logs/
+**/UserSettings/
+**/MemoryCaptures/
+*.csproj
+*.sln
+*.userprefs
+
+# Large captured/reference binaries
+*.zip
+*.rar
+*.7z
+*.mp4
+*.bag
+*.exe
+*.dll
+*.hdr
+*.tga
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+*.swp
+*.swo

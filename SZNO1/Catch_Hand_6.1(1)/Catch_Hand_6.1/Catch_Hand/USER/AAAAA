@@ -1,0 +1,269 @@
+#include "motor.h"
+
+LastCrr_t LastCrr;
+LastDelta_t LastDelta;
+
+float JIFEN[25];
+u8 i=0;
+
+
+float PidJifen(float Delta)
+{
+    u8 j;
+    float  JIFEN_SUM=0;//用完该函数则释放该内存
+    if(i>=25)i=0;
+    JIFEN[i]=Delta*0.2;
+    i++;
+    for(j=0;j<=24;j++)
+    {
+        JIFEN_SUM+=JIFEN[j];
+    }
+    return JIFEN_SUM;
+}
+struct PIDpwm
+{
+	u16 PwmForward;
+	u16 PwmBack;
+    u16 ForwardOrBack; //往前是1，往后为0
+    
+}ExPeriod1Forward,ExPeriod2Forward,ExPeriod2Back,ExPeriod1Back; //期望的1/2电机前、后周期
+
+
+struct 
+{
+    float m1f;
+    float m2f;
+    float m1r;
+    float m2r;
+}CrrChange;
+
+
+
+
+//int CrrChange;
+//double Kp=0.05,Ki=0,Kd=0;
+
+float Mean;                               //使用全局变量 省一次 u32 Mean;   的指令 牺牲储存空间减少机械周期
+
+//long double Freq;             
+
+
+float FilterAlgorithm(float NewFreq)        //ab相周期采集频率信号滤波 //9.7 我觉得不需要这个滤波过程了
+{   
+    static float OldFreq;
+       
+    Mean = NewFreq*0.75+OldFreq*0.25;
+    //printf("//Mean=%.1f / NEWFreq=%.1f / OLDFreq=%.1f//",Mean,NewFreq,OldFreq);
+    delay_ms(50);
+    //if(Mean<10*OldFreq) return OldFreq;
+    //else 
+    //{
+    OldFreq=Mean;
+    //printf("");
+    return OldFreq;
+    //}    
+}
+
+
+//float Kp=2.8,Ki=0,Kd=0.5;
+
+
+
+/******************前进********************/
+void PID_M2F( u16 CRR  , float Freq , float ExpectFreq)//pid 算法 //前进
+{
+    float Delta;
+    float Kp=0.5,Ki=0,Kd=4;
+    M2R=900;                                        //R脚输出为低电平。
+    Delta=Freq-ExpectFreq;
+    CrrChange.m2f=Kp*Delta-Kd*(LastDelta.m2f-Delta);//+0.001*PidJifen(delta);
+    
+    //CrrChange.m2f/=10;
+ //   printf("Freq=%f//ExpextFreq=%f//Kp*delta=%f//d项=%.1f",Freq,ExpectFreq,Kp*Delta,Kd*(LastDelta.m2f-Delta));
+    if( (CrrChange.m2f) >(899-CRR)) CRR=MaxCrr;
+    else if( (-CrrChange.m2f) > CRR ) CRR=0;
+    
+    else CRR+=CrrChange.m2f;
+    //printf("// 222CrrChange=%.1f / 实际脉冲数=%.1f //",CrrChange.m2f,Freq);
+   // printf("//CRR=%d//CrrChange.m1f=%.1f/\r\n",CRR,CrrChange.m2f);  
+        
+    LastDelta.m2f=Delta;
+    LastCrr.m2f=CRR;
+    M2F=CRR;  
+    
+}
+
+
+void PID_M1F( u16 CRR  , float Freq , float ExpectFreq)//pid 算法 ////前进
+{
+    
+    float Delta;
+    float Kp=0.5,Ki=0,Kd=4;
+    M1R=900;
+    Delta=Freq-ExpectFreq;
+    
+    CrrChange.m1f=Kp*Delta-Kd*(LastDelta.m1f-Delta);//+0.001*PidJifen(delta);
+    
+    //CrrChange.m2f/=10;
+    //printf("//111Freq=%f//111ExpextFreq=%f//111Kp*delta=%f////111d项=%f",Freq,ExpectFreq,Kp*Delta,Kd*(LastDelta.m1f-Delta));
+    if( (CrrChange.m1f) >(899-CRR)) CRR=MaxCrr;
+    else if( (-CrrChange.m1f) > CRR ) CRR=0;
+    
+    else CRR+=CrrChange.m1f;
+    //printf("// 111CrrChange=%.1f / 实际脉冲数=%.1f //",CrrChange.m1f,Freq);
+    //printf("//111pid函数里面返回的CRR=%d//", (CRR) );  
+        //printf("//m1f=%d//",M1F);
+    
+    LastDelta.m1f=Delta;
+    LastCrr.m1f=CRR;
+    M1F=CRR;      
+}
+
+
+
+/******************后退********************/
+void PID_M2R( u16 CRR  , float Freq , float ExpectFreq)//pid 算法 //后退
+{
+    float Delta;
+    float Kp=1,Ki=0,Kd=10;
+    
+    M2F=900;//F脚输出为低电平。
+    
+    Delta=Freq-ExpectFreq;
+    CrrChange.m2r=Kp*Delta-Kd*(LastDelta.m2r-Delta);//+0.001*PidJifen(delta);
+    
+    //CrrChange.m2f/=10;
+ //   printf("Freq=%f//ExpextFreq=%f//Kp*delta=%f//d项=%.1f",Freq,ExpectFreq,Kp*Delta,Kd*(LastDelta.m2f-Delta));
+    if( (CrrChange.m2r) >(899-CRR)) CRR=MaxCrr;
+    else if( (-CrrChange.m2r) > CRR ) CRR=0;
+    
+    else CRR+=CrrChange.m2r;
+    //printf("// 222CrrChange=%.1f / 实际脉冲数=%.1f //",CrrChange.m2f,Freq);
+   // printf("//CRR=%d//CrrChange.m1f=%.1f/\r\n",CRR,CrrChange.m2f);  
+        
+    LastDelta.m2r=Delta;
+    LastCrr.m2r=CRR;
+    M2R=CRR;  
+    
+}
+
+
+void PID_M1R( u16 CRR  , float Freq , float ExpectFreq)//pid 算法 //后退
+{
+    float Delta;
+    float Kp=1,Ki=0,Kd=10;
+    
+    M1F=900;//F脚输出为低电平。
+    
+    Delta=Freq-ExpectFreq;
+    CrrChange.m1r=Kp*Delta-Kd*(LastDelta.m1r-Delta);//+0.001*PidJifen(delta);
+    
+    //CrrChange.m2f/=10;
+ //   printf("Freq=%f//ExpextFreq=%f//Kp*delta=%f//d项=%.1f",Freq,ExpectFreq,Kp*Delta,Kd*(LastDelta.m2f-Delta));
+    if( (CrrChange.m1r) >(899-CRR)) CRR=MaxCrr;
+    else if( (-CrrChange.m1r) > CRR ) CRR=0;
+    
+    else CRR+=CrrChange.m1r;
+    //printf("// 222CrrChange=%.1f / 实际脉冲数=%.1f //",CrrChange.m2f,Freq);
+   // printf("//CRR=%d//CrrChange.m1f=%.1f/\r\n",CRR,CrrChange.m2f);  
+        
+    LastDelta.m1r=Delta;
+    LastCrr.m1r=CRR;
+    M1R=CRR;  
+    
+}
+
+
+
+u8 UPorDOWN=1,TurningOrNot=0;
+void PID_Direct(float direct,float RightOrLeft,float ExpectDirect)//两侧都能转 左转右转取决于RightOrLeft 的正负
+{
+    float DirChange;  //传承值 变量
+    float Kp=1,Ki=0,Kd=0;
+    float Delta;
+    
+    
+    
+    Delta=ExpectDirect-direct;
+    
+    DirChange=Kp*Delta-Kd*(LastDelta.dir-Delta);//+0.001*PidJifen(delta);
+    
+    if( DirChange  >  30 ) DirChange= 30;
+    if( DirChange  < -30 ) DirChange=-30;
+    
+    
+    
+                    //上、下控制两次电机的逻辑相反
+
+    if(TurningOrNot)
+    {
+        if(UPorDOWN)
+        {                                                                //UP  此时的状态是竖直向下的，尚未转弯到向上方向
+            DirChange=-30;                                               //使得Dirchange取绝对值的相反数  强制向右转弯
+            
+            if( ( ( direct < 80 )  &&  ( direct > 1 )  )  &&   ( RightOrLeft >1 )  )//判断转弯的行为是否结束
+            {     
+                TurningOrNot=0;
+                Lock=0;
+                printf("direct=%.1f RightOrLeft=%.1f  \r\n",direct,RightOrLeft);
+            }
+            PID_M2F((LastCrr.m2f),M2_FeedBack,20-DirChange);  //30为基本转速  在基本转速的条件下进行改变  //转速为0可能会有停滞感，这一点有待优化        
+            PID_M1R((LastCrr.m1r),M1_FeedBack,65+DirChange);
+            
+            
+          //  printf("direct=%.1f//RightOrLeft=%.1f//TurningOrNot=%d//\r\n",direct,RightOrLeft,TurningOrNot);
+        }else{                                                          //DOWN  此时的状态是竖直向上的，尚未转弯到向下方向
+            
+            DirChange=30;                       //使得Dirchange取绝对值  强制向左转弯
+          //  if((direct<-65)&& (RightOrLeft<=-15))  TurningOrNot=0;        
+            if(  ((direct<0) && (direct > -81)) && (RightOrLeft>1)  )  //判断转弯的行为是否结束
+            {
+                Lock=0;
+                TurningOrNot=0;
+            }
+            PID_M2R((LastCrr.m2r),M2_FeedBack,45-DirChange);  //30为基本转速  在基本转速的条件下进行改变  //转速为0可能会有停滞感，这一点有待优化        
+            PID_M1F((LastCrr.m1f),M1_FeedBack,20+DirChange);
+            
+            
+          //  printf("direct=%.1f//RightOrLeft=%.1f//TurningOrNot=%d//\r\n",direct,RightOrLeft,TurningOrNot);
+        }
+        
+    }else
+    {                                          //自动竖直走
+        //if(UPorDOWN) DirChange=(-1)*DirChange;    //这个不需要  因为当UPorDOWN=0时候,期望PITCH（形参direct）为负数,
+                                                    //所得的形参delta是负数，Dirchange也即为负数      
+        
+        if( RightOrLeft < -3 ) 
+            DirChange=(-1)*DirChange; //左右之别
+        else if( RightOrLeft <= 3 )  
+            DirChange=0;
+           
+        PID_M2F((LastCrr.m2f),M2_FeedBack,30-DirChange);  //30为基本转速  在基本转速的条件下进行改变  //转速为0可能会有停滞感，这一点有待优化
+        
+        PID_M1F((LastCrr.m1f),M1_FeedBack,30+DirChange);
+        
+        LastDelta.dir=Delta;
+    }
+    
+          //上下之别
+    
+    //printf("//Delta=%.1f//Drichange=%f// \r\n",Delta,DirChange);
+    
+    
+    
+}
+
+void StraightWalk(float Direction,float pitch)//行为算法  直走 扭头
+{
+
+    if(UPorDOWN){
+            PID_Direct(pitch,Direction,88);
+          //  printf("//Direction=%.1f//pitch=%.1f//\n\r  \r\n",Direction,pitch);
+    }else{            
+           // printf("fffff");
+            PID_Direct(pitch,Direction,-88);
+            printf("//Direction=%.1f//pitch=%.1f//Turning=%d//\n\r  \r\n",Direction,pitch,TurningOrNot);    
+    }
+}
+
+

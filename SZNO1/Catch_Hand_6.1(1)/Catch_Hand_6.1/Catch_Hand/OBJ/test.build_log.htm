@@ -1,0 +1,95 @@
+<html>
+<body>
+<pre>
+<h1>礦ision Build Log</h1>
+<h2>Tool Versions:</h2>
+IDE-Version: μVision V5.29.0.0
+Copyright (C) 2019 ARM Ltd and ARM Germany GmbH. All rights reserved.
+License Information: s Microsoft, Microsoft, LIC=21ERA-1S0AX-SYJVA-17H4K-8YHSD-06VK8
+ 
+Tool Versions:
+Toolchain:       MDK-ARM Plus  Version: 5.29.0.0
+Toolchain Path:  D:\Keil_v5\ARM\ARMCC\Bin
+C Compiler:      Armcc.exe V5.06 update 6 (build 750)
+Assembler:       Armasm.exe V5.06 update 6 (build 750)
+Linker/Locator:  ArmLink.exe V5.06 update 6 (build 750)
+Library Manager: ArmAr.exe V5.06 update 6 (build 750)
+Hex Converter:   FromElf.exe V5.06 update 6 (build 750)
+CPU DLL:         SARMCM3.DLL V5.29.0.0
+Dialog DLL:      DCM.DLL V1.17.3.0
+Target DLL:      STLink\ST-LINKIII-KEIL_SWO.dll V3.0.7.0
+Dialog DLL:      TCM.DLL V1.36.5.0
+ 
+<h2>Project:</h2>
+D:\正经事\校赛动捕手套\Catch_Hand_6.1(1)\Catch_Hand_6.1\Catch_Hand\USER\test.uvprojx
+Project File Date:  06/08/2020
+
+<h2>Output:</h2>
+*** Using Compiler 'V5.06 update 6 (build 750)', folder: 'D:\Keil_v5\ARM\ARMCC\Bin'
+Build target 'Target 1'
+compiling delay.c...
+..\SYSTEM\delay\delay.c(35): warning:  #550-D: variable "fac_ms"  was set but never used
+  static u16 fac_ms=0;							//ms延时倍乘数,在ucos下,代表每个节拍的ms数
+..\SYSTEM\delay\delay.c: 1 warning, 0 errors
+compiling led.c...
+compiling test.c...
+test.c(266): warning:  #177-D: variable "cnt"  was declared but never referenced
+      int cnt=0;
+test.c: 1 warning, 0 errors
+compiling mpuiic.c...
+..\HARDWARE\MPU6050\mpuiic.c(104): warning:  #111-D: statement is unreachable
+  				   break; //该语句不会被抵达，unreachable
+..\HARDWARE\MPU6050\mpuiic.c(107): warning:  #111-D: statement is unreachable
+  				   break;
+..\HARDWARE\MPU6050\mpuiic.c(110): warning:  #111-D: statement is unreachable
+  				   break;
+..\HARDWARE\MPU6050\mpuiic.c(113): warning:  #111-D: statement is unreachable
+  				   break;
+..\HARDWARE\MPU6050\mpuiic.c(116): warning:  #111-D: statement is unreachable
+  				   break;
+..\HARDWARE\MPU6050\mpuiic.c(119): warning:  #111-D: statement is unreachable
+  				   break;	
+..\HARDWARE\MPU6050\mpuiic.c(122): warning:  #940-D: missing return statement at end of non-void function "READ_SDA_Vltg" 
+  }
+..\HARDWARE\MPU6050\mpuiic.c(179): warning:  #940-D: missing return statement at end of non-void function "MPU_IIC_Init" 
+  }
+..\HARDWARE\MPU6050\mpuiic.c(238): warning:  #177-D: label "https"  was declared but never referenced
+  	MPU_SDA_OUT(x);                               https://account.cnblogs.com/signup
+..\HARDWARE\MPU6050\mpuiic.c: 9 warnings, 0 errors
+compiling exti.c...
+compiling mpu6050.c...
+compiling flash.c...
+compiling gpio.c...
+compiling key.c...
+compiling inv_mpu.c...
+..\HARDWARE\MPU6050\eMPL\inv_mpu.c(2960): warning:  #1293-D: assignment in condition
+  	if( i=dmp_read_fifo( gyro , accel , quat , &sensor_timestamp , &sensors , &more ,x) ){ //printf("i=%d  \r\n",i);
+..\HARDWARE\MPU6050\eMPL\inv_mpu.c(2954): warning:  #550-D: variable "i"  was set but never used
+      int i;
+..\HARDWARE\MPU6050\eMPL\inv_mpu.c: 2 warnings, 0 errors
+compiling loop.c...
+compiling inv_mpu_dmp_motion_driver.c...
+compiling rtc.c...
+compiling adc.c...
+compiling stm32f10x_it.c...
+linking...
+Program Size: Code=25208 RO-data=3816 RW-data=144 ZI-data=1720  
+FromELF: creating hex file...
+"..\OBJ\test.axf" - 0 Error(s), 13 Warning(s).
+
+<h2>Software Packages used:</h2>
+
+Package Vendor: Keil
+                http://www.keil.com/pack/Keil.STM32F1xx_DFP.2.0.0.pack
+                Keil.STM32F1xx_DFP.2.0.0
+                STMicroelectronics STM32F1 Series Device Support, Drivers and Examples
+
+<h2>Collection of Component include folders:</h2>
+  .\RTE\_Target_1
+  d:\Keil_v5\ARM\PACK\Keil\STM32F1xx_DFP\2.0.0\Device\Include
+
+<h2>Collection of Component Files used:</h2>
+Build Time Elapsed:  00:00:09
+</pre>
+</body>
+</html>
