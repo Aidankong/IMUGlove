@@ -282,3 +282,31 @@ ERR,bno085_not_found
 - BNO085 与 STM32 的 SPI 线需要逐根确认：`SCK=PA5`、`MISO=PA6`、`MOSI=PA7`、`CS=PA0`、`INT=PB0`、`RST=PA8`。
 - 如果模块带 `PS0/PS1` 或协议选择焊盘，需要确认当前配置为 SPI 模式。
 - 如果仍持续 `ERR,bno085_not_found`，下一步改固件或硬件连接，先排除协议模式、片选、复位和电平问题。
+
+### 查阅 BNO080/BNO085 模块原理图
+
+资料文件：
+
+```text
+IMU/BNO080 BNO085资料/Schematic BNO080.pdf
+```
+
+关键内容：
+
+```text
+The default is I2C
+
+PS0  PS1  Interface
+0    0    I2C
+1    0    UART-RVC
+0    1    UART
+1    1    SPI
+
+Clear SJ1 when using SPI or UART
+```
+
+对当前现象的判断：
+
+- 当前固件使用 `begin_SPI()`，但模块默认模式是 I2C。
+- 如果模块仍处于默认 I2C 模式，STM32 通过 SPI 初始化必然会失败，并持续输出 `ERR,bno085_not_found`。
+- 下一步优先确认模块 `PS0/WAKE` 和 `PS1` 是否都接到 `3V3`，以及 `SJ1` 是否按模块要求断开。
