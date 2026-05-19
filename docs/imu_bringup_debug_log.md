@@ -570,3 +570,59 @@ RST      空闲时应接近 3.3V
 3. 若电压都正确，建议保留 4 个模块的 `3V3/GND/PS0/PS1/RST/SCK/MOSI/CS/INT`，先断开 `IMU1-IMU3` 的 `MISO`，只保留 `IMU0 MISO -> PA6`，验证 IMU0 是否恢复。
 4. 如果 IMU0 恢复，再逐个接回 `IMU1 MISO`、`IMU2 MISO`、`IMU3 MISO`，找到拉坏 MISO 总线的那一路。
 5. 如果只接 IMU0 的 MISO 仍失败，继续断开 IMU1-IMU3 的 `SCK/MOSI/CS/INT`，回到单 IMU 成功接法，再逐个加回模块。
+
+## 2026-05-19 4 个 IMU 改用 USB-TTL 3.3V 供电后复测
+
+硬件操作：
+
+- 用户将 4 个 BNO085 的 `3.3V` 供电线改接到 USB-TTL 的 `3.3V` 输出。
+- 目的：排除 STM32 Blue Pill 板载 `3.3V` 输出能力不足的问题。
+- 注意：USB-TTL、STM32、4 个 IMU 必须继续共地。
+
+串口扫描命令：
+
+```bash
+timeout 20 python3 -u tools/bno085_serial_viewer.py /dev/ttyUSB0 --baud 115200
+```
+
+启动后在串口输入：
+
+```text
+s
+```
+
+关键输出：
+
+```text
+# scan_start
+# activate,I,0
+ERR,bno085_not_found,I,0
+# activate,I,1
+ERR,bno085_not_found,I,1
+# activate,I,2
+ERR,bno085_not_found,I,2
+# activate,I,3
+ERR,bno085_not_found,I,3
+# scan_result,I0=0,I1=0,I2=0,I3=0
+ERR,no_imu_online
+```
+
+阶段结论：
+
+- 改用 USB-TTL `3.3V` 给 4 个 IMU 供电后，扫描结果仍为 `I0=0,I1=0,I2=0,I3=0`。
+- 因此当前问题不能仅归因于 Blue Pill 板载 `3.3V` 输出不足。
+- 下一步继续优先排查共享 SPI 总线冲突，尤其是 `MISO` 被某个未正确进入 SPI 模式的模块占用或拉低。
+
+下一步操作：
+
+```text
+保留 4 个 IMU 的 3V3/GND/PS0/PS1/RST/SCK/MOSI/CS/INT
+断开 IMU1、IMU2、IMU3 的 MISO
+只保留 IMU0 MISO -> STM32 PA6
+然后重新发送 s 扫描
+```
+
+预期判断：
+
+- 如果 IMU0 恢复为 `I0=1`，说明 IMU1-IMU3 中至少有一路 MISO 正在破坏总线。
+- 如果 IMU0 仍为 `I0=0`，继续把 IMU1-IMU3 的 `SCK/MOSI/CS/INT` 也断开，回到单 IMU 成功接法，再逐步接回。
