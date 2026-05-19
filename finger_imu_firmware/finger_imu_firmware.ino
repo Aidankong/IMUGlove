@@ -37,6 +37,7 @@ static Quaternion zeroQ = {1.0f, 0.0f, 0.0f, 0.0f};
 static Quaternion latestQ = {1.0f, 0.0f, 0.0f, 0.0f};
 static bool haveZero = false;
 static bool verboseOutput = false;
+static uint32_t lastNoEventMs = 0;
 
 static Quaternion quatConjugate(const Quaternion q) {
   return {q.w, -q.x, -q.y, -q.z};
@@ -186,6 +187,7 @@ void setup() {
   if (!bno08x.begin_SPI(BNO08X_CS, BNO08X_INT, &SPI)) {
     Serial.println(F("ERR,bno085_not_found"));
     while (true) {
+      Serial.println(F("ERR,bno085_not_found"));
       delay(1000);
     }
   }
@@ -204,6 +206,11 @@ void loop() {
   }
 
   if (!bno08x.getSensorEvent(&sensorValue)) {
+    const uint32_t now = millis();
+    if (now - lastNoEventMs >= 1000) {
+      lastNoEventMs = now;
+      Serial.println(F("# waiting_for_bno085_event"));
+    }
     return;
   }
 
