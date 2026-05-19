@@ -372,3 +372,69 @@ BNO085 RST          -> STM32 PA8
 
 4. 确认 USB-TTL 只接 STM32 串口，不要接到 BNO085 的 UART 复用脚上。
 5. 如果上述检查后仍失败，下一步建议临时改为 I2C 验证固件，先证明 BNO085 芯片本身可通信，再回到 SPI。
+
+## 2026-05-19 修正 PS0 电压后成功读取 BNO085
+
+问题复盘：
+
+- 前一轮补接 `PS0/WAKE` 和 `PS1` 后仍失败。
+- 用户随后实测发现：
+
+```text
+BNO085 PS0/WAKE = 0V
+```
+
+- 这意味着模块并没有进入 SPI 模式。
+- 重新接线调整后，用户确认：
+
+```text
+BNO085 PS0/WAKE = 3.3V
+BNO085 PS1      = 3.3V
+```
+
+串口监听命令：
+
+```bash
+python3 /home/luxsan_aard/.codex/skills/serial-monitor/scripts/serial_monitor.py --port /dev/ttyUSB0 --baud 115200 --duration 20 --timestamp -v --save /tmp/bno085_ps_fixed.log
+```
+
+关键输出：
+
+```text
+[11:47:01.610] T,131217,Q0,-0.055297,0.034728,-0.029846,0.997419,YPR,-4.06,40.32,-1.11,S,3
+[11:47:01.621] T,131317,Q0,-0.055297,0.034728,-0.029846,0.997419,YPR,-4.06,40.32,-1.11,S,3
+[11:47:02.030] T,131726,Q0,-0.055236,0.034607,-0.029846,0.997427,YPR,-4.06,40.31,-1.10,S,3
+```
+
+阶段结论：
+
+- BNO085 已经被 STM32 通过 SPI 成功识别。
+- 当前固件能持续输出四元数 `Q0` 和欧拉角 `YPR`。
+- 串口 20 秒采样期间共收到约 2000 行数据，符合当前 `REPORT_INTERVAL_US=10000` 的约 100Hz 输出设定。
+- 本轮根因是 `PS0/WAKE` 实际仍为 `0V`，导致模块没有进入 SPI 模式。
+
+当前有效硬件配置：
+
+```text
+BNO085 3V3          -> STM32 3V3
+BNO085 GND          -> STM32 GND / USB-TTL GND
+BNO085 SCL/SCK/RX   -> STM32 PA5
+BNO085 SDA/MISO/TX  -> STM32 PA6
+BNO085 ADDR/MOSI    -> STM32 PA7
+BNO085 CS           -> STM32 PA0
+BNO085 INT          -> STM32 PB0
+BNO085 RST          -> STM32 PA8
+BNO085 PS0/WAKE     -> 3V3
+BNO085 PS1          -> 3V3
+
+USB-TTL RX          -> STM32 PA9
+USB-TTL TX          -> STM32 PA10
+USB-TTL GND         -> STM32 GND
+```
+
+后续注意：
+
+- `PS0/WAKE` 和 `PS1` 是接口模式选择脚，不能悬空。
+- 当前 SPI 模式必须保持 `PS0=3.3V` 且 `PS1=3.3V`。
+- 后续如果重新插线或换面包板，优先用万用表量模块侧 `PS0/PS1`，不要只看电源排。
+- 下一步可以进行单手指姿态验证：静止观察数值稳定性，弯曲/旋转传感器时观察 `YPR` 是否随动作变化。
