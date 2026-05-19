@@ -1128,3 +1128,196 @@ imu=0 t=     9530 q=(-0.1376,-0.5496,+0.0952,+0.8185) ypr=(  -0.01,  +0.13,  +0.
 1. 先不要改动 IMU0/IMU1 已经验证成功的线。
 2. 接第三颗 IMU 时，建议先按同样方法烧录 `CS=PA2 / INT=PB10` 的单 IMU 验证固件。
 3. 三颗分别单独验证成功后，再集中修 4 路扫描/切换固件。
+
+## 2026-05-19 打通 IMU0 + IMU1 共同接入链路
+
+操作目的：
+
+- 在不接入第 3、第 4 颗 IMU 的情况下，先验证 IMU0 和 IMU1 同时接在共享 SPI 总线上时，STM32 是否能在同一套固件中分别读取两颗。
+- 当前目标不是最终的真双路连续流，而是先打通“两颗共线、分别可读”的链路。
+
+当前硬件接线：
+
+```text
+共享线：
+3V3 / GND / SCK=PA5 / MISO=PA6 / MOSI=PA7 / RST=PA8
+PS0/WAKE=3.3V / PS1=3.3V
+
+IMU0：
+CS=PA0 / INT=PB0
+
+IMU1：
+CS=PA1 / INT=PB1
+```
+
+软件判断：
+
+- Adafruit BNO08x Arduino 库内部使用单个 SH2/SPI 会话状态。
+- 不能直接用一个库实例同时维护两颗 BNO085 的持续会话。
+- 因此本阶段新增 `finger_imu_dual_firmware/`：轮流激活 IMU0 和 IMU1，每个窗口读取 20 条姿态数据。
+- 输出格式使用 `I,<id>,T,...`，串口查看器会显示为 `imu=0` 或 `imu=1`。
+
+第一次双 IMU 轮询固件测试：
+
+```bash
+arduino-cli --config-file /tmp/arduino-config/arduino-cli.yaml compile --fqbn STMicroelectronics:stm32:GenF1:pnum=BLUEPILL_F103C8 finger_imu_dual_firmware/
+```
+
+编译结果：
+
+```text
+Sketch uses 34168 bytes (52%) of program storage space. Maximum is 65536 bytes.
+Global variables use 4396 bytes (21%) of dynamic memory, leaving 16084 bytes for local variables. Maximum is 20480 bytes.
+```
+
+烧录命令：
+
+```bash
+arduino-cli --config-file /tmp/arduino-config/arduino-cli.yaml upload --fqbn STMicroelectronics:stm32:GenF1:pnum=BLUEPILL_F103C8,upload_method=OpenOCDSTLink finger_imu_dual_firmware/
+```
+
+串口观察：
+
+```bash
+timeout 20 python3 -u tools/bno085_serial_viewer.py /dev/ttyUSB0 --baud 115200
+```
+
+失败现象：
+
+```text
+# activate,I,0
+ERR,bno085_not_found,I,0
+# activate,I,1
+ERR,bno085_not_found,I,1
+```
+
+阶段判断：
+
+- 由于 IMU0 和 IMU1 单独固件都能成功读取，硬件接线不是首要怀疑点。
+- 更像是 Adafruit 库重复 `begin_SPI()` 打开新 SH2 会话时，没有关闭旧 SH2 会话导致状态卡住。
+
+固件修正：
+
+- 在双 IMU 轮询固件中加入：
+
+```cpp
+#include "sh2.h"
+
+static bool sh2SessionOpen = false;
+
+static void closeActiveSession() {
+  if (!sh2SessionOpen) {
+    return;
+  }
+
+  sh2_close();
+  sh2SessionOpen = false;
+  delay(10);
+}
+```
+
+- 每次切换 IMU 前调用 `closeActiveSession()`。
+- 每个 IMU 读取窗口结束后也调用 `closeActiveSession()`。
+- 这样每次重新 `begin_SPI()` 前都会清理上一颗 BNO085 的 SH2/SHTP 状态。
+
+修正后重新编译：
+
+```bash
+arduino-cli --config-file /tmp/arduino-config/arduino-cli.yaml compile --fqbn STMicroelectronics:stm32:GenF1:pnum=BLUEPILL_F103C8 finger_imu_dual_firmware/
+```
+
+编译结果：
+
+```text
+Sketch uses 34316 bytes (52%) of program storage space. Maximum is 65536 bytes.
+Global variables use 4404 bytes (21%) of dynamic memory, leaving 16076 bytes for local variables. Maximum is 20480 bytes.
+```
+
+重新烧录：
+
+```bash
+arduino-cli --config-file /tmp/arduino-config/arduino-cli.yaml upload --fqbn STMicroelectronics:stm32:GenF1:pnum=BLUEPILL_F103C8,upload_method=OpenOCDSTLink finger_imu_dual_firmware/
+```
+
+烧录结果：
+
+```text
+** Programming Started **
+** Programming Finished **
+** Verify Started **
+** Verified OK **
+** Resetting Target **
+```
+
+串口验证：
+
+```bash
+timeout 20 python3 -u tools/bno085_serial_viewer.py /dev/ttyUSB0 --baud 115200
+```
+
+IMU1 关键输出：
+
+```text
+# bno085_found,I,1
+# product,I,1,part,10004148,version,3.2.13,build,6
+# product,I,1,part,10003606,version,1.2.4,build,230
+# product,I,1,part,10003254,version,4.4.3,build,485
+# product,I,1,part,10003171,version,4.2.10,build,548
+# bno085_was_reset,I,1
+imu=1 t=     8483 q=(-0.1340,-0.5472,+0.0892,+0.8214) ypr=(  +0.04,  +0.25,  -0.02) status=3
+imu=1 t=     8490 q=(-0.1340,-0.5472,+0.0892,+0.8214) ypr=(  +0.04,  +0.26,  -0.02) status=3
+# window_done,I,1,samples,20
+```
+
+IMU0 关键输出：
+
+```text
+# activate,I,0
+# bno085_found,I,0
+# product,I,0,part,10004148,version,3.2.13,build,6
+# product,I,0,part,10003606,version,1.2.4,build,230
+# product,I,0,part,10003254,version,4.4.3,build,485
+# product,I,0,part,10003171,version,4.2.10,build,548
+# bno085_was_reset,I,0
+imu=0 t=    10400 q=(+0.0059,-0.1833,-0.0011,+0.9830) ypr=(  +0.08,  +0.09,  -0.21) status=3
+imu=0 t=    10407 q=(+0.0059,-0.1833,-0.0011,+0.9830) ypr=(  +0.08,  +0.09,  -0.22) status=3
+# window_done,I,0,samples,20
+```
+
+后续循环也持续看到：
+
+```text
+# activate,I,1
+# bno085_found,I,1
+imu=1 ... status=3
+# window_done,I,1,samples,20
+# activate,I,0
+# bno085_found,I,0
+imu=0 ... status=3
+# window_done,I,0,samples,20
+```
+
+阶段结论：
+
+- IMU0 和 IMU1 已经在同一共享 SPI 总线上共同接入成功。
+- 两颗 IMU 都能在同一套固件中被识别，并分别输出 `status=3` 的姿态数据。
+- 当前实现是“轮询窗口读取”，不是最终的真双路连续流。
+- 对于下一步 4 颗 IMU 接入，可以先沿用同样思路扩展为 4 路轮询；如果后面需要四颗同时高频连续输出，再考虑改造 BNO08x/SH2 驱动为多实例会话。
+
+当前状态：
+
+- STM32 当前烧录的是：
+
+```text
+finger_imu_dual_firmware/
+```
+
+- 当前串口会轮流输出 `imu=0` 和 `imu=1`。
+
+下一步建议：
+
+1. 保持 IMU0/IMU1 当前接线不动。
+2. 接上 IMU2 和 IMU3 前，先确认它们的 `CS` 和 `INT` 分别接到规划引脚：
+   - IMU2：`CS=PA2 / INT=PB10`
+   - IMU3：`CS=PA3 / INT=PB11`
+3. 4 颗一起接好后，把双 IMU 轮询固件扩展为 4 IMU 轮询固件，优先验证四颗都能输出 `status=3`。
