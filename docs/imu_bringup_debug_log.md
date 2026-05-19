@@ -758,3 +758,78 @@ IMU0 PS1          -> 3.3V
 
 - 如果 IMU0 以上线都确认无误，下一步临时烧回单 IMU 备份固件再测一次 IMU0。
 - 如果单 IMU 固件仍失败，说明 IMU0 当前接线已经和之前成功状态不一致，优先用万用表逐点量 `3V3/GND/PS0/PS1/CS/RST`。
+
+## 2026-05-19 确认 IMU0 引脚后烧回单 IMU 固件复测
+
+硬件确认：
+
+- 用户确认 IMU0 相关引脚导通，模式脚/电源脚为 `3.3V`。
+
+操作目的：
+
+- 排除 IMU0 本身损坏或基础接线错误。
+- 验证在后面 3 个 IMU 与 IMU0 隔离后，IMU0 是否能回到单 IMU 成功状态。
+
+编译单 IMU 备份固件：
+
+```bash
+arduino-cli --config-file /tmp/arduino-config/arduino-cli.yaml compile --fqbn STMicroelectronics:stm32:GenF1:pnum=BLUEPILL_F103C8 /tmp/LuxGlove_single_test
+```
+
+编译结果：
+
+```text
+Sketch uses 33436 bytes (51%) of program storage space. Maximum is 65536 bytes.
+Global variables use 4372 bytes (21%) of dynamic memory, leaving 16108 bytes for local variables. Maximum is 20480 bytes.
+```
+
+烧录单 IMU 备份固件：
+
+```bash
+arduino-cli --config-file /tmp/arduino-config/arduino-cli.yaml upload --fqbn STMicroelectronics:stm32:GenF1:pnum=BLUEPILL_F103C8,upload_method=OpenOCDSTLink /tmp/LuxGlove_single_test
+```
+
+烧录结果：
+
+```text
+** Programming Started **
+** Programming Finished **
+** Verify Started **
+** Verified OK **
+** Resetting Target **
+```
+
+串口验证命令：
+
+```bash
+timeout 12 python3 -u tools/bno085_serial_viewer.py /dev/ttyUSB0 --baud 115200
+```
+
+关键输出：
+
+```text
+imu=0 t=    10308 q=(-0.2869,-0.1753,+0.0554,+0.9401) ypr=(  +0.13,  +0.32,  +0.25) status=3
+imu=0 t=    10318 q=(-0.2869,-0.1753,+0.0554,+0.9401) ypr=(  +0.13,  +0.32,  +0.25) status=3
+imu=0 t=    10328 q=(-0.2869,-0.1753,+0.0554,+0.9401) ypr=(  +0.13,  +0.32,  +0.25) status=3
+```
+
+阶段结论：
+
+- IMU0 已在单 IMU 备份固件下恢复姿态输出。
+- 输出频率接近 `100Hz`，`status=3`。
+- IMU0 的传感器、供电、模式脚、基础 SPI 接线当前有效。
+- 之前 4 路失败不是因为 IMU0 本身坏了。
+
+当前调试状态：
+
+- 当前 STM32 板上烧录的是单 IMU 备份固件，而不是 4 路扫描固件。
+- 这有利于继续做总线干扰定位：保持 IMU0 输出正常，然后逐步接回 IMU1/IMU2/IMU3。
+
+下一步建议：
+
+1. 保持当前单 IMU 固件和串口监视运行。
+2. 先接回 IMU1 的 `3V3/GND/PS0/PS1/RST/SCK/MOSI/CS/INT`，暂时不要接 IMU1 的 `MISO`。
+3. 观察 IMU0 输出是否继续正常。
+4. 如果正常，再接 IMU1 的 `MISO`。
+5. 如果接上 IMU1 的 `MISO` 后 IMU0 立刻停止输出或报错，说明 IMU1 的 MISO/模式/CS 存在总线占用问题。
+6. 按同样方法逐个测试 IMU2 和 IMU3。
