@@ -949,3 +949,182 @@ imu=0 t=    12067 q=(-0.0137,-0.1969,+0.0026,+0.9803) ypr=(  -0.08,  +0.03,  +0.
 2. 如果第二颗 IMU 的 `MISO` 已经接到共享 `PA6`，当前测试说明 `CS` 拉高保护能抑制总线冲突。
 3. 下一步再切回 4 路扫描固件，测试 `IMU0/IMU1` 是否都能被扫描到。
 4. 如果 4 路扫描仍失败，优先检查 IMU1 的 `PS0/PS1=3.3V`、`RST=PA8`、`CS=PA1`、`INT=PB1`。
+
+## 2026-05-19 切回 4 路扫描固件与 IMU1 单独验证
+
+操作目的：
+
+- 第二颗 IMU 接入后，先确认 4 路扫描固件能否识别 `IMU0/IMU1`。
+- 如果 4 路扫描失败，再用单 IMU 固件改引脚的方式直接验证第二颗 IMU 本体。
+
+编译 4 路扫描固件：
+
+```bash
+arduino-cli --config-file /tmp/arduino-config/arduino-cli.yaml compile --fqbn STMicroelectronics:stm32:GenF1:pnum=BLUEPILL_F103C8 finger_imu_firmware/
+```
+
+编译结果：
+
+```text
+Sketch uses 34564 bytes (52%) of program storage space. Maximum is 65536 bytes.
+Global variables use 4476 bytes (21%) of dynamic memory, leaving 16004 bytes for local variables. Maximum is 20480 bytes.
+```
+
+烧录 4 路扫描固件：
+
+```bash
+arduino-cli --config-file /tmp/arduino-config/arduino-cli.yaml upload --fqbn STMicroelectronics:stm32:GenF1:pnum=BLUEPILL_F103C8,upload_method=OpenOCDSTLink finger_imu_firmware/
+```
+
+烧录结果：
+
+```text
+** Programming Started **
+** Programming Finished **
+** Verify Started **
+** Verified OK **
+** Resetting Target **
+```
+
+串口观察命令：
+
+```bash
+timeout 12 python3 -u tools/bno085_serial_viewer.py /dev/ttyUSB0 --baud 115200
+```
+
+观察到的现象：
+
+```text
+ERR,no_active_imu
+ERR,no_active_imu
+```
+
+随后打开交互式串口监视并发送重新扫描命令：
+
+```bash
+python3 -u tools/bno085_serial_viewer.py /dev/ttyUSB0 --baud 115200
+```
+
+输入：
+
+```text
+s
+```
+
+关键输出：
+
+```text
+# scan_start
+# activate,I,0
+ERR,bno085_not_found,I,0
+# activate,I,1
+ERR,bno085_not_found,I,1
+# activate,I,2
+ERR,bno085_not_found,I,2
+# activate,I,3
+ERR,bno085_not_found,I,3
+# scan_result,I0=0,I1=0,I2=0,I3=0
+ERR,no_imu_online
+```
+
+阶段判断：
+
+- 4 路扫描固件当前不能作为硬件好坏判断依据。
+- 因为同一接线状态下，单 IMU 保护版固件可以稳定读取 IMU0。
+- 后续需要单独排查 4 路扫描固件的初始化/重复扫描流程。
+
+回烧 IMU0 单 IMU 保护版固件做对照：
+
+```bash
+arduino-cli --config-file /tmp/arduino-config/arduino-cli.yaml upload --fqbn STMicroelectronics:stm32:GenF1:pnum=BLUEPILL_F103C8,upload_method=OpenOCDSTLink /tmp/LuxGlove_single_test
+```
+
+串口验证：
+
+```bash
+timeout 10 python3 -u tools/bno085_serial_viewer.py /dev/ttyUSB0 --baud 115200
+```
+
+关键输出：
+
+```text
+imu=0 t=     7709 q=(-0.0081,-0.1993,+0.0016,+0.9799) ypr=(  +0.01,  +0.14,  -0.02) status=3
+imu=0 t=     7718 q=(-0.0081,-0.1993,+0.0016,+0.9799) ypr=(  +0.01,  +0.14,  -0.02) status=3
+```
+
+补充对照：
+
+- 临时测试“单 IMU 固件提前把 `PA0/PA1/PA2/PA3` 全部拉高”，仍然可以稳定读取 IMU0。
+- 结论：4 路扫描失败不是因为 `PA0` 提前配置成输出高电平。
+
+IMU1 单独验证固件：
+
+- 以单 IMU 成功固件为基础，仅把目标引脚切到第二颗 IMU：
+
+```cpp
+static const uint8_t BNO08X_CS = PA1;
+static const uint8_t BNO08X_INT = PB1;
+static const int8_t BNO08X_RESET = PA8;
+static const uint8_t INACTIVE_CS_PINS[] = {PA0, PA2, PA3};
+```
+
+- 该临时固件已备份为：
+
+```text
+firmware_backups/finger_imu_firmware_single_imu1_probe_2026-05-19.ino
+```
+
+编译 IMU1 单独验证固件：
+
+```bash
+arduino-cli --config-file /tmp/arduino-config/arduino-cli.yaml compile --fqbn STMicroelectronics:stm32:GenF1:pnum=BLUEPILL_F103C8 /tmp/LuxGlove_single_imu1
+```
+
+编译结果：
+
+```text
+Sketch uses 33496 bytes (51%) of program storage space. Maximum is 65536 bytes.
+Global variables use 4372 bytes (21%) of dynamic memory, leaving 16108 bytes for local variables. Maximum is 20480 bytes.
+```
+
+烧录 IMU1 单独验证固件：
+
+```bash
+arduino-cli --config-file /tmp/arduino-config/arduino-cli.yaml upload --fqbn STMicroelectronics:stm32:GenF1:pnum=BLUEPILL_F103C8,upload_method=OpenOCDSTLink /tmp/LuxGlove_single_imu1
+```
+
+串口验证：
+
+```bash
+timeout 10 python3 -u tools/bno085_serial_viewer.py /dev/ttyUSB0 --baud 115200
+```
+
+关键输出：
+
+```text
+imu=0 t=     9509 q=(-0.1376,-0.5496,+0.0952,+0.8185) ypr=(  -0.01,  +0.13,  +0.28) status=3
+imu=0 t=     9519 q=(-0.1376,-0.5496,+0.0952,+0.8185) ypr=(  -0.01,  +0.13,  +0.28) status=3
+imu=0 t=     9530 q=(-0.1376,-0.5496,+0.0952,+0.8185) ypr=(  -0.01,  +0.13,  +0.28) status=3
+```
+
+注意：
+
+- 串口查看器显示 `imu=0` 是因为这版临时固件仍使用单 IMU 输出格式 `T,...`。
+- 实际读取的是物理第二颗 IMU，也就是 `CS=PA1 / INT=PB1` 的 IMU1。
+
+阶段结论：
+
+- IMU1 本体、`CS=PA1`、`INT=PB1`、共享 `SCK/MISO/MOSI/RST` 当前有效。
+- 当前两颗 IMU 分别单独读取都成功。
+- 4 路扫描固件失败更偏向软件初始化/多次切换流程问题，而不是第二颗 IMU 接线错误。
+
+当前状态：
+
+- STM32 当前烧录的是 IMU1 单独验证固件。
+- 当前串口输出对应物理 IMU1，不是 IMU0。
+
+下一步建议：
+
+1. 先不要改动 IMU0/IMU1 已经验证成功的线。
+2. 接第三颗 IMU 时，建议先按同样方法烧录 `CS=PA2 / INT=PB10` 的单 IMU 验证固件。
+3. 三颗分别单独验证成功后，再集中修 4 路扫描/切换固件。
