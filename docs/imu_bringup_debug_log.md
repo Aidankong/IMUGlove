@@ -310,3 +310,65 @@ Clear SJ1 when using SPI or UART
 - 当前固件使用 `begin_SPI()`，但模块默认模式是 I2C。
 - 如果模块仍处于默认 I2C 模式，STM32 通过 SPI 初始化必然会失败，并持续输出 `ERR,bno085_not_found`。
 - 下一步优先确认模块 `PS0/WAKE` 和 `PS1` 是否都接到 `3V3`，以及 `SJ1` 是否按模块要求断开。
+
+## 2026-05-19 补接 PS0/PS1 后复位验证
+
+硬件操作：
+
+- 用户已补接：
+
+```text
+BNO085 PS0/WAKE -> 3V3
+BNO085 PS1      -> 3V3
+```
+
+说明：
+
+- 根据模块原理图，`PS0=1` 且 `PS1=1` 时接口模式应为 SPI。
+- BNO085 的接口模式需要在复位/上电后重新采样，因此补线后需要复位 STM32 和 BNO085。
+
+串口监听命令：
+
+```bash
+python3 /home/luxsan_aard/.codex/skills/serial-monitor/scripts/serial_monitor.py --port /dev/ttyUSB0 --baud 115200 --duration 20 --timestamp -v --save /tmp/bno085_after_ps.log
+```
+
+复位命令：
+
+```bash
+/tmp/arduino-data/packages/STMicroelectronics/tools/xpack-openocd/0.12.0-6/bin/openocd -s /tmp/arduino-data/packages/STMicroelectronics/tools/xpack-openocd/0.12.0-6/openocd/scripts -f interface/stlink.cfg -f target/stm32f1x.cfg -c "init; reset run; shutdown"
+```
+
+关键串口结果：
+
+```text
+[11:24:47.273] # LuxGlove BNO085 single SPI demo
+[11:24:47.276] # wiring: CS=PA0 INT=PB0 RST=PA8 SCK=PA5 MISO=PA6 MOSI=PA7
+[11:24:47.280] # commands: c=zero d=verbose r=reset
+[11:24:47.926] ERR,bno085_not_found
+[11:24:48.926] ERR,bno085_not_found
+```
+
+阶段结论：
+
+- STM32 复位后固件正常启动。
+- PS0/PS1 补接后，BNO085 仍未被当前 SPI 固件识别。
+- 当前问题继续收敛在 BNO085 模块硬件接口模式、SPI 接线、`CS/INT/RST` 控制线或模块焊盘配置上。
+
+下一步检查顺序：
+
+1. 用万用表确认 BNO085 模块侧 `PS0/WAKE` 和 `PS1` 实际电压都是 `3.3V`。
+2. 确认模块上的 `SJ1`：资料标注 `Clear SJ1 when using SPI or UART`，如果仍保持默认短接，可能会影响 SPI/UART 模式。
+3. 逐根核对 SPI 线，特别是模块引脚名容易混淆：
+
+```text
+BNO085 SCL/SCK/RX   -> STM32 PA5
+BNO085 SDA/MISO/TX  -> STM32 PA6
+BNO085 ADDR/MOSI    -> STM32 PA7
+BNO085 CS           -> STM32 PA0
+BNO085 INT          -> STM32 PB0
+BNO085 RST          -> STM32 PA8
+```
+
+4. 确认 USB-TTL 只接 STM32 串口，不要接到 BNO085 的 UART 复用脚上。
+5. 如果上述检查后仍失败，下一步建议临时改为 I2C 验证固件，先证明 BNO085 芯片本身可通信，再回到 SPI。
