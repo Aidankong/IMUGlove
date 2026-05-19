@@ -833,3 +833,119 @@ imu=0 t=    10328 q=(-0.2869,-0.1753,+0.0554,+0.9401) ypr=(  +0.13,  +0.32,  +0.
 4. 如果正常，再接 IMU1 的 `MISO`。
 5. 如果接上 IMU1 的 `MISO` 后 IMU0 立刻停止输出或报错，说明 IMU1 的 MISO/模式/CS 存在总线占用问题。
 6. 按同样方法逐个测试 IMU2 和 IMU3。
+
+## 2026-05-19 接入第二颗 IMU 后的单 IMU 稳定性测试
+
+硬件状态：
+
+- IMU0 保持之前已经恢复成功的单 IMU 接线。
+- 用户接入第二颗 IMU。
+- STM32 当前先运行单 IMU 固件，用 IMU0 的连续输出判断第二颗 IMU 是否干扰共享 SPI 总线。
+
+第一次串口观察命令：
+
+```bash
+timeout 10 python3 -u tools/bno085_serial_viewer.py /dev/ttyUSB0 --baud 115200
+```
+
+观察到的现象：
+
+- IMU0 大部分时间仍能输出 `status=3` 的姿态数据。
+- 串口中偶发出现：
+
+```text
+# waiting_for_bno085_event
+# skip: BNO08x - Error decoding sensor event
+```
+
+- 偶发出现不可信四元数跳变，例如 `q=(+0.0000,+0.0000,+0.0000,+1.0000)` 或 `q=(+1.0000,+0.0000,+0.0000,+0.0000)`。
+
+阶段判断：
+
+- 第二颗 IMU 接上后，IMU0 没有彻底失联，说明供电和主 SPI 线没有立即把总线拉死。
+- 但是单 IMU 固件只控制 IMU0 的 `CS=PA0`，没有主动控制 IMU1/IMU2/IMU3 的 CS。
+- 新接入 IMU 的 CS 如果悬空或低电平，会偶发驱动共享 `MISO=PA6`，导致 IMU0 的 SPI 数据被污染。
+
+临时处理：
+
+- 在单 IMU 测试固件中增加其它 CS 脚的上电保护：
+
+```cpp
+static const uint8_t INACTIVE_CS_PINS[] = {PA1, PA2, PA3};
+
+static void holdInactiveChipSelectsHigh() {
+  for (uint8_t i = 0; i < sizeof(INACTIVE_CS_PINS); i++) {
+    pinMode(INACTIVE_CS_PINS[i], OUTPUT);
+    digitalWrite(INACTIVE_CS_PINS[i], HIGH);
+  }
+}
+```
+
+- 在 `SPI.begin()` 前调用 `holdInactiveChipSelectsHigh()`。
+- 已把这版测试固件备份为：
+
+```text
+firmware_backups/finger_imu_firmware_single_imu_hold_extra_cs_2026-05-19.ino
+```
+
+编译命令：
+
+```bash
+arduino-cli --config-file /tmp/arduino-config/arduino-cli.yaml compile --fqbn STMicroelectronics:stm32:GenF1:pnum=BLUEPILL_F103C8 /tmp/LuxGlove_single_test
+```
+
+编译结果：
+
+```text
+Sketch uses 33484 bytes (51%) of program storage space. Maximum is 65536 bytes.
+Global variables use 4372 bytes (21%) of dynamic memory, leaving 16108 bytes for local variables. Maximum is 20480 bytes.
+```
+
+烧录命令：
+
+```bash
+arduino-cli --config-file /tmp/arduino-config/arduino-cli.yaml upload --fqbn STMicroelectronics:stm32:GenF1:pnum=BLUEPILL_F103C8,upload_method=OpenOCDSTLink /tmp/LuxGlove_single_test
+```
+
+烧录结果：
+
+```text
+** Programming Started **
+** Programming Finished **
+** Verify Started **
+** Verified OK **
+** Resetting Target **
+```
+
+重新观察串口：
+
+```bash
+timeout 10 python3 -u tools/bno085_serial_viewer.py /dev/ttyUSB0 --baud 115200
+```
+
+关键输出：
+
+```text
+imu=0 t=    12047 q=(-0.0137,-0.1969,+0.0026,+0.9803) ypr=(  -0.08,  +0.03,  +0.17) status=3
+imu=0 t=    12057 q=(-0.0137,-0.1969,+0.0026,+0.9803) ypr=(  -0.08,  +0.03,  +0.17) status=3
+imu=0 t=    12067 q=(-0.0137,-0.1969,+0.0026,+0.9803) ypr=(  -0.08,  +0.03,  +0.17) status=3
+```
+
+阶段结论：
+
+- 将 `PA1/PA2/PA3` 提前配置为输出高电平后，IMU0 输出明显稳定。
+- 这说明第二颗 IMU 接入后的异常更像是未选中 CS 悬空造成的 SPI 总线冲突，而不是 IMU0 损坏。
+- 多 IMU 方案里，所有 IMU 的 CS 都必须由 STM32 控制，并且在任何复位或 SPI 通信前先全部拉高。
+
+当前状态：
+
+- 当前板子烧录的是“单 IMU + 其它 CS 拉高保护”的临时测试固件。
+- 该固件仍只读取 IMU0，不会读取 IMU1。
+- 这一步的目的只是验证接入第二颗 IMU 后，IMU0 是否还能稳定工作。
+
+下一步建议：
+
+1. 确认第二颗 IMU 的 `CS` 已接到 `PA1`，并且不是悬空。
+2. 如果第二颗 IMU 的 `MISO` 已经接到共享 `PA6`，当前测试说明 `CS` 拉高保护能抑制总线冲突。
+3. 下一步再切回 4 路扫描固件，测试 `IMU0/IMU1` 是否都能被扫描到。
+4. 如果 4 路扫描仍失败，优先检查 IMU1 的 `PS0/PS1=3.3V`、`RST=PA8`、`CS=PA1`、`INT=PB1`。
