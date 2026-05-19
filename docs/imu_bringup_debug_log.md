@@ -684,3 +684,77 @@ ERR,no_imu_online
 2. 用万用表量 STM32 的 `3V3` 和每个 IMU 模块侧 `3V3`，观察是否接近 `3.3V`。
 3. 如果要继续不用 ST-Link，建议使用独立 `3.3V` 稳压模块给 4 个 IMU 供电，USB-TTL 只负责串口通信。
 4. 保证所有电源的 `GND` 共地。
+
+## 2026-05-19 断开 IMU0 与其余 3 个 IMU 的共享线后复测
+
+硬件操作：
+
+- 用户断开了 `IMU0` 和后面 3 个 IMU 之间的共享连接：
+
+```text
+3V3
+GND
+SCK
+MISO
+MOSI
+RST
+```
+
+目的：
+
+- 隔离后面 3 个 IMU 对共享 SPI 总线的影响。
+- 验证 IMU0 是否能恢复到之前单 IMU 成功读取的状态。
+
+串口命令：
+
+```bash
+timeout 20 python3 -u tools/bno085_serial_viewer.py /dev/ttyUSB0 --baud 115200
+```
+
+启动后输入：
+
+```text
+s
+```
+
+关键输出：
+
+```text
+# scan_start
+# activate,I,0
+ERR,bno085_not_found,I,0
+# activate,I,1
+ERR,bno085_not_found,I,1
+# activate,I,2
+ERR,bno085_not_found,I,2
+# activate,I,3
+ERR,bno085_not_found,I,3
+# scan_result,I0=0,I1=0,I2=0,I3=0
+ERR,no_imu_online
+```
+
+阶段结论：
+
+- 本次没有再出现拔掉 ST-Link 后那种持续重复启动横幅的现象，STM32 串口输出恢复稳定。
+- 但是 IMU0 仍未恢复，扫描结果依旧为 `I0=0`。
+- 如果当前目标是只保留 IMU0 工作，那么需要确认 IMU0 自己仍完整连接到 STM32，而不是在隔离其余 3 个 IMU 时也断开了 IMU0 必需线。
+
+下一步核对 IMU0 单独连接：
+
+```text
+IMU0 3V3          -> 稳定 3.3V
+IMU0 GND          -> STM32 GND / USB-TTL GND 共地
+IMU0 SCL/SCK/RX   -> STM32 PA5
+IMU0 SDA/MISO/TX  -> STM32 PA6
+IMU0 ADDR/MOSI    -> STM32 PA7
+IMU0 CS           -> STM32 PA0
+IMU0 INT          -> STM32 PB0
+IMU0 RST          -> STM32 PA8
+IMU0 PS0/WAKE     -> 3.3V
+IMU0 PS1          -> 3.3V
+```
+
+建议：
+
+- 如果 IMU0 以上线都确认无误，下一步临时烧回单 IMU 备份固件再测一次 IMU0。
+- 如果单 IMU 固件仍失败，说明 IMU0 当前接线已经和之前成功状态不一致，优先用万用表逐点量 `3V3/GND/PS0/PS1/CS/RST`。
