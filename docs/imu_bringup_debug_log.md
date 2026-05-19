@@ -626,3 +626,61 @@ ERR,no_imu_online
 
 - 如果 IMU0 恢复为 `I0=1`，说明 IMU1-IMU3 中至少有一路 MISO 正在破坏总线。
 - 如果 IMU0 仍为 `I0=0`，继续把 IMU1-IMU3 的 `SCK/MOSI/CS/INT` 也断开，回到单 IMU 成功接法，再逐步接回。
+
+## 2026-05-19 拔掉 ST-Link 后复测
+
+硬件操作：
+
+- 用户拔掉 ST-Link。
+- 4 个 IMU 仍由 USB-TTL 的 `3.3V` 供电。
+
+串口命令：
+
+```bash
+timeout 20 python3 -u tools/bno085_serial_viewer.py /dev/ttyUSB0 --baud 115200
+```
+
+启动后在串口输入：
+
+```text
+s
+```
+
+观察到的串口现象：
+
+```text
+# LuxGlove BNO085 four SPI scanner
+# wiring shared: RST=PA8 SCK=PA5 MISO=PA6 MOSI=PA7 PS0=3V3 PS1=3V3
+# LuxGlove BNO085 four SPI scanner
+# wiring shared: RST=PA8 SCK=PA5 ...
+```
+
+同时夹杂部分乱码/残缺行：
+
+```text
+# skip: ...
+```
+
+阶段结论：
+
+- 拔掉 ST-Link 后，没有得到稳定的 `# scan_result,...`。
+- 串口持续重复出现启动横幅，说明 STM32 很可能在反复复位，或串口/供电参考不稳定。
+- 这不是正常的 BNO085 初始化失败现象；正常失败应输出：
+
+```text
+# scan_result,I0=0,I1=0,I2=0,I3=0
+ERR,no_imu_online
+```
+
+下一步判断：
+
+- ST-Link 可能之前参与了稳定供电或稳定共地。
+- 拔掉 ST-Link 后，需要确认 STM32 本身仍有可靠供电，且 USB-TTL、STM32、4 个 IMU 必须共地。
+- 如果 USB-TTL 的 `3.3V` 同时给 4 个 IMU 供电，电流能力可能不足，导致电压跌落、STM32 复位或串口乱码。
+
+建议下一步：
+
+1. 先把 ST-Link 插回，确认系统恢复到可扫描状态。
+2. 用万用表量 STM32 的 `3V3` 和每个 IMU 模块侧 `3V3`，观察是否接近 `3.3V`。
+3. 如果要继续不用 ST-Link，建议使用独立 `3.3V` 稳压模块给 4 个 IMU 供电，USB-TTL 只负责串口通信。
+4. 保证所有电源的 `GND` 共地。
