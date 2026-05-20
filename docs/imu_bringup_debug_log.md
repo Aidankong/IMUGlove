@@ -1917,3 +1917,90 @@ painter.drawText(
 ```
 
 修正后上位机可正常启动并显示界面。
+
+## 2026-05-20 IMU2 偶发初始化失败 + 延时评估
+
+### IMU2 偶发初始化失败
+
+上位机和 MuJoCo 突然不更新，串口查看发现 IMU2 没有数据：
+
+```text
+I2_samples,0,I2_rx,2,I2_tx,2,I2_tx_no_int,2,I2_last_len,5
+```
+
+说明 IMU2 在上电初始化时偶发失败，`tx_no_int=2` 表示两次 `enableReport` 都在 INT 未就绪时发出。
+
+通过 ST-Link 复位 STM32 后，IMU2 重新初始化成功，四颗全部恢复 100Hz 输出。
+
+根因：多实例固件初始化阶段每颗 IMU 的 INT 低电平窗口很短，如果时序不对就会错过。当前没有自动重试逻辑，后续应加"初始化失败时单独重试该路"。
+
+临时解决方法：`r` 命令重初始化，或 ST-Link 复位。
+
+### 延时评估（18 秒实测）
+
+测试条件：4 颗 BNO085，多实例固件，串口 460800。
+
+```text
+=== IMU 内部采样间隔（固件时间戳） ===
+  IMU0: min=49ms max=68ms avg=54.4ms p50=51ms p95=61ms
+  IMU1: min=49ms max=68ms avg=54.0ms p50=51ms p95=60ms
+  IMU2: min=49ms max=69ms avg=51.6ms p50=50ms p95=60ms
+  IMU3: min=49ms max=62ms avg=52.9ms p50=50ms p95=60ms
+
+=== IMU 串口输出频率 ===
+  IMU0: 18.4 Hz
+  IMU1: 18.5 Hz
+  IMU2: 19.4 Hz
+  IMU3: 18.9 Hz
+
+=== 手指映射输出 ===
+  输出频率：49.8 Hz
+  输出间隔：p50=20ms p95=22ms max=28.6ms
+  全部在 40ms 以内
+
+=== 端到端延时估算 ===
+  IMU 采集 → 固件计算 → 串口发出：~20ms
+  串口传输到 PC（460800）：每行 <1ms
+  PC 解析 + UDP 到 MuJoCo：~1-2ms
+  典型总延时：~25-30ms
+  最差总延时：~35-40ms
+```
+
+结论：
+
+- 50Hz 手指映射对单根手指实时控制足够。
+- 典型延时 25-30ms，人类基本感知不到。
+- 瓶颈不在 IMU 采集（100Hz），而在串口输出带宽（每颗 IMU 只分到约 18Hz）。
+- 如需提高到 100Hz 手指映射，需降低 IMU 单行输出频率或改二进制协议。
+
+### ESP32-S3 升级方案讨论
+
+当前 STM32F103C8T6 的限制：
+
+- Flash 64KB（已用 34KB）
+- RAM 20KB（已用 12KB）
+- 串口 460800 是文本输出瓶颈
+- 扩展到 15 IMU 时引脚和 RAM 不够
+
+ESP32-S3 升级方案：
+
+```text
+方案                    带宽         延迟    适合 15 IMU
+ESP32-S3 USB CDC       ~12 Mbps     <1ms    最稳
+ESP32-S3 Wi-Fi UDP     ~10-20 Mbps  2-5ms   推荐
+ESP32-S3 Wi-Fi + 二进制 ~10-20 Mbps  1-3ms   最优
+ESP32-S3 BLE           ~200-300kbps 10-30ms 勉强
+当前 STM32 串口 460800  ~460 kbps    <1ms    4 IMU 够
+
+推荐：ESP32-S3 + Wi-Fi UDP + 二进制帧
+  15 IMU × 100Hz = 1500 帧/秒
+  每帧二进制约 30 bytes = 45 KB/s = 360 kbps
+  Wi-Fi 实际带宽远超需求
+```
+
+ESP32-S3 额外优势：
+
+- 双核 240MHz：一个核跑 SPI 轮询，一个核跑网络
+- 512KB SRAM + 外部 PSRAM：15 个 SH2 会话没压力
+- 45 个 GPIO：15 路 CS + 15 路 INT 直接接
+- 开发阶段先用 USB CDC 有线调试，稳定后切 Wi-Fi
