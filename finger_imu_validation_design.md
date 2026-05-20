@@ -57,7 +57,7 @@ q_DIP = q2⁻¹ × q3    （中节相对于末节）
 
 ### 2.2 硬件接线
 
-采用 **SPI 总线 + 独立 CS 片选** 挂载 4 个 BNO085：
+采用 **SPI 总线 + 独立 CS/INT** 挂载 4 个 BNO085：
 
 ```text
 STM32F103C8T6          BNO085 × 4
@@ -69,13 +69,17 @@ PA0  (GPIO OUT)  ────  CS0   (手背 IMU0)
 PA1  (GPIO OUT)  ────  CS1   (近节 IMU1)
 PA2  (GPIO OUT)  ────  CS2   (中节 IMU2)
 PA3  (GPIO OUT)  ────  CS3   (末节 IMU3)
-PB0  (GPIO IN)   ────  INT0  （单 IMU 调通阶段必须接）
-PA8  (GPIO OUT)  ────  RST   (共用复位，可选)
+PB0  (GPIO IN)   ────  INT0  (手背 IMU0)
+PB1  (GPIO IN)   ────  INT1  (近节 IMU1)
+PB10 (GPIO IN)   ────  INT2  (中节 IMU2)
+PB11 (GPIO IN)   ────  INT3  (末节 IMU3)
+PA8  (GPIO OUT)  ────  RST   (共用复位)
 3.3V             ────  VIN   (4 路并联)
 GND              ────  GND   (4 路并联)
+每个 IMU: PS0/WAKE ──> 3.3V, PS1 ──> 3.3V
 ```
 
-> 注意：BNO085 模块的 PS 引脚必须按模块原理图配置到 SPI 模式（部分模块有默认跳线/焊盘）。Adafruit_BNO08x 的 SPI 驱动依赖 INT/HINT 引脚，单 IMU 调通阶段先接 `PB0`，后续多 IMU 方案需要给每个 IMU 独立 INT 或改成可轮询的底层驱动。
+> 注意：BNO085 模块必须将 PS0/WAKE 和 PS1 都接 3.3V 才能进入 SPI 模式。实测中发现 PS0=0V 时模块不响应 SPI 通信。INT 引脚每个 IMU 必须独立接，不能并联。
 
 ### 2.3 串口调试输出
 
@@ -84,7 +88,7 @@ PA9  (USART1_TX) ──── USB-TTL RX ──── PC
 GND             ──── USB-TTL GND
 ```
 
-波特率 115200，用于输出四元数和计算后的关节角。
+波特率 460800，用于输出四元数和计算后的关节角。
 
 ## 3. 软件架构
 
@@ -139,23 +143,36 @@ arduino-cli lib install --zip-path "路径/Adafruit_BNO08x-master.zip"
 ```bash
 # 项目目录
 LuxGlove/
-└── finger_imu_firmware/
-    └── finger_imu_firmware.ino
+├── finger_imu_firmware/              # Phase 1: 单 IMU 固件
+├── finger_imu_dual_firmware/         # Phase 2a: 双 IMU 轮询固件
+├── finger_imu_quad_firmware/         # Phase 2b: 四 IMU 轮询固件
+├── finger_imu_multi_instance_firmware/ # Phase 2c/3: 多实例实时固件（当前主固件）
+├── firmware_backups/                 # 固件备份
+├── tools/
+│   ├── luxglove_host_app.py          # PyQt 上位机
+│   ├── luxglove_imu_protocol.py      # 串口协议解析模块
+│   ├── mujoco_single_finger_viewer.py # MuJoCo UDP 查看器
+│   └── bno085_serial_viewer.py       # 命令行串口查看器
+└── docs/
+    └── imu_bringup_debug_log.md      # 调试记录
 
 # 1. 用 Claude Code / Codex CLI 生成或修改代码
 
-# 2. 编译
+# 2. 编译当前主固件
 arduino-cli compile \
   --fqbn STMicroelectronics:stm32:GenF1:pnum=BLUEPILL_F103C8 \
-  finger_imu_firmware/
+  finger_imu_multi_instance_firmware/
 
 # 3. 烧录（STLink 方式）
 arduino-cli upload \
   --fqbn STMicroelectronics:stm32:GenF1:pnum=BLUEPILL_F103C8,upload_method=OpenOCDSTLink \
-  finger_imu_firmware/
+  finger_imu_multi_instance_firmware/
 
-# 4. 串口输出
-python3 -m serial.tools.miniterm /dev/ttyUSB0 115200
+# 4. 启动 PyQt 上位机
+python3 tools/luxglove_host_app.py
+
+# 5. 或用命令行查看器
+python3 -u tools/bno085_serial_viewer.py /dev/ttyUSB0
 ```
 
 #### 3.1.4 FQBN 说明
@@ -189,40 +206,61 @@ STMicroelectronics:stm32:GenF1:pnum=BLUEPILL_F103C8
 
 ### 3.4 程序流程
 
+实际使用的是多实例 SH2/SHTP 固件（`finger_imu_multi_instance_firmware/`），不是直接创建多个 Adafruit_BNO08x 对象。
+
 ```text
 setup()
   │
-  ├─ Serial.begin(115200)
+  ├─ Serial.begin(460800)
   ├─ SPI.begin()
+  ├─ 所有 CS 引脚拉高（PA0/PA1/PA2/PA3）
   │
-  ├─ 初始化 4 个 BNO08x 实例
-  │   imu[0].begin_SPI(CS_PIN_0, INT_PIN_0)
-  │   imu[1].begin_SPI(CS_PIN_1, INT_PIN_1)
-  │   imu[2].begin_SPI(CS_PIN_2, INT_PIN_2)
-  │   imu[3].begin_SPI(CS_PIN_3, INT_PIN_3)
+  ├─ 依次初始化 4 个 BNO085（多实例 SH2/SHTP 会话）
+  │   for n in 0..3:
+  │     拉低 CS[n]
+  │     sh2_open(&hal[n], callback, n)
+  │     等待 INT 低电平 → sh2_service()
+  │     sh2_setSensorConfig(..., SH2_GAME_ROTATION_VECTOR, 10000us)
+  │     拉高 CS[n]
   │
-  └─ 为每个 IMU 启用旋转矢量报告
-      imu[n].enableReport(SH2_GAME_ROTATION_VECTOR, 10000)  // 10ms = 100Hz
+  └─ 四颗 IMU 初始化完成，各自保持独立 SH2 会话
 
 loop()
   │
-  ├─ 轮询读取 4 个 IMU 的传感器事件
+  ├─ 轮询 4 个 IMU 的 INT 引脚
   │   for n in 0..3:
-  │     if imu[n].getSensorEvent(&value):
-  │       存储 q[n] = {i, j, k, real}
+  │     if INT[n] == LOW:
+  │       拉低 CS[n]
+  │       sh2_service(instance[n])  // 处理 SHTP 包，触发回调
+  │       拉高 CS[n]
   │
-  ├─ 当 4 路数据全部更新后：
+  ├─ 每个样本回调中存储 q[n] = {i, j, k, real}
+  │
+  ├─ 当所有 4 路有新数据后：
   │   │
   │   ├─ 计算 q_MCP = q0⁻¹ × q1
   │   ├─ 计算 q_PIP = q1⁻¹ × q2
   │   ├─ 计算 q_DIP = q2⁻¹ × q3
   │   │
-  │   ├─ 将 q_joint 转为欧拉角，提取 pitch（弯曲角）
+  │   ├─ 转为欧拉角提取关节弯曲角
   │   │
-  │   └─ 串口输出：timestamp, q0, q1, q2, q3, angle_MCP, angle_PIP, angle_DIP
+  │   └─ 串口输出：
+  │       I,<n>,T,<ms>,Q<n>,<i>,<j>,<k>,<real>,YPR,<y>,<p>,<r>,S,<acc>  // 每颗 IMU
+  │       F,T,<ms>,MCP,<deg>,PIP,<deg>,DIP,<deg>,TOTAL,<deg>             // 手指映射
   │
-  └─ loop
+  ├─ 每 5 秒输出统计行：
+  │   # stats,ms,<ts>,I0_samples,<n>,I0_max_gap_ms,<ms>,...
+  │
+  └─ 串口命令处理：c=零位校准, p=暂停, r=重初始化, ?=帮助
 ```
+
+关键差异（相对于原始 Adafruit 库方案）：
+
+1. 不使用 Adafruit_BNO08x 的 `begin_SPI()` / `getSensorEvent()`，而是直接操作本地 SH2/SHTP 协议栈副本。
+2. `shtp.c` 中 `MAX_INSTANCES` 改为 4，每个 IMU 有独立的 SHTP 传输状态。
+3. `sh2.c` 增加 `sh2_select(instance)` 切换当前活跃 SH2 会话。
+4. 初始化阶段跳过 Product ID 查询，把 INT 低电平窗口留给 `enableReport`。
+5. 每颗 IMU 初始化后不再关闭会话，主循环只切 CS 和 `sh2_service()`。
 
 ## 4. 参考案例说明
 
@@ -494,18 +532,28 @@ IMU 的 X/Y/Z 轴和手指的弯曲/侧偏/旋转轴不一定对齐。需要在�
 
 ## 6. 串口输出协议
 
+波特率 460800。
+
 ### 6.1 数据格式
 
-每行一条记录，逗号分隔，以换行结尾：
+三种输出行，逗号分隔，换行结尾：
+
+**IMU 四元数行**（每颗约 20 Hz 输出）：
 
 ```text
-T,<timestamp_ms>,Q0,<i>,<j>,<k>,<real>,Q1,<i>,<j>,<k>,<real>,Q2,<i>,<j>,<k>,<real>,Q3,<i>,<j>,<k>,<real>,A,<mcp_deg>,<pip_deg>,<dip_deg>\n
+I,<imu_id>,T,<timestamp_ms>,Q<imu_id>,<i>,<j>,<k>,<real>,YPR,<yaw>,<pitch>,<roll>,S,<accuracy>
 ```
 
-示例：
+**手指关节映射行**（约 50 Hz 输出）：
 
 ```text
-T,12345,Q0,0.00,0.00,0.00,1.00,Q1,0.05,0.10,0.00,0.99,Q2,0.08,0.15,0.00,0.98,Q3,0.12,0.20,0.00,0.97,A,12.5,18.3,15.0
+F,T,<timestamp_ms>,MCP,<mcp_deg>,PIP,<pip_deg>,DIP,<dip_deg>,TOTAL,<total_deg>
+```
+
+**统计行**（每 5 秒一次）：
+
+```text
+# stats,ms,<timestamp>,I0_samples,<n>,I0_max_gap_ms,<ms>,I1_samples,<n>,I1_max_gap_ms,<ms>,...
 ```
 
 ### 6.2 控制命令
@@ -515,26 +563,20 @@ PC → MCU 通过串口发送单字节命令：
 | 命令 | 功能 |
 |---|---|
 | `c` | 触发零点标定（记录当前姿态为零位） |
-| `r` | 重置所有 IMU |
-| `d` | 切换调试输出（打印原始四元数） |
+| `p` | 暂停/继续数据输出 |
+| `r` | 重置所有 IMU 并重新初始化 |
+| `?` | 查询固件支持的命令帮助 |
 
 ## 7. 验证步骤
 
-### Phase 1：单 IMU 通信验证
+### Phase 1：单 IMU 通信验证 ✅ 已完成
 
 1. 只接 1 个 BNO085，用 SPI 模式连线。
-2. 烧录 `rotation_vector.ino`（改为 `begin_SPI`）。
+2. 烧录 `finger_imu_firmware/finger_imu_firmware.ino`。
 3. 确认串口能稳定输出四元数。
 4. 旋转模块，观察四元数是否正确变化。
 
-本仓库已经补充可直接使用的单 IMU 调通固件：
-
-```text
-finger_imu_firmware/
-└── finger_imu_firmware.ino
-```
-
-当前默认接线：
+实际接线：
 
 ```text
 STM32F103C8T6        BNO085
@@ -546,7 +588,13 @@ PB0 GPIO IN   ────  INT / HINT
 PA8 GPIO OUT  ────  RST
 3.3V          ────  VIN / 3V3
 GND           ────  GND
+PS0/WAKE      ────  3.3V  （必须，否则模块不进 SPI 模式）
+PS1           ────  3.3V
 ```
+
+关键发现：
+- BNO085 的 PS0/WAKE 和 PS1 必须都接 3.3V，否则模块不会响应 SPI 通信。实测 PS0=0V 时固件报 `ERR,bno085_not_found`。
+- INT/HINT 引脚必须接，Adafruit BNO08x 库依赖它判断数据就绪。
 
 编译和烧录：
 
@@ -566,54 +614,107 @@ arduino-cli upload \
 python3 tools/bno085_serial_viewer.py /dev/ttyUSB0 --baud 115200
 ```
 
-输出格式：
-
-```text
-T,<timestamp_ms>,Q0,<i>,<j>,<k>,<real>,YPR,<yaw>,<pitch>,<roll>,S,<accuracy>
-```
-
-控制命令：
-
-| 命令 | 功能 |
-|---|---|
-| `c` | 记录当前姿态为零位，后续 `YPR` 输出为相对零位 |
-| `d` | 切换调试输出，增加相对四元数 `QR` 字段 |
-| `r` | 硬复位 BNO085 并重新启用报告 |
-
-阶段通过标准：
+阶段通过标准（已全部满足）：
 
 - 上电后串口出现 `# bno085_found`。
-- 静止时四元数数值稳定，`YPR` 抖动通常小于 1-2 度。
+- 静止时四元数数值稳定，`YPR` 抖动小于 1-2 度。
 - 发送 `c` 后当前姿态附近的 `YPR` 回到接近 0。
 - 转动模块时 yaw/pitch/roll 至少有一个轴连续变化，无 `ERR,bno085_not_found`。
 
-### Phase 2：4 IMU 同时读取
+### Phase 2：4 IMU 同时读取 ✅ 已完成
 
-1. 接上全部 4 个 BNO085，分配 CS0-CS3。
-2. 创建 4 个 `Adafruit_BNO08x` 实例。
-3. 轮询读取所有 IMU 数据。
-4. 确认 4 路四元数独立更新，无冲突。
+1. 接上全部 4 个 BNO085，分配独立 CS0-CS3 和 INT0-INT3。
+2. 使用多实例 SH2/SHTP 固件读取 4 个 IMU。
+3. 确认 4 路四元数独立更新，无冲突。
 
-当前资料目录中的 Adafruit_BNO08x 库不能按上述方式直接多实例使用。原因是 `Adafruit_BNO08x.cpp` 内部将 `spi_dev`、`_int_pin`、`_reset_pin`、`_sensor_value` 定义为全局 `static`，同时 `sh2.c` 也只有一个全局 `_sh2` 会话，`shtp.c` 的 `MAX_INSTANCES` 为 1。结果是第 2 个实例初始化时会覆盖第 1 个实例的底层通信状态。
+实际开发经历了三个阶段：
 
-因此多 IMU 阶段有两条可执行路线：
+**阶段 2a：4 IMU 轮询扫描**（`finger_imu_quad_firmware/`）
 
-| 路线 | 工作量 | 说明 |
-|---|---:|---|
-| A. 先完成单 IMU 读数 + 手指固定验证 | 低 | 当前立即执行，确认 BNO085 模块、接线、SPI 模式、串口链路都正确 |
-| B. 改造 SH2/SHTP/Adafruit 封装为多实例 | 中高 | 把 `_sh2`、SHTP instance、SPI device、INT/RESET 状态放进对象上下文，才能稳定读 4 个 SPI IMU |
-| C. 换硬件/拓扑降低驱动复杂度 | 中 | 例如先用 I2C 多路复用器逐个读取，或改用支持多实例的现成 BNO08x 驱动 |
+使用 Adafruit_BNO08x 库的 `sh2_close()` / `begin_SPI()` 轮询方式，每次切换 IMU 时重新初始化。四颗都能读到，但每颗 IMU 更新间隔约 7 秒，不适合实时控制。
 
-建议本周实际推进顺序：先用 `finger_imu_firmware.ino` 读通 1 个 BNO085；确认模块可用后，再立项改造多实例驱动，而不是一开始就把 4 个 IMU 全接上排查。
+**阶段 2b：IMU1 漏接排查**
 
-### Phase 3：关节角计算
+初次四路扫描时 IMU1 一直报 `bno085_not_found`，经排查发现是 IMU1 的 CS 和 INT 线漏接。补接后四颗全部通过。
+
+**阶段 2c：多实例 SH2/SHTP 固件**（`finger_imu_multi_instance_firmware/`）
+
+改造方案：
+- 从 `BNO080 BNO085资料/ARDUINO/Adafruit_BNO08x-master/src/` 复制 SH2/SHTP 源码到固件目录
+- `shtp.c`：`MAX_INSTANCES` 从 1 改为 4，每颗 IMU 独立 SHTP 传输状态
+- `sh2.c`：增加 `sh2_select(instance)` 切换当前 SH2 会话
+- 初始化阶段跳过 Product ID 查询，把 INT 低电平窗口留给 `enableReport`
+- 主循环只切 CS 和 `sh2_service()`，不重新初始化
+
+实测结果：
+- 四颗 IMU 各自保持独立 SH2 会话
+- 每颗内部服务约 100 samples/s
+- 串口输出每颗约 20 Hz，手指映射约 50 Hz
+- 编译结果：Flash 34,404 bytes (52%), RAM 12,616 bytes (61%)
+
+关键调试发现：
+- Adafruit BNO08x 库内部把 `spi_dev`、`_int_pin`、`_reset_pin`、`_sensor_value` 定义为全局 `static`，不能直接多实例
+- `sh2.c` 只有一个全局 `_sh2` 会话，`shtp.c` 的 `MAX_INSTANCES` 为 1
+- 轮询版本（`sh2_close()` + `begin_SPI()`）可行但每颗更新间隔约 7 秒
+- 多实例版本初始化时如果先查询 Product ID 会消耗掉 INT 低电平窗口，导致 `enableReport` 无法进入设备
+
+编译和烧录：
+
+```bash
+arduino-cli compile \
+  --fqbn STMicroelectronics:stm32:GenF1:pnum=BLUEPILL_F103C8 \
+  finger_imu_multi_instance_firmware/
+
+arduino-cli upload \
+  --fqbn STMicroelectronics:stm32:GenF1:pnum=BLUEPILL_F103C8,upload_method=OpenOCDSTLink \
+  finger_imu_multi_instance_firmware/
+```
+
+### Phase 3：关节角计算 ✅ 已完成
 
 1. 用胶带/魔术贴将 4 个 IMU 固定在手指各指节上。
-2. 手指伸直，触发零点标定。
-3. 缓慢弯曲手指，观察 MCP / PIP / DIP 角度是否合理（总弯曲 0°-90° 范围内）。
-4. 快速屈伸，观察延迟和噪声。
+2. 手指伸直，触发零点标定（串口发送 `c`）。
+3. 固件实时计算 MCP / PIP / DIP 关节角并输出 `F,...` 行。
+4. 串口波特率已从 115200 升至 460800。
 
-### Phase 4：MuJoCo LeapHand 单指实时控制
+实际算法：
+
+```text
+q_MCP = q0⁻¹ × q1    （手背相对于近节指骨）
+q_PIP = q1⁻¹ × q2    （近节相对于中节）
+q_DIP = q2⁻¹ × q3    （中节相对于末节）
+```
+
+输出格式：
+
+```text
+F,T,<ms>,MCP,<deg>,PIP,<deg>,DIP,<deg>,TOTAL,<deg>
+```
+
+待确认：当前使用 `pitch` 作为弯曲角，具体哪个轴对应"弯曲"取决于 IMU 安装方向，需要标定时确定。
+
+### Phase 4：MuJoCo LeapHand 单指实时控制 🔧 PyQt 上位机已就绪
+
+PyQt 上位机已开发完成（`tools/luxglove_host_app.py`），提供以下功能：
+
+- 串口连接/断开、刷新端口列表，默认波特率 460800
+- 发送固件命令：`c`=伸直校准, `p`=暂停/继续, `r`=重初始化, `?`=命令帮助
+- 显示 IMU0-IMU3 在线状态、样本率、最大间隔、YPR
+- 显示 MCP/PIP/DIP/TOTAL 角度和 2D 手指骨架模拟
+- 从界面选择 MuJoCo XML 并启动模型查看器
+- 通过 UDP 127.0.0.1:5010 发送手指角度给 MuJoCo
+
+启动上位机：
+
+```bash
+python3 tools/luxglove_host_app.py
+```
+
+依赖安装：
+
+```bash
+python3 -m pip install --user -r requirements-host.txt
+```
 
 这是整个验证的最终目标——用 4 个 IMU 采集的手指关节角，实时驱动 MuJoCo 中 LeapHand 模型的对应手指，实现"手指弯曲 → 虚拟手同步弯曲"的闭环。
 
@@ -823,11 +924,13 @@ DOGlove 的 `fk_ik_core.py` 支持双手渲染：左手套 FK（DOGlove-v3.xml�
 
 | 风险 | 影响 | 应对 |
 |---|---|---|
+| BNO085 PS 引脚未接 3.3V | 模块不进入 SPI 模式，报 `bno085_not_found` | PS0/WAKE 和 PS1 都必须接 3.3V |
 | BNO085 SPI 模式不稳定 | 数据丢包或 IMU 需频繁复位 | 降低 SPI 时钟到 1MHz；检查接线长度和电平 |
 | IMU 采样不同步 | 4 路四元数有时间差，关节角抖动 | 记录每路时间戳，PC 端做插值对齐 |
 | IMU 安装方向不一致 | 关节角轴映射混乱 | 统一模块安装朝向，在标定中补偿旋转矩阵 |
-| SPI 总线 MISO 冲突 | 数据乱码 | 确认 BNO085 模块 MISO 在 CS 未选中时为高阻态；必要时加 1K 上拉 |
-| STM32F103 Flash 不足 | 编译失败 | STM32duino + 4 个 BNO08x 实例约 40-50KB，F103C8T6 的 64KB 勉强够用 |
+| SPI 总线 MISO 冲突 | 数据乱码 | 确认 BNO085 模块 MISO 在 CS 未选中时为高阻态；所有 CS 上电先拉高 |
+| STM32F103 Flash 不足 | 编译失败 | 多实例固件约 34KB Flash / 12KB RAM，F103C8T6 可用 |
+| Adafruit_BNO08x 库单实例限制 | 不能直接创建 4 个 BNO08x 对象 | 使用本地 SH2/SHTP 多实例驱动 |
 | 手指运动时线缆干扰 | IMU 位置偏移导致角度跳变 | 用柔软短线固定，验证阶段允许一定误差 |
 
 ## 9. 后续扩展方向
@@ -841,6 +944,39 @@ DOGlove 的 `fk_ik_core.py` 支持双手渲染：左手套 FK（DOGlove-v3.xml�
 - **ROS2 集成**：通过 ROS2 topic 发布关节数据，对接更复杂的机器人控制栈。
 
 ## 10. 文件索引
+
+### 10.0 项目固件和工具
+
+```text
+LuxGlove/
+├── finger_imu_firmware/              # Phase 1: 单 IMU 固件（115200）
+│   └── finger_imu_firmware.ino
+├── finger_imu_dual_firmware/         # Phase 2a: 双 IMU 轮询固件
+│   └── finger_imu_dual_firmware.ino
+├── finger_imu_quad_firmware/         # Phase 2b: 四 IMU 轮询固件
+│   └── finger_imu_quad_firmware.ino
+├── finger_imu_multi_instance_firmware/ # Phase 2c/3: 多实例实时固件（460800）
+│   ├── finger_imu_multi_instance_firmware.ino
+│   ├── LuxBNO08xMulti.h              # 多实例 BNO085 封装
+│   ├── sh2.c/h                        # 本地 SH2 协议栈（4 实例）
+│   ├── shtp.c/h                       # 本地 SHTP 传输协议（4 实例）
+│   ├── sh2_SensorValue.c/h
+│   ├── sh2_hal.h
+│   ├── sh2_err.h
+│   └── sh2_util.c/h
+├── firmware_backups/                  # 各阶段固件备份
+│   ├── finger_imu_firmware_single_imu_2026-05-19.ino
+│   ├── finger_imu_firmware_single_imu_hold_extra_cs_2026-05-19.ino
+│   └── finger_imu_firmware_single_imu1_probe_2026-05-19.ino
+├── tools/
+│   ├── luxglove_host_app.py           # ★ PyQt 上位机（串口+IMU+MuJoCo）
+│   ├── luxglove_imu_protocol.py       # ★ 串口协议解析模块
+│   ├── mujoco_single_finger_viewer.py # MuJoCo 单指 UDP 查看器
+│   └── bno085_serial_viewer.py        # 命令行串口查看器
+├── docs/
+│   └── imu_bringup_debug_log.md       # ★ 调试过程完整记录
+└── requirements-host.txt              # 上位机 Python 依赖
+```
 
 ### 10.1 BNO085 资料
 

@@ -1884,4 +1884,36 @@ python3 -c "import mujoco; m=mujoco.MjModel.from_xml_path('/home/luxsan_aard/Doc
 - PyQt 上位机初版已经完成，能集中触发当前固件支持的 IMU 交互命令。
 - 上位机与 MuJoCo 之间采用 UDP 发送 `mcp_deg/pip_deg/dip_deg`，避免串口被多个进程同时打开。
 - 默认 LeapHand 模型存在，MuJoCo 能加载，食指 actuator 映射为 `MCP=1, PIP=0, DIP=2, TIP=3`。
-- 下一步需要在桌面环境中运行 `python3 tools/luxglove_host_app.py`，连接 `/dev/ttyUSB0` 后实际点击“打开模型”，确认 3D 手指跟随 4 IMU 弯曲。
+- 下一步需要在桌面环境中运行 `python3 tools/luxglove_host_app.py`，连接 `/dev/ttyUSB0` 后实际点击”打开模型”，确认 3D 手指跟随 4 IMU 弯曲。
+
+### PyQt drawText 兼容性修复
+
+首次在桌面运行 `python3 tools/luxglove_host_app.py` 时崩溃：
+
+```text
+TypeError: arguments did not match any overloaded call:
+  drawText(self, rectangle: QRect, flags: int, text: str|None): argument 2 has unexpected type 'str'
+```
+
+原因：`FingerCanvas.paintEvent` 第 248 行 `drawText(QRect, text)` 缺少 `flags` 参数。PyQt6 的 `drawText(QRect, ...)` 重载必须传 3 个参数 `(QRect, flags, text)`。
+
+修正：
+
+```python
+# 修正前
+painter.drawText(
+    rect.adjusted(12, 8, -12, -8),
+    f”MCP {self._angles['mcp']:+.1f} deg   “
+    ...,
+)
+
+# 修正后
+painter.drawText(
+    rect.adjusted(12, 8, -12, -8),
+    QtCore.Qt.AlignmentFlag.AlignLeft | QtCore.Qt.AlignmentFlag.AlignTop,
+    f”MCP {self._angles['mcp']:+.1f} deg   “
+    ...,
+)
+```
+
+修正后上位机可正常启动并显示界面。

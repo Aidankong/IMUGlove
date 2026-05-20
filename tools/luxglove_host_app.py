@@ -247,6 +247,7 @@ class FingerCanvas(QtWidgets.QWidget):
         painter.setPen(QtGui.QColor("#475569"))
         painter.drawText(
             rect.adjusted(12, 8, -12, -8),
+            QtCore.Qt.AlignmentFlag.AlignLeft | QtCore.Qt.AlignmentFlag.AlignTop,
             f"MCP {self._angles['mcp']:+.1f} deg   "
             f"PIP {self._angles['pip']:+.1f} deg   "
             f"DIP {self._angles['dip']:+.1f} deg",
