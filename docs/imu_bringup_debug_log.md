@@ -1755,3 +1755,133 @@ imu=1 t=193470 q=(-0.1636,+0.2693,-0.0475,+0.9479) ypr=(  -0.07,  -0.04,  +0.08)
 - 每颗 IMU 内部服务样本约 100 Hz，当前串口打印每颗约 20 Hz，手指关节映射输出约 50 Hz。
 - 单根手指 4 IMU 姿态映射已经接入固件和串口查看工具。
 - 下一步实测弯曲单根手指，观察 `MCP/PIP/DIP` 以及 `MCP_YPR/PIP_YPR/DIP_YPR`，确认弯曲轴是否应继续使用 `pitch`，以及角度正负号是否需要反向。
+
+## 2026-05-20 PyQt 上位机初版
+
+目标：
+
+- 用 PyQt 做一个 LuxGlove 上位机，把串口连接、IMU 状态、手指模拟位置、校准/暂停/重初始化命令、MuJoCo 模型启动都集中到一个界面里。
+- 上位机负责独占串口读取 STM32 输出，MuJoCo 查看器不再直接打开串口，避免两个进程抢 `/dev/ttyUSB0`。
+
+新增文件：
+
+```text
+tools/luxglove_imu_protocol.py        # 复用串口协议解析：I/F/stats/status
+tools/luxglove_host_app.py            # PyQt 上位机主界面
+tools/mujoco_single_finger_viewer.py  # MuJoCo 单指 UDP 查看器
+requirements-host.txt                 # 上位机依赖
+```
+
+上位机功能：
+
+- 刷新串口列表，连接/断开 `/dev/ttyUSB0`，默认波特率 `460800`。
+- 发送固件命令：
+  - `c`：手指伸直零位校准
+  - `p`：暂停/继续
+  - `r`：重初始化四颗 IMU
+  - `?`：查询固件命令帮助
+- 显示 IMU0-IMU3 在线状态、最近数据 age、每秒样本数、最大间隔、YPR。
+- 显示 MCP/PIP/DIP/TOTAL 角度。
+- 用 2D 手指骨架显示当前单指模拟位置，并标出 IMU0-IMU3。
+- 从界面选择 MuJoCo XML 并启动模型查看器。
+- 上位机收到 `F,...` 手指帧后通过 UDP `127.0.0.1:5010` 发送角度给 MuJoCo 查看器。
+
+安装依赖：
+
+```bash
+python3 -m pip install --user -r requirements-host.txt
+```
+
+本机依赖状态：
+
+```text
+pyserial 已存在
+mujoco 已存在
+PyQt6 已安装成功
+```
+
+启动上位机：
+
+```bash
+python3 tools/luxglove_host_app.py
+```
+
+默认 MuJoCo 模型路径：
+
+```text
+/home/luxsan_aard/Documents/DoGlove/DOGlove/hand_meshes/leap_hand/scene.xml
+```
+
+可单独启动 MuJoCo 查看器：
+
+```bash
+python3 tools/mujoco_single_finger_viewer.py \
+  --model /home/luxsan_aard/Documents/DoGlove/DOGlove/hand_meshes/leap_hand/scene.xml \
+  --host 127.0.0.1 \
+  --port 5010
+```
+
+验证：
+
+```bash
+python3 -m py_compile tools/luxglove_imu_protocol.py tools/bno085_serial_viewer.py tools/luxglove_host_app.py tools/mujoco_single_finger_viewer.py
+```
+
+结果：通过。
+
+重构串口查看器后，继续用当前 STM32 输出做短抓验证：
+
+```bash
+timeout 3 python3 -u tools/bno085_serial_viewer.py /dev/ttyUSB0
+```
+
+输出确认仍能解析 `imu=`、`finger` 和 `# stats` 行，示例：
+
+```text
+# opened /dev/ttyUSB0 at 460800
+finger t=2357057 mcp=  +0.40 pip=  -0.48 dip=  +0.01 total=  -0.07
+# stats,ms,2357364,I0_samples,100,...,I1_samples,101,...,I2_samples,100,...,I3_samples,100,...
+```
+
+无桌面窗口初始化检查：
+
+```bash
+QT_QPA_PLATFORM=offscreen python3 -c "import sys; sys.path.insert(0,'tools'); from PyQt6 import QtWidgets; from luxglove_host_app import LuxGloveHostWindow; app=QtWidgets.QApplication([]); window=LuxGloveHostWindow(); print(window.windowTitle()); window.close()"
+```
+
+输出：
+
+```text
+LuxGlove IMU 上位机
+```
+
+MuJoCo XML 加载检查：
+
+```bash
+python3 -c "import mujoco; model=mujoco.MjModel.from_xml_path('/home/luxsan_aard/Documents/DoGlove/DOGlove/hand_meshes/leap_hand/scene.xml'); print('nu', model.nu, 'nq', model.nq)"
+```
+
+输出：
+
+```text
+nu 16 nq 16
+```
+
+LeapHand actuator 名称检查：
+
+```bash
+python3 -c "import mujoco; m=mujoco.MjModel.from_xml_path('/home/luxsan_aard/Documents/DoGlove/DOGlove/hand_meshes/leap_hand/scene.xml'); print([mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_ACTUATOR, i) for i in range(m.nu)])"
+```
+
+输出：
+
+```text
+['1', '0', '2', '3', '5', '4', '6', '7', '9', '8', '10', '11', '12', '13', '14', '15']
+```
+
+阶段结论：
+
+- PyQt 上位机初版已经完成，能集中触发当前固件支持的 IMU 交互命令。
+- 上位机与 MuJoCo 之间采用 UDP 发送 `mcp_deg/pip_deg/dip_deg`，避免串口被多个进程同时打开。
+- 默认 LeapHand 模型存在，MuJoCo 能加载，食指 actuator 映射为 `MCP=1, PIP=0, DIP=2, TIP=3`。
+- 下一步需要在桌面环境中运行 `python3 tools/luxglove_host_app.py`，连接 `/dev/ttyUSB0` 后实际点击“打开模型”，确认 3D 手指跟随 4 IMU 弯曲。

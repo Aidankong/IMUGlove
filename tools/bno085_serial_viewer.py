@@ -10,78 +10,14 @@ import sys
 import time
 from pathlib import Path
 
+from luxglove_imu_protocol import parse_data_line, parse_finger_line
+
 try:
     import serial
 except ImportError as exc:
     raise SystemExit(
         "pyserial is required. Install it with: python3 -m pip install pyserial"
     ) from exc
-
-
-def parse_data_line(line: str) -> dict[str, float]:
-    parts = line.strip().split(",")
-    if len(parts) >= 15 and parts[0] == "I" and parts[2] == "T":
-        values: dict[str, float] = {
-            "imu_id": float(parts[1]),
-            "timestamp_ms": float(parts[3]),
-        }
-        idx = 4
-    elif len(parts) >= 13 and parts[0] == "T":
-        values = {"imu_id": 0.0, "timestamp_ms": float(parts[1])}
-        idx = 2
-    else:
-        raise ValueError("not a LuxGlove data line")
-
-    while idx < len(parts):
-        tag = parts[idx]
-        if tag == "Q0":
-            values["qx"] = float(parts[idx + 1])
-            values["qy"] = float(parts[idx + 2])
-            values["qz"] = float(parts[idx + 3])
-            values["qw"] = float(parts[idx + 4])
-            idx += 5
-        elif tag == "YPR":
-            values["yaw_deg"] = float(parts[idx + 1])
-            values["pitch_deg"] = float(parts[idx + 2])
-            values["roll_deg"] = float(parts[idx + 3])
-            idx += 4
-        elif tag == "S":
-            values["status"] = float(parts[idx + 1])
-            idx += 2
-        elif tag == "QR":
-            values["qrel_x"] = float(parts[idx + 1])
-            values["qrel_y"] = float(parts[idx + 2])
-            values["qrel_z"] = float(parts[idx + 3])
-            values["qrel_w"] = float(parts[idx + 4])
-            idx += 5
-        else:
-            idx += 1
-
-    return values
-
-
-def parse_finger_line(line: str) -> dict[str, float]:
-    parts = line.strip().split(",")
-    if len(parts) < 10 or parts[0] != "F" or parts[1] != "T":
-        raise ValueError("not a LuxGlove finger line")
-
-    values: dict[str, float] = {"timestamp_ms": float(parts[2])}
-    idx = 3
-    while idx < len(parts):
-        tag = parts[idx]
-        if tag in {"MCP", "PIP", "DIP", "TOTAL"}:
-            values[f"{tag.lower()}_deg"] = float(parts[idx + 1])
-            idx += 2
-        elif tag in {"MCP_YPR", "PIP_YPR", "DIP_YPR"}:
-            prefix = tag[:3].lower()
-            values[f"{prefix}_yaw_deg"] = float(parts[idx + 1])
-            values[f"{prefix}_pitch_deg"] = float(parts[idx + 2])
-            values[f"{prefix}_roll_deg"] = float(parts[idx + 3])
-            idx += 4
-        else:
-            idx += 1
-
-    return values
 
 
 def main() -> int:
