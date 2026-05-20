@@ -1321,3 +1321,155 @@ finger_imu_dual_firmware/
    - IMU2：`CS=PA2 / INT=PB10`
    - IMU3：`CS=PA3 / INT=PB11`
 3. 4 颗一起接好后，把双 IMU 轮询固件扩展为 4 IMU 轮询固件，优先验证四颗都能输出 `status=3`。
+
+## 2026-05-20 四 IMU 轮询固件验证
+
+目标：在同一条 SPI 总线上接入 4 颗 BNO085，先验证 `IMU0..IMU3` 都能被 STM32F103C8T6 轮询读取。
+
+本次固件：
+
+```text
+finger_imu_quad_firmware/
+```
+
+接线约定：
+
+```text
+共享 SPI/控制线:
+RST  -> PA8
+SCK  -> PA5
+MISO -> PA6
+MOSI -> PA7
+3V3/GND 共用
+PS0/WAKE -> 3V3
+PS1      -> 3V3
+
+IMU0: CS=PA0 / INT=PB0
+IMU1: CS=PA1 / INT=PB1
+IMU2: CS=PA2 / INT=PB10
+IMU3: CS=PA3 / INT=PB11
+
+USB-TTL:
+RX -> STM32 PA9
+TX -> STM32 PA10
+GND -> STM32 GND
+```
+
+编译命令：
+
+```bash
+arduino-cli --config-file /tmp/arduino-config/arduino-cli.yaml compile --fqbn STMicroelectronics:stm32:GenF1:pnum=BLUEPILL_F103C8 finger_imu_quad_firmware/
+```
+
+编译结果：
+
+```text
+Sketch uses 34404 bytes (52%) of program storage space. Maximum is 65536 bytes.
+Global variables use 4468 bytes (21%) of dynamic memory, leaving 16012 bytes for local variables. Maximum is 20480 bytes.
+```
+
+烧录命令：
+
+```bash
+arduino-cli --config-file /tmp/arduino-config/arduino-cli.yaml upload --fqbn STMicroelectronics:stm32:GenF1:pnum=BLUEPILL_F103C8,upload_method=OpenOCDSTLink finger_imu_quad_firmware/
+```
+
+烧录结果：
+
+```text
+** Programming Started **
+** Programming Finished **
+** Verify Started **
+** Verified OK **
+** Resetting Target **
+```
+
+第一次四 IMU 串口验证命令：
+
+```bash
+timeout 30 python3 -u tools/bno085_serial_viewer.py /dev/ttyUSB0 --baud 115200
+```
+
+现象：
+
+```text
+# bno085_found,I,3
+imu=3 ... status=3
+# bno085_found,I,0
+imu=0 ... status=3
+# activate,I,1
+ERR,bno085_not_found,I,1
+# bno085_found,I,2
+imu=2 ... status=3
+```
+
+判断：IMU0/IMU2/IMU3 正常，IMU1 失败。为了排除四路固件问题，重新烧录已验证过的双 IMU 固件，在四颗都接入的条件下测试 IMU0/IMU1。
+
+双 IMU 复测命令：
+
+```bash
+arduino-cli --config-file /tmp/arduino-config/arduino-cli.yaml upload --fqbn STMicroelectronics:stm32:GenF1:pnum=BLUEPILL_F103C8,upload_method=OpenOCDSTLink finger_imu_dual_firmware/
+timeout 20 python3 -u tools/bno085_serial_viewer.py /dev/ttyUSB0 --baud 115200
+```
+
+双 IMU 复测现象：
+
+```text
+# bno085_found,I,0
+imu=0 ... status=3
+# activate,I,1
+ERR,bno085_not_found,I,1
+```
+
+结论：问题不在四 IMU 固件数组扩展，而在 IMU1 这一路硬件连接。
+
+随后烧录 IMU1 单颗探测固件：
+
+```bash
+arduino-cli --config-file /tmp/arduino-config/arduino-cli.yaml upload --fqbn STMicroelectronics:stm32:GenF1:pnum=BLUEPILL_F103C8,upload_method=OpenOCDSTLink /tmp/LuxGlove_single_imu1
+timeout 12 python3 -u tools/bno085_serial_viewer.py /dev/ttyUSB0 --baud 115200
+```
+
+用户检查后发现：IMU1 的 `CS` 和 `INT` 漏接。补接 `CS=PA1 / INT=PB1` 后，IMU1 单颗探测成功：
+
+```text
+imu=0 t=10341 q=(-0.1771,+0.2696,-0.0505,+0.9452) ypr=(-0.07,-0.00,-0.11) status=3
+```
+
+注意：这里串口查看器显示 `imu=0` 是因为 `/tmp/LuxGlove_single_imu1` 使用旧单 IMU 输出格式 `T,...`，查看器会默认标为 0；实际烧录的单颗探测固件使用的是 `CS=PA1 / INT=PB1`，对应物理 IMU1。
+
+补接 IMU1 后，重新烧录四 IMU 固件：
+
+```bash
+arduino-cli --config-file /tmp/arduino-config/arduino-cli.yaml upload --fqbn STMicroelectronics:stm32:GenF1:pnum=BLUEPILL_F103C8,upload_method=OpenOCDSTLink finger_imu_quad_firmware/
+timeout 30 python3 -u tools/bno085_serial_viewer.py /dev/ttyUSB0 --baud 115200
+```
+
+最终四 IMU 验证关键输出：
+
+```text
+# bno085_found,I,3
+imu=3 ... status=3
+# bno085_found,I,0
+imu=0 ... status=3
+# bno085_found,I,1
+imu=1 ... status=3
+# bno085_found,I,2
+imu=2 ... status=3
+```
+
+后续 30 秒窗口内继续看到 `imu=0/1/2/3` 轮流输出，未再出现 `ERR,bno085_not_found`。
+
+阶段结论：
+
+- 四颗 BNO085 已经能在同一条 SPI 总线上通过不同 `CS/INT` 被轮询读取。
+- 当前 STM32 上烧录的是 `finger_imu_quad_firmware/`。
+- 当前方案是“轮询窗口读取”，每颗被选中时以 100 Hz report interval 输出约 20 个样本，然后切换下一颗。
+- 这个固件适合四颗 IMU 的硬件 bring-up 和单根手指 demo 验证；后续整手 15 颗 IMU 不建议沿用这种 `sh2_close()` 后重开会话的方式做最终实时控制。
+
+注意点：
+
+- BNO085 的 `PS0/WAKE` 和 `PS1` 必须保持 3.3V，进入 SPI 模式。
+- 多 IMU 共享 SPI 时，每颗 IMU 的 `CS` 必须单独接到 MCU，不可并联。
+- `INT` 建议每颗单独接到 MCU；当前固件每颗使用独立 `INT`。
+- 调试失败时先看 `ERR,bno085_not_found,I,x` 中的编号，再检查对应编号的 `CS/INT/3V3/GND/SPI/RST`。
