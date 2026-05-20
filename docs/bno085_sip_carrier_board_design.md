@@ -124,57 +124,80 @@ PS0=1 PS1=1 → SPI    ← 本方案使用
   或等效国产型号
 ```
 
-### 3.2 FPC 引脚分配（10 pin 方案）
+### 3.2 FPC 引脚分配（推荐 14 pin 菊花链方案）
 
-每颗 IMU 小板需要 10 根信号线，其中 6 根共享总线、4 根独立：
+所有 IMU 小板 PCB 完全相同，所有 FPC 排线也完全相同。每块小板从 14 pin 中挑自己的那对 CS/INT 连 SIP，其余全部直通穿过到下一个 FPC。
 
 ```text
 Pin  信号      方向    说明
 ─────────────────────────────────────────────
- 1   3V3       PWR     3.3V 电源
- 2   GND       PWR     地
- 3   SPI_SCK   共享    SPI 时钟（所有 IMU 并联）
- 4   SPI_MOSI  共享    SPI 主出从入（所有 IMU 并联）
- 5   SPI_MISO  共享    SPI 主入从出（所有 IMU 并联）
- 6   RST       共享    复位线（所有 IMU 可共用）
- 7   SPI_CSx   独立    当前 IMU 的片选
- 8   INTx      独立    当前 IMU 的中断
- 9   PS0/3V3   —       协议选择 0，直接在小板上拉到 3V3
-10   PS1/3V3   —       协议选择 1，直接在小板上拉到 3V3
+ 1   3V3       PWR     3.3V 电源（共享穿过）
+ 2   GND       PWR     地（共享穿过）
+ 3   SPI_SCK   共享    SPI 时钟（共享穿过）
+ 4   SPI_MOSI  共享    SPI 主出从入（共享穿过）
+ 5   SPI_MISO  共享    SPI 主入从出（共享穿过）
+ 6   RST       共享    复位线（共享穿过）
+ 7   CS0       独立    IMU0 片选（穿过，IMU0 小板分叉接 SIP）
+ 8   INT0      独立    IMU0 中断（穿过，IMU0 小板分叉接 SIP）
+ 9   CS1       独立    IMU1 片选
+10   INT1      独立    IMU1 中断
+11   CS2       独立    IMU2 片选
+12   INT2      独立    IMU2 中断
+13   CS3       独立    IMU3 片选
+14   INT3      独立    IMU3 中断
 ```
 
-实际 FPC 走线时 Pin 9/10 不需要主机端拉，小板上直接上拉即可。所以 **8 pin FPC 也够用**：
+14 pin × 0.5mm = 7mm 宽，手套指节间可以接受。
+
+小板上 PS0/PS1 直接上拉到 3V3，不需要 FPC 传递。BOOT 接 GND。
+
+### 3.3 菊花链级联方案
 
 ```text
-Pin  信号
-──────────────
- 1   3V3
- 2   GND
- 3   SPI_SCK
- 4   SPI_MOSI
- 5   SPI_MISO
- 6   RST
- 7   SPI_CSx
- 8   INTx
+主控板（MCU）
+  │
+  └── 14 pin FPC ── [IMU0 小板] ── 14 pin FPC ── [IMU1 小板] ── 14 pin FPC ── [IMU2 小板] ── 14 pin FPC ── [IMU3 小板]
+
+  所有 FPC 完全相同（14 pin 直通）
+  所有小板 PCB 完全相同
+
+  每块小板内部走线：
+    Pin 1-6（共享总线）：FPC IN 直通到 FPC OUT
+    Pin 7-14（CS0-3/INT0-3）：FPC IN 直通到 FPC OUT
+    只挑一对 CSx/INTx 分叉接到本板 SIP
+
+  例：IMU1 小板
+    Pin 1-6  直通穿过
+    Pin 7-8  直通穿过（CS0/INT0 给上游 IMU0 用）
+    Pin 9-10 分叉到 SIP（CS1/INT1 本板使用），同时穿过
+    Pin 11-14 直通穿过（CS2-3/INT2-3 给下游用）
 ```
 
-### 3.3 级联方案
+### 3.4 星型方案（备选）
+
+如果菊花链 FPC 太宽不方便，也可以用星型 8 pin FPC：
 
 ```text
-主控 MCU
-  │
-  ├──── FPC #0 ──── [IMU0 小板] ──── FPC #1 ──── [IMU1 小板] ──── FPC #2 ──── ...
-  │
-  所有 FPC 共享：3V3/GND/SCK/MOSI/MISO/RST
-  每段 FPC 独立：CSx/INTx 只连接对应 IMU
+主控板
+  ├─ 8 pin FPC ── IMU0 小板（CS0+INT0）
+  ├─ 8 pin FPC ── IMU1 小板（CS1+INT1）
+  ├─ 8 pin FPC ── IMU2 小板（CS2+INT2）
+  └─ 8 pin FPC ── IMU3 小板（CS3+INT3）
 
-  具体走法（8 pin FPC 串联）：
-  
-  FPC #0: CS0+INT0 直连 IMU0，其他 6 线穿过
-  FPC #1: CS1+INT1 直连 IMU1，其他 6 线穿过
-  FPC #2: CS2+INT2 直连 IMU2，其他 6 线穿过
-  ...
+优点：FPC 更窄（4mm），走线灵活
+缺点：主控板需要 4 个 FPC 输出口，线材多，走线乱
 ```
+
+### 3.5 方案对比
+
+| | 星型 8 pin | 菊花链 14 pin（推荐） |
+|---|---|---|
+| FPC 规格 | 1 种，8 pin × 0.5mm = 4mm 宽 | 1 种，14 pin × 0.5mm = 7mm 宽 |
+| 小板 PCB | 1 种（8 pin FPC 座） | 1 种（14 pin FPC 座） |
+| 主控板 FPC 口 | 每指 4 个 | 每指 1 个 |
+| 线材数量 | 每指 4 条 | 每指 1 条 |
+| 穿戴体验 | 分叉多，走线乱 | 一条线串到底，整洁 |
+| 上游 CS/INT 传递 | 不需要 | 小板直通穿过 |
 
 ### 3.4 信号完整性建议
 
