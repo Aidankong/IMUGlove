@@ -1627,3 +1627,131 @@ imu=1 t=479 q=(-0.1651,+0.2720,-0.0474,+0.9468) ypr=(+0.00,+0.00,+0.00) status=3
 - 当前多实例固件为了保证连续 report，暂时不在初始化阶段读取 Product ID。
 - 如果后续需要 Product ID，可在 report 配置成功且 INT 持续活跃后再做低优先级查询。
 - `PS0/WAKE` 当前仍固定接 3V3；如果后续需要更严格的 host-write 时序，可能需要把 WAKE 改为 MCU 控制脚。
+
+## 2026-05-20 单根手指 4 IMU 姿态映射 + 串口 460800
+
+目标：
+
+- 基于当前四 BNO085 多实例固件，输出单根手指的 3 个相对关节角。
+- 串口波特率从 115200 提高到 460800，给四路 IMU 输出和手指映射输出留出带宽。
+
+固件文件：
+
+- `finger_imu_multi_instance_firmware/finger_imu_multi_instance_firmware.ino`
+
+接线保持四 IMU 共享 SPI：
+
+```text
+STM32 PA5  -> BNO085 SCK
+STM32 PA6  -> BNO085 MISO
+STM32 PA7  -> BNO085 MOSI
+STM32 PA8  -> BNO085 RST
+3V3        -> BNO085 VIN/3V3, PS0/WAKE, PS1
+GND        -> BNO085 GND
+
+IMU0 CS=PA0  INT=PB0
+IMU1 CS=PA1  INT=PB1
+IMU2 CS=PA2  INT=PB10
+IMU3 CS=PA3  INT=PB11
+```
+
+当前单根手指安装假设：
+
+```text
+IMU0 -> 手掌/指根参考
+IMU1 -> 近节指骨
+IMU2 -> 中节指骨
+IMU3 -> 远节指骨
+```
+
+关节相对姿态映射：
+
+```text
+MCP = inverse(q0) * q1
+PIP = inverse(q1) * q2
+DIP = inverse(q2) * q3
+```
+
+当前固件先取相对姿态的 `pitch` 作为弯曲角，同时在原始 `F` 行里输出每个关节的 `YPR`，用于后续实际弯手指时确认真实弯曲轴和正负号。
+
+校准方式：
+
+- 固件启动后，四颗 IMU 都收到第一帧姿态数据时会自动记录一次手指零位，串口输出 `# finger_zero_auto`。
+- 手指伸直时，也可以在串口发送 `c`，手动重新记录四颗 IMU 的零位和三段关节零位，串口输出 `# finger_zero_set`。
+- `p` 暂停/恢复采样输出，`r` 重新初始化四颗 IMU。
+
+编译命令：
+
+```bash
+arduino-cli --config-file /tmp/arduino-config/arduino-cli.yaml compile --fqbn STMicroelectronics:stm32:GenF1:pnum=BLUEPILL_F103C8 finger_imu_multi_instance_firmware/
+```
+
+编译结果：
+
+```text
+Sketch uses 30524 bytes (46%) of program storage space. Maximum is 65536 bytes.
+Global variables use 12728 bytes (62%) of dynamic memory, leaving 7752 bytes for local variables. Maximum is 20480 bytes.
+```
+
+烧录命令：
+
+```bash
+arduino-cli --config-file /tmp/arduino-config/arduino-cli.yaml upload --fqbn STMicroelectronics:stm32:GenF1:pnum=BLUEPILL_F103C8,upload_method=OpenOCDSTLink finger_imu_multi_instance_firmware/
+```
+
+烧录结果：
+
+```text
+** Programming Started **
+** Programming Finished **
+** Verify Started **
+** Verified OK **
+** Resetting Target **
+```
+
+串口验证命令：
+
+```bash
+timeout 35 python3 -u tools/bno085_serial_viewer.py /dev/ttyUSB0 --baud 460800
+```
+
+`tools/bno085_serial_viewer.py` 的默认波特率也已同步改为 460800，后续可以省略 `--baud 460800`。
+
+注意：切换波特率和烧录复位期间，串口工具前面可能会看到少量 `# skip:` 乱码行，这是旧 115200 输出或复位瞬间残留数据，不代表 460800 失败。复位后出现正常 `imu=` 和 `finger` 行即为有效。
+
+手指映射输出示例：
+
+```text
+finger t=13122 mcp=  -0.12 pip=  -0.07 dip=  +0.28 total=  +0.09
+```
+
+四 IMU 性能统计示例：
+
+```text
+# stats,ms,14010,I0_samples,100,I0_max_gap_ms,13,I0_int,0,I0_rx,1359,I0_tx,2,I0_tx_no_int,0,I0_last_len,21,I1_samples,100,I1_max_gap_ms,13,I1_int,1,I1_rx,1363,I1_tx,2,I1_tx_no_int,0,I1_last_len,21,I2_samples,100,I2_max_gap_ms,12,I2_int,0,I2_rx,1357,I2_tx,2,I2_tx_no_int,0,I2_last_len,21,I3_samples,100,I3_max_gap_ms,12,I3_int,0,I3_rx,1359,I3_tx,2,I3_tx_no_int,0,I3_last_len,21
+```
+
+更新查看工具默认波特率后，直接运行：
+
+```bash
+timeout 6 python3 -u tools/bno085_serial_viewer.py /dev/ttyUSB0
+```
+
+输出确认：
+
+```text
+# opened /dev/ttyUSB0 at 460800
+finger t=193464 mcp=  -0.36 pip=  -0.13 dip=  +0.12 total=  -0.38
+imu=1 t=193470 q=(-0.1636,+0.2693,-0.0475,+0.9479) ypr=(  -0.07,  -0.04,  +0.08) status=3
+# stats,ms,199111,I0_samples,100,I0_max_gap_ms,13,...,I1_samples,100,I1_max_gap_ms,12,...,I2_samples,99,I2_max_gap_ms,11,...,I3_samples,100,I3_max_gap_ms,18,...
+```
+
+`timeout` 到时退出会返回 124，属于主动停止串口抓取，不是固件或串口故障。
+
+阶段结论：
+
+- 4 颗 BNO085 多实例读取链路继续保持正常。
+- 串口 460800 已烧录并验证可用。
+- 每颗 IMU 内部服务样本约 100 Hz，当前串口打印每颗约 20 Hz，手指关节映射输出约 50 Hz。
+- 单根手指 4 IMU 姿态映射已经接入固件和串口查看工具。
+- 下一步实测弯曲单根手指，观察 `MCP/PIP/DIP` 以及 `MCP_YPR/PIP_YPR/DIP_YPR`，确认弯曲轴是否应继续使用 `pitch`，以及角度正负号是否需要反向。

@@ -19,11 +19,13 @@ static const uint8_t BNO08X_CS[IMU_COUNT] = {PA0, PA1, PA2, PA3};
 static const uint8_t BNO08X_INT[IMU_COUNT] = {PB0, PB1, PB10, PB11};
 static const int8_t BNO08X_RESET = PA8;
 
-static const uint32_t SERIAL_BAUD = 115200;
+static const uint32_t SERIAL_BAUD = 460800;
 static const uint32_t REPORT_INTERVAL_US = 10000; // 100 Hz generation.
 static const uint32_t PRINT_INTERVAL_MS = 50;     // 20 Hz per IMU max print.
+static const uint32_t FINGER_PRINT_INTERVAL_MS = 20; // 50 Hz joint output.
 static const uint8_t SERVICE_DRAIN_LIMIT = 4;
 static const sh2_SensorId_t REPORT_TYPE = SH2_GAME_ROTATION_VECTOR;
+static const uint8_t JOINT_COUNT = 3;
 
 struct Quaternion {
   float w;
@@ -43,12 +45,15 @@ sh2_SensorValue_t sensorValue[IMU_COUNT];
 
 static Quaternion zeroQ[IMU_COUNT];
 static Quaternion latestQ[IMU_COUNT];
+static Quaternion jointZeroQ[JOINT_COUNT];
 static bool haveZero[IMU_COUNT] = {false, false, false, false};
 static bool imuActive[IMU_COUNT] = {false, false, false, false};
+static bool haveFingerZero = false;
 static bool paused = false;
 
 static uint32_t lastPrintMs[IMU_COUNT] = {0, 0, 0, 0};
 static uint32_t lastEventMs[IMU_COUNT] = {0, 0, 0, 0};
+static uint32_t lastFingerPrintMs = 0;
 static uint16_t samplesThisSecond[IMU_COUNT] = {0, 0, 0, 0};
 static uint32_t maxGapMs[IMU_COUNT] = {0, 0, 0, 0};
 static uint32_t lastStatsMs = 0;
@@ -139,6 +144,11 @@ static void initState() {
     samplesThisSecond[i] = 0;
     maxGapMs[i] = 0;
   }
+  for (uint8_t i = 0; i < JOINT_COUNT; i++) {
+    jointZeroQ[i] = IDENTITY_Q;
+  }
+  haveFingerZero = false;
+  lastFingerPrintMs = 0;
 }
 
 static void printProductIds(const uint8_t imuId) {
@@ -220,6 +230,91 @@ static void printDataLine(const uint8_t imuId, const Quaternion qRaw,
   Serial.print(eRel.roll, 2);
   Serial.print(F(",S,"));
   Serial.println(status);
+}
+
+static bool allImusHaveSample() {
+  for (uint8_t i = 0; i < IMU_COUNT; i++) {
+    if (lastEventMs[i] == 0) {
+      return false;
+    }
+  }
+  return true;
+}
+
+static Quaternion jointRawQuaternion(const uint8_t jointId) {
+  return quatNormalize(quatMultiply(quatConjugate(latestQ[jointId]),
+                                    latestQ[jointId + 1]));
+}
+
+static Quaternion jointCalibratedQuaternion(const uint8_t jointId) {
+  const Quaternion qRaw = jointRawQuaternion(jointId);
+  return quatNormalize(quatMultiply(quatConjugate(jointZeroQ[jointId]), qRaw));
+}
+
+static void calibrateFingerZero(const bool automatic) {
+  if (!allImusHaveSample()) {
+    Serial.println(F("ERR,finger_zero_wait_samples"));
+    return;
+  }
+
+  for (uint8_t i = 0; i < JOINT_COUNT; i++) {
+    jointZeroQ[i] = jointRawQuaternion(i);
+  }
+  haveFingerZero = true;
+  Serial.println(automatic ? F("# finger_zero_auto") : F("# finger_zero_set"));
+}
+
+static void printFingerLineIfDue() {
+  const uint32_t now = millis();
+  if (now - lastFingerPrintMs < FINGER_PRINT_INTERVAL_MS) {
+    return;
+  }
+  if (!allImusHaveSample()) {
+    return;
+  }
+  if (!haveFingerZero) {
+    calibrateFingerZero(true);
+    return;
+  }
+  lastFingerPrintMs = now;
+
+  const EulerDeg mcp = quaternionToEulerDeg(jointCalibratedQuaternion(0));
+  const EulerDeg pip = quaternionToEulerDeg(jointCalibratedQuaternion(1));
+  const EulerDeg dip = quaternionToEulerDeg(jointCalibratedQuaternion(2));
+
+  const float mcpBend = mcp.pitch;
+  const float pipBend = pip.pitch;
+  const float dipBend = dip.pitch;
+
+  Serial.print(F("F,T,"));
+  Serial.print(now);
+  Serial.print(F(",MCP,"));
+  Serial.print(mcpBend, 2);
+  Serial.print(F(",PIP,"));
+  Serial.print(pipBend, 2);
+  Serial.print(F(",DIP,"));
+  Serial.print(dipBend, 2);
+  Serial.print(F(",TOTAL,"));
+  Serial.print(mcpBend + pipBend + dipBend, 2);
+  Serial.print(F(",MCP_YPR,"));
+  Serial.print(mcp.yaw, 2);
+  Serial.print(F(","));
+  Serial.print(mcp.pitch, 2);
+  Serial.print(F(","));
+  Serial.print(mcp.roll, 2);
+  Serial.print(F(",PIP_YPR,"));
+  Serial.print(pip.yaw, 2);
+  Serial.print(F(","));
+  Serial.print(pip.pitch, 2);
+  Serial.print(F(","));
+  Serial.print(pip.roll, 2);
+  Serial.print(F(",DIP_YPR,"));
+  Serial.print(dip.yaw, 2);
+  Serial.print(F(","));
+  Serial.print(dip.pitch, 2);
+  Serial.print(F(","));
+  Serial.print(dip.roll, 2);
+  Serial.println();
 }
 
 static void processSensorEvent(const uint8_t imuId,
@@ -329,6 +424,7 @@ static void handleSerialCommand() {
         haveZero[i] = true;
       }
       Serial.println(F("# zero_set_all"));
+      calibrateFingerZero(false);
     } else if (cmd == 'p' || cmd == 'P') {
       paused = !paused;
       Serial.print(F("# paused="));
@@ -338,7 +434,7 @@ static void handleSerialCommand() {
       initState();
       initAllImus();
     } else if (cmd == '?') {
-      Serial.println(F("# commands: c=zero p=pause r=reinit"));
+      Serial.println(F("# commands: c=zero/finger-straight p=pause r=reinit"));
     }
   }
 }
@@ -356,7 +452,9 @@ void setup() {
   Serial.println(F("# imu1: CS=PA1 INT=PB1"));
   Serial.println(F("# imu2: CS=PA2 INT=PB10"));
   Serial.println(F("# imu3: CS=PA3 INT=PB11"));
-  Serial.println(F("# commands: c=zero p=pause r=reinit"));
+  Serial.println(F("# finger mapping: IMU0->IMU1=MCP IMU1->IMU2=PIP IMU2->IMU3=DIP"));
+  Serial.println(F("# bend axis: pitch; use MCP_YPR/PIP_YPR/DIP_YPR to verify axis/sign"));
+  Serial.println(F("# commands: c=zero/finger-straight p=pause r=reinit"));
 
   initState();
   holdAllChipSelectsHigh();
@@ -371,6 +469,7 @@ void loop() {
     for (uint8_t i = 0; i < IMU_COUNT; i++) {
       serviceOneImu(i);
     }
+    printFingerLineIfDue();
   }
 
   printStatsIfDue();

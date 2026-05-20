@@ -60,10 +60,34 @@ def parse_data_line(line: str) -> dict[str, float]:
     return values
 
 
+def parse_finger_line(line: str) -> dict[str, float]:
+    parts = line.strip().split(",")
+    if len(parts) < 10 or parts[0] != "F" or parts[1] != "T":
+        raise ValueError("not a LuxGlove finger line")
+
+    values: dict[str, float] = {"timestamp_ms": float(parts[2])}
+    idx = 3
+    while idx < len(parts):
+        tag = parts[idx]
+        if tag in {"MCP", "PIP", "DIP", "TOTAL"}:
+            values[f"{tag.lower()}_deg"] = float(parts[idx + 1])
+            idx += 2
+        elif tag in {"MCP_YPR", "PIP_YPR", "DIP_YPR"}:
+            prefix = tag[:3].lower()
+            values[f"{prefix}_yaw_deg"] = float(parts[idx + 1])
+            values[f"{prefix}_pitch_deg"] = float(parts[idx + 2])
+            values[f"{prefix}_roll_deg"] = float(parts[idx + 3])
+            idx += 4
+        else:
+            idx += 1
+
+    return values
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("port", help="Serial port, for example /dev/ttyUSB0")
-    parser.add_argument("--baud", type=int, default=115200)
+    parser.add_argument("--baud", type=int, default=460800)
     parser.add_argument("--csv", type=Path, help="Optional CSV log path")
     args = parser.parse_args()
 
@@ -91,7 +115,7 @@ def main() -> int:
     try:
         with serial.Serial(args.port, args.baud, timeout=1) as ser:
             print(f"# opened {args.port} at {args.baud}")
-            print("# press Ctrl-C to stop; type 0/1/2/3/c/d/r/s then Enter to send a command")
+            print("# press Ctrl-C to stop; type c/p/r/? then Enter to send a command")
             while True:
                 if sys.stdin in select.select([sys.stdin], [], [], 0)[0]:
                     cmd = sys.stdin.readline().strip()
@@ -106,6 +130,18 @@ def main() -> int:
                     continue
                 if line.startswith("#") or line.startswith("ERR"):
                     print(line)
+                    continue
+                if line.startswith("F,"):
+                    try:
+                        finger = parse_finger_line(line)
+                    except ValueError:
+                        print(f"# skip: {line}")
+                        continue
+                    print(
+                        "finger t={timestamp_ms:9.0f} mcp={mcp_deg:+7.2f} "
+                        "pip={pip_deg:+7.2f} dip={dip_deg:+7.2f} "
+                        "total={total_deg:+7.2f}".format(**finger)
+                    )
                     continue
                 try:
                     row = parse_data_line(line)
