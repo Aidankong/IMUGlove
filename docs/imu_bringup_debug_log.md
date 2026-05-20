@@ -1473,3 +1473,157 @@ imu=2 ... status=3
 - 多 IMU 共享 SPI 时，每颗 IMU 的 `CS` 必须单独接到 MCU，不可并联。
 - `INT` 建议每颗单独接到 MCU；当前固件每颗使用独立 `INT`。
 - 调试失败时先看 `ERR,bno085_not_found,I,x` 中的编号，再检查对应编号的 `CS/INT/3V3/GND/SPI/RST`。
+
+## 2026-05-20 BNO085 四 IMU 多实例方案
+
+目标：解决四 IMU 轮询固件中每次切换都要 `sh2_close()` / `begin_SPI()` 的问题，让 4 颗 BNO085 各自保持独立 SH2/SHTP 会话，实现低延时连续服务。
+
+新增固件：
+
+```text
+finger_imu_multi_instance_firmware/
+```
+
+核心改动：
+
+- 从 Adafruit BNO08x/Hillcrest SH2 库复制一份协议栈到固件目录内，不修改全局 Arduino 库。
+- 将 `shtp.c` 的 `MAX_INSTANCES` 从 1 改为 4。
+- 将 `sh2.c` 的单个全局 `_sh2` 改为 4 个实例数组，并增加：
+
+```c
+int sh2_select(uint8_t instance);
+uint8_t sh2_current(void);
+```
+
+- 新增 `LuxBNO08xMulti` C++ 封装，每颗 IMU 保存自己的：
+  - `CS`
+  - `INT`
+  - `sh2_Hal_t`
+  - reset 标志
+  - sensor event 解码目标
+- 共享 SPI 线仍为：
+
+```text
+SCK  -> PA5
+MISO -> PA6
+MOSI -> PA7
+RST  -> PA8
+PS0/WAKE -> 3V3
+PS1      -> 3V3
+```
+
+每颗 IMU 独立：
+
+```text
+IMU0: CS=PA0 / INT=PB0
+IMU1: CS=PA1 / INT=PB1
+IMU2: CS=PA2 / INT=PB10
+IMU3: CS=PA3 / INT=PB11
+```
+
+编译命令：
+
+```bash
+arduino-cli --config-file /tmp/arduino-config/arduino-cli.yaml compile --fqbn STMicroelectronics:stm32:GenF1:pnum=BLUEPILL_F103C8 finger_imu_multi_instance_firmware/
+```
+
+最终编译结果：
+
+```text
+Sketch uses 29328 bytes (44%) of program storage space. Maximum is 65536 bytes.
+Global variables use 12680 bytes (61%) of dynamic memory, leaving 7800 bytes for local variables. Maximum is 20480 bytes.
+```
+
+烧录命令：
+
+```bash
+arduino-cli --config-file /tmp/arduino-config/arduino-cli.yaml upload --fqbn STMicroelectronics:stm32:GenF1:pnum=BLUEPILL_F103C8,upload_method=OpenOCDSTLink finger_imu_multi_instance_firmware/
+```
+
+烧录结果：
+
+```text
+** Programming Started **
+** Programming Finished **
+** Verify Started **
+** Verified OK **
+** Resetting Target **
+```
+
+串口验证命令：
+
+```bash
+timeout 40 python3 -u tools/bno085_serial_viewer.py /dev/ttyUSB0 --baud 115200
+```
+
+第一次多实例尝试：
+
+- 四颗都能 `multi_begin` 成功。
+- 四颗都能读到 Product ID。
+- 但进入主循环后 `I0_samples..I3_samples` 一直为 0。
+
+调试计数器输出示例：
+
+```text
+# stats,ms,4437,I0_samples,0,I0_max_gap_ms,0,I0_int,0,I0_rx,4,I0_tx,3,I0_tx_no_int,2,I0_last_len,68,...
+```
+
+判断：
+
+- `rx=4` 说明初始化阶段能收到包。
+- `tx_no_int=2` 说明 `enableReport()` 相关配置包是在 INT 未就绪时发出的，设备大概率没有接受。
+- 原因是多实例初始化时先查询 Product ID，消耗了复位后可写窗口；之后 INT 变高，`enableReport()` 配置没有真正进入设备。
+
+修正：
+
+- 多实例快速固件暂时跳过 Product ID 查询。
+- 初始化后直接 `enableReport(SH2_GAME_ROTATION_VECTOR, 10000)`。
+- Product ID 查询保留在慢速 bring-up 固件中；多实例实时固件优先保证 report 配置和连续输出。
+
+最终输出：
+
+```text
+# LuxGlove BNO085 quad SPI multi-instance demo
+# multi_begin,I,0
+# bno085_found,I,0
+# report_enabled,I,0,interval_us,10000
+# multi_begin,I,1
+# bno085_found,I,1
+# report_enabled,I,1,interval_us,10000
+# multi_begin,I,2
+# bno085_found,I,2
+# report_enabled,I,2,interval_us,10000
+# multi_begin,I,3
+# bno085_found,I,3
+# report_enabled,I,3,interval_us,10000
+```
+
+四路姿态输出示例：
+
+```text
+imu=0 t=462 q=(+0.0342,+0.0244,+0.0009,+0.9991) ypr=(+0.00,-0.00,+0.00) status=3
+imu=2 t=466 q=(-0.0139,+0.1350,-0.0019,+0.9907) ypr=(+0.00,-0.00,+0.00) status=3
+imu=3 t=472 q=(+0.1774,-0.1199,-0.0218,+0.9766) ypr=(+0.00,-0.00,+0.00) status=3
+imu=1 t=479 q=(-0.1651,+0.2720,-0.0474,+0.9468) ypr=(+0.00,+0.00,+0.00) status=3
+```
+
+性能统计：
+
+```text
+# stats,ms,1000,I0_samples,55,I0_max_gap_ms,23,...,I1_samples,54,...,I2_samples,54,...,I3_samples,54,...
+# stats,ms,11005,I0_samples,98,I0_max_gap_ms,39,...,I1_samples,98,I1_max_gap_ms,46,...,I2_samples,98,I2_max_gap_ms,46,...,I3_samples,96,I3_max_gap_ms,59
+```
+
+阶段结论：
+
+- 四颗 BNO085 多实例 SH2/SHTP 会话已经打通。
+- 当前固件不再做秒级 `begin_SPI()` 重初始化，四颗能同时保持 report 输出。
+- 实测每颗 IMU 内部服务样本约 96-99 Hz。
+- 当前串口打印限速为每颗约 20 Hz，避免 115200 串口被四路完整四元数/YPR 文本打满。
+- 如果后续需要上位机每颗 50-100 Hz 实时接收，建议把串口波特率提高到 460800 或 921600，或改为二进制帧。
+
+注意点：
+
+- 当前多实例固件为了保证连续 report，暂时不在初始化阶段读取 Product ID。
+- 如果后续需要 Product ID，可在 report 配置成功且 INT 持续活跃后再做低优先级查询。
+- `PS0/WAKE` 当前仍固定接 3V3；如果后续需要更严格的 host-write 时序，可能需要把 WAKE 改为 MCU 控制脚。
