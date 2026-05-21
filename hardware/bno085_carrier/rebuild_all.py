@@ -65,12 +65,28 @@ while True:
                     # J2 on right: move to x=13.5, y=5.0, rot=270deg (and flip to enable output)
                     new_x, new_y, new_rot = 13.5, 5.0, 270
                 else:
-                    # Every other component in the center-block shifts by +1.0mm
-                    # because U1 is centered at 8.0, 5.0 instead of 7.5, 5.0
-                    new_x = x + 0.5 if x >= 7.0 else x
-                    # Shift left components in middle range too
-                    if 5.5 < x < 7.0:
-                        new_x = x + 0.25
+                    # Explicit placement table — keeps every component outside U1 body
+                    # U1 body: X [5.4, 10.6], Y [3.1, 6.9]
+                    placement = {
+                        # Decoupling caps — below U1 (Y=2.0)
+                        'C1': (6.0,  2.0),
+                        'C2': (8.0,  2.0),
+                        'C3': (10.0, 2.0),
+                        # MISO series resistor — left of U1
+                        'R5': (4.8,  5.0),
+                        # RST pull-up — below U1
+                        'R1': (8.0,  1.5),
+                        # PS0/PS1 pull-ups — right of U1
+                        'R3': (11.0, 4.5),
+                        'R4': (11.0, 5.5),
+                        # CS selection 0-ohm resistors — above U1, clearly visible row
+                        'R6': (6.0,  7.5),
+                        'R7': (7.5,  7.5),
+                        'R8': (9.0,  7.5),
+                        'R9': (10.5, 7.5),
+                    }
+                    if ref in placement:
+                        new_x, new_y = placement[ref]
                 
                 # Update footprint S-expression
                 fp_content = re.sub(
@@ -81,7 +97,31 @@ while True:
                 )
                 # Ensure pad net structure and update UUIDs
                 fp_content = re.sub(r'\(uuid \"[^\"]+\"\)', lambda m: f'(uuid "{make_uuid()}")', fp_content)
-            
+
+                # Shrink text: Reference 0.5x0.5mm/0.1mm, Value hidden
+                # Fix Reference text size and thickness
+                def fix_ref_text(m):
+                    prop = m.group(0)
+                    if '(property "Reference"' not in prop:
+                        return prop
+                    prop = re.sub(r'\(size\s+[\d.]+\s+[\d.]+\)', '(size 0.5 0.5)', prop)
+                    prop = re.sub(r'\(thickness\s+[\d.]+\)', '(thickness 0.1)', prop)
+                    return prop
+
+                def fix_val_text(m):
+                    prop = m.group(0)
+                    if '(property "Value"' not in prop:
+                        return prop
+                    # Add (hide yes) before (uuid if not already present
+                    if '(hide yes)' not in prop:
+                        prop = prop.replace('(uuid', '\t\t(hide yes)\n\t\t(uuid', 1)
+                    prop = re.sub(r'\(size\s+[\d.]+\s+[\d.]+\)', '(size 0.5 0.5)', prop)
+                    prop = re.sub(r'\(thickness\s+[\d.]+\)', '(thickness 0.1)', prop)
+                    return prop
+
+                fp_content = re.sub(r'\(property\s+"Reference"[^)]*?\n.*?\n\s*\)', fix_ref_text, fp_content, flags=re.DOTALL)
+                fp_content = re.sub(r'\(property\s+"Value"[^)]*?\n.*?\n\s*\)', fix_val_text, fp_content, flags=re.DOTALL)
+
             footprints.append(fp_content)
     pos = end_pos
 
@@ -130,8 +170,8 @@ u1_lines = [
 ]
 
 for pname, pval, pat, player, phide, psize in [
-    ("Reference", "U1", "0 -2.9 0", "F.SilkS", False, "1 1"),
-    ("Value", "BNO085", "0 2.9 0", "F.Fab", False, "1 1"),
+    ("Reference", "U1", "0 -2.9 0", "F.SilkS", False, "0.5 0.5"),
+    ("Value", "BNO085", "0 2.9 0", "F.Fab", True, "0.5 0.5"),
     ("Datasheet", "", "0 0 0", "F.Fab", True, "1.27 1.27"),
     ("Description", "", "0 0 0", "F.Fab", True, "1.27 1.27"),
 ]:
@@ -143,7 +183,7 @@ for pname, pval, pat, player, phide, psize in [
     u1_lines.append('\t\t(effects')
     u1_lines.append('\t\t\t(font')
     u1_lines.append(f'\t\t\t\t(size {psize})')
-    u1_lines.append('\t\t\t\t(thickness 0.15)')
+    u1_lines.append('\t\t\t\t(thickness 0.1)')
     u1_lines.append('\t\t\t)')
     u1_lines.append('\t\t)')
     u1_lines.append('\t)')
@@ -318,49 +358,89 @@ local_segs = [
 # Any segment coordinate >= 7.0 gets +0.5 x shift.
 # Any segment coordinate in [5.5, 7.0] gets +0.25 x shift.
 local_routes = [
-    # 3V3 local
-    (5.52+0.25, 7.25, 5.52+0.25, 3.0, NV3),
-    (5.52+0.25, 7.25, 7.02+0.5, 7.25, NV3), (7.02+0.5, 7.25, 7.02+0.5, 3.0, NV3),
-    (7.02+0.5, 7.25, 6.49+0.25, 7.25, NV3), (6.49+0.25, 7.25, 6.49+0.25, 8.0, NV3),
-    (6.49+0.25, 7.25, 8.49+0.5, 7.25, NV3), (8.49+0.5, 7.25, 8.49+0.5, 4.0, NV3),
-    (8.49+0.5, 7.25, 7.49+0.5, 7.25, NV3), (7.49+0.5, 7.25, 7.49+0.5, 4.0, NV3),
-    (6.75+0.25, 4.0, 6.75+0.25, 7.25, NV3),
-    # SPI
-    (4.0, 6.25, 4.0, 5.0, NS), (4.0, 5.0, 7.75+0.5, 5.0, NS),
-    (4.5, 5.75, 4.5, 5.0, NM), (4.5, 5.0, 7.25+0.5, 5.0, NM),
-    (4.49, 5.25, 4.49, 4.0, NI), (4.49, 4.0, 6.75+0.25, 4.0, NI),
-    # RST
-    (7.51+0.5, 8.0, 7.51+0.5, 4.5, NR), (7.51+0.5, 4.5, 7.25+0.5, 4.5, NR),
-    # PS0/PS1
-    (9.51+0.5, 4.0, 8.25+0.5, 4.0, NV3), (8.51+0.5, 4.0, 7.75+0.5, 4.0, NV3),
-    # CS Selector
-    (5.49+0.25, 4.25, 5.49+0.25, 4.5, N0),
-    (5.49+0.25, 3.75, 5.49+0.25, 8.0, N1),
-    (8.49+0.5, 3.25, 8.49+0.5, 8.0, N2),
-    (7.49+0.5, 2.75, 7.49+0.5, 8.0, N3),
-    # Common CS
-    (6.51+0.25, 4.5, 6.51+0.25, 5.5, NX), (6.51+0.25, 5.5, 7.75+0.5, 5.5, NX),
-    (6.51+0.25, 8.0, 6.51+0.25, 5.5, NX), (8.51+0.5, 8.0, 8.51+0.5, 7.0, NX),
-    (8.51+0.5, 7.0, 6.51+0.25, 7.0, NX), (6.51+0.25, 7.0, 6.51+0.25, 5.5, NX),
-    (9.51+0.5, 8.0, 9.51+0.5, 7.5, NX), (9.51+0.5, 7.5, 8.51+0.5, 7.5, NX),
-    (8.51+0.5, 7.5, 8.51+0.5, 7.0, NX),
-    # BOOT/CAP/GND
-    (7.75+0.5, 4.5, 7.75+0.5, 3.5, NG), (7.75+0.5, 3.5, 8.25+0.5, 3.5, NG),
-    (7.25+0.5, 3.5, 7.25+0.5, 3.0, NC), (7.25+0.5, 3.0, 8.52+0.5, 3.0, NC),
-    # GND connections
-    (6.75+0.25, 6.75, 6.75+0.25, 3.5, NG), (6.75+0.25, 3.5, 8.25+0.5, 3.5, NG),
-    (7.25+0.5, 4.0, 6.75+0.25, 4.0, NG), (6.75+0.25, 4.0, 6.75+0.25, 3.5, NG),
-    (6.75+0.25, 4.5, 6.75+0.25, 4.0, NG), (8.25+0.5, 4.5, 8.25+0.5, 3.5, NG),
-    (8.25+0.5, 4.5, 8.25+0.5, 4.5, NG), (8.25+0.5, 5.0, 8.25+0.5, 4.5, NG),
-    (7.25+0.5, 5.5, 8.25+0.5, 5.5, NG), (8.25+0.5, 5.5, 8.25+0.5, 6.5, NG),
-    (8.25+0.5, 6.5, 6.75+0.25, 6.5, NG), (6.75+0.25, 6.5, 6.75+0.25, 6.0, NG),
-    (7.25+0.5, 6.0, 6.75+0.25, 6.0, NG), (7.75+0.5, 6.0, 6.75+0.25, 6.0, NG),
-    (6.48+0.25, 3.0, 6.75+0.25, 3.0, NG), (6.75+0.25, 3.0, 6.75+0.25, 3.5, NG),
-    (7.98+0.5, 3.0, 8.25+0.5, 3.0, NG), (8.25+0.5, 3.0, 8.25+0.5, 3.5, NG),
-    (9.48+0.5, 3.0, 8.25+0.5, 3.0, NG),
-    # Mounting holes GND
+    # ── 3V3 power: bus loop (y=7.25 on F.Cu) drops to U1 VDD pins and caps ──
+    # 3V3 bus is at y=7.25. Drop down via col at x=5.0 to reach C1 and U1 Pin3/28/27
+    # C1 pad1 at (5.74,2.0), C2 pad1 at (7.74,2.0), C3 pad1 at (9.74,2.0)  (0402: pads at ±0.48)
+    # U1 VDD: Pin3=(8.25,3.5), Pin28=(8.75,6.5), Pin27=(8.25,6.5)
+    # 3V3 from FPC bus at y=7.25 already connects via the concentric loops.
+    # Add local VDD rail along y=7.0 connecting VDD pins:
+    (8.25, 6.5, 8.25, 7.0, NV3), (8.25, 7.0, 8.75, 7.0, NV3),
+    (8.75, 6.5, 8.75, 7.0, NV3),
+    # Connect 3V3 rail down to U1 Pin3 VDD:
+    (8.25, 7.0, 8.25, 3.5, NV3),
+    # Connect 3V3 to C1 (x=6.0): branch from pin3 lateral
+    (8.25, 3.5, 6.0, 3.5, NV3), (6.0, 3.5, 6.0, 2.48, NV3),
+    # Connect 3V3 to C2 (x=8.0):
+    (8.0, 2.48, 8.0, 3.5, NV3),
+    # Connect 3V3 to C3 (x=10.0):
+    (8.25, 3.5, 10.0, 3.5, NV3), (10.0, 3.5, 10.0, 2.48, NV3),
+    # PS1 (Pin5 at 7.25,4.0) and PS0 (Pin6 at 7.75,4.0) -> 3V3 via R3 and R4
+    # R3 at (11.0,4.5): pad1 to 3V3, pad2 to PS1
+    (11.0, 2.48, 11.0, 3.5, NV3), (10.0, 3.5, 11.0, 3.5, NV3),
+    (11.0, 4.02, 11.0, 3.5, NV3),
+    (11.0, 4.98, 7.25, 4.98, NV3), (7.25, 4.98, 7.25, 4.0, NV3),
+    # R4 at (11.0,5.5): pad1 to 3V3, pad2 to PS0
+    (11.0, 5.02, 11.0, 4.98, NV3),
+    (11.0, 5.98, 7.75, 5.98, NV3), (7.75, 5.98, 7.75, 4.0, NV3),
+    # BOOTN (Pin4 at 8.75,3.5) pull-up R1 at (8.0,1.5): pad1 to 3V3, pad2 to BOOTN
+    (8.0, 2.48, 8.0, 1.98, NV3),
+
+    # ── GND: all GND pins connected via bottom GND zone; add explicit stubs ──
+    # U1 Pin2 GND (7.75,3.5), Pin25 (7.25,6.5), Pin26 (7.75,6.5)
+    # C1 pad2 at (6.24,2.0), C2 pad2 at (8.24,2.0), C3 pad2 at (10.24,2.0)
+    # CLKSEL0 (Pin10 at 7.75,4.5) -> GND
+    (7.75, 4.5, 7.75, 4.02, NG),
+    # Short GND rail below U1 connecting GND pins and cap GND sides
+    (7.75, 3.5, 7.75, 2.52, NG),
+    (6.24, 2.0, 7.75, 2.0, NG), (7.75, 2.0, 8.24, 2.0, NG),
+    (8.24, 2.0, 10.24, 2.0, NG),
+
+    # ── CAP pin (Pin9 at 7.25,4.5) -> C2 (100nF local cap) ──
+    (7.25, 4.5, 7.25, 4.02, NC),
+    (7.25, 4.02, 7.52, 4.02, NC), (7.52, 4.02, 7.52, 2.48, NC),
+
+    # ── NRST (Pin11 at 8.25,4.5) -> RST line -> R1 pad2 ──
+    # RST line from FPC bus at y=4.75 (loop top via) connects to NRST
+    # The bus already handles J1->J2 passthrough at y=4.75
+    # Add local stub: RST bus at y=4.75, x=4.0 (leftmost bus point) to Pin11
+    (8.25, 4.5, 8.25, 4.75, NR),
+    # R1 (RST pull-up) at (8.0,1.5): pad2 to NRST
+    (8.0, 1.02, 8.0, 1.5, NR), (8.0, 1.5, 8.25, 1.5, NR), (8.25, 1.5, 8.25, 4.5, NR),
+
+    # ── SPI SCK (Pin19 at 8.25,5.5) ──
+    (8.25, 5.5, 8.25, 5.75, NS), (8.25, 5.75, 4.0, 5.75, NS),
+
+    # ── SPI MOSI (Pin17 at 7.25,5.5) ──
+    (7.25, 5.5, 7.25, 6.0, NM), (7.25, 6.0, 4.0, 6.0, NM),
+
+    # ── SPI MISO (Pin20 at 8.75,5.5) -> R5 (series R, 4.8,5.0) -> FPC bus ──
+    (8.75, 5.5, 8.75, 5.25, NI), (8.75, 5.25, 5.28, 5.25, NI),
+    (5.28, 5.25, 5.28, 5.0, NI),
+    (4.32, 5.0, 4.0, 5.0, NI),
+
+    # ── H_CSN (Pin18 at 7.75,5.5) -> COMMON_CS node -> CS selector resistors ──
+    # CS selection row R6-R9 at y=7.5. One of them bridges CSx bus to COMMON_CS.
+    # COMMON_CS runs from Pin18 upward to the selector row.
+    (7.75, 5.5, 7.75, 7.0, NX),
+    # Selector pads: R6(6.0,7.5), R7(7.5,7.5), R8(9.0,7.5), R9(10.5,7.5)
+    # pad1 of each selector connects to its CSx FPC bus line
+    # pad2 of each selector connects to COMMON_CS rail at y=7.0
+    (6.0, 7.02, 6.0, 7.0, NX), (6.0, 7.0, 7.75, 7.0, NX),
+    (7.5, 7.02, 7.5, 7.0, NX),
+    (9.0, 7.02, 9.0, 7.0, NX),
+    (10.5, 7.02, 10.5, 7.0, NX),
+    # CS0 (FPC bus at y=4.25) to R6 pad1 (6.0,7.98)
+    (6.0, 7.98, 6.0, 8.5, N0), (6.0, 8.5, 5.0, 8.5, N0), (5.0, 8.5, 5.0, 4.25, N0),
+    # CS1 (FPC bus at y=3.75) to R7 pad1 (7.5,7.98)
+    (7.5, 7.98, 7.5, 8.7, N1), (7.5, 8.7, 4.6, 8.7, N1), (4.6, 8.7, 4.6, 3.75, N1),
+    # CS2 (FPC bus at y=3.25) to R8 pad1 (9.0,7.98)
+    (9.0, 7.98, 9.0, 8.9, N2), (9.0, 8.9, 4.2, 8.9, N2), (4.2, 8.9, 4.2, 3.25, N2),
+    # CS3 (FPC bus at y=2.75) to R9 pad1 (10.5,7.98)
+    (10.5, 7.98, 10.5, 9.1, N3), (10.5, 9.1, 3.8, 9.1, N3), (3.8, 9.1, 3.8, 2.75, N3),
+
+    # ── Mounting hole GND ──
     (3.9, 0.85, 3.9, 1.0, NG), (3.9, 9.15, 3.9, 9.0, NG),
-    (15.9, 0.85, 15.9, 1.0, NG), (15.9, 9.15, 15.9, 9.0, NG)
+    (15.9, 0.85, 15.9, 1.0, NG), (15.9, 9.15, 15.9, 9.0, NG),
 ]
 
 for t in local_routes:
