@@ -22,6 +22,7 @@ public:
   bool beginSPI(uint8_t instanceId, uint8_t csPin, uint8_t intPin,
                 int8_t resetPin, SPIClass *spi = &SPI,
                 bool resetDevice = false);
+  void close();
   bool enableReport(sh2_SensorId_t sensorId, uint32_t intervalUs);
   bool getSensorEvent(sh2_SensorValue_t *value);
   bool wasReset();
@@ -59,6 +60,7 @@ private:
   uint8_t _intPin;
   int8_t _resetPin;
   bool _resetOccurred;
+  bool _opened;
   sh2_SensorValue_t *_sensorValue;
   volatile uint32_t _rxPackets;
   volatile uint32_t _txPackets;

@@ -17,7 +17,7 @@ static LuxBNO08xHalContext *ctxFromHal(sh2_Hal_t *self) {
 
 LuxBNO08xMulti::LuxBNO08xMulti()
     : _spi(&SPI), _instanceId(0), _csPin(0), _intPin(0), _resetPin(-1),
-      _resetOccurred(false), _sensorValue(nullptr), _rxPackets(0),
+      _resetOccurred(false), _opened(false), _sensorValue(nullptr), _rxPackets(0),
       _txPackets(0), _txNoInt(0), _lastPacketSize(0) {
   memset(&prodIds, 0, sizeof(prodIds));
   memset(&_halContext, 0, sizeof(_halContext));
@@ -30,6 +30,8 @@ bool LuxBNO08xMulti::beginSPI(uint8_t instanceId, uint8_t csPin,
   if (instanceId >= SH2_MULTI_MAX_INSTANCES || spi == nullptr) {
     return false;
   }
+
+  close();
 
   _instanceId = instanceId;
   _csPin = csPin;
@@ -59,7 +61,20 @@ bool LuxBNO08xMulti::beginSPI(uint8_t instanceId, uint8_t csPin,
     hardwareReset();
   }
 
-  return initSh2();
+  _opened = initSh2();
+  return _opened;
+}
+
+void LuxBNO08xMulti::close() {
+  if (!_opened) {
+    return;
+  }
+
+  selectSh2();
+  sh2_close();
+  digitalWrite(_csPin, HIGH);
+  _opened = false;
+  _sensorValue = nullptr;
 }
 
 bool LuxBNO08xMulti::initSh2() {

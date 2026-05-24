@@ -1,0 +1,29 @@
+connector,pin,net,direction,description
+FPC1,1,3V3,power,Power to finger flex
+FPC1,2,GND,power,Ground return
+FPC1,3,SPI_SCK,mcu_to_flex,Shared SPI clock
+FPC1,4,SPI_MOSI,mcu_to_flex,Shared SPI MOSI
+FPC1,5,SPI_MISO,flex_to_mcu,Shared SPI MISO
+FPC1,6,RST,mcu_to_flex,Shared BNO085 reset
+FPC1,7,CS0,mcu_to_flex,IMU0 chip select
+FPC1,8,CS1,mcu_to_flex,IMU1 chip select
+FPC1,9,CS2,mcu_to_flex,IMU2 chip select
+FPC1,10,CS3,mcu_to_flex,IMU3 chip select
+FPC1,11,INT0,flex_to_mcu,IMU0 active-low H_INTN
+FPC1,12,INT1,flex_to_mcu,IMU1 active-low H_INTN
+FPC1,13,INT2,flex_to_mcu,IMU2 active-low H_INTN
+FPC1,14,INT3,flex_to_mcu,IMU3 active-low H_INTN
+MCU,1,3V3,power,Power input or regulated 3.3 V
+MCU,2,GND,power,Ground
+MCU,3,SPI_SCK,mcu_to_flex,STM32 PA5 default
+MCU,4,SPI_MISO,flex_to_mcu,STM32 PA6 default
+MCU,5,SPI_MOSI,mcu_to_flex,STM32 PA7 default
+MCU,6,RST,mcu_to_flex,STM32 PA8 default
+MCU,7,CS0,mcu_to_flex,STM32 PA0 default
+MCU,8,CS1,mcu_to_flex,STM32 PA1 default
+MCU,9,CS2,mcu_to_flex,STM32 PA2 default
+MCU,10,CS3,mcu_to_flex,STM32 PA3 default
+MCU,11,INT0,flex_to_mcu,STM32 PB0 default
+MCU,12,INT1,flex_to_mcu,STM32 PB1 default
+MCU,13,INT2,flex_to_mcu,STM32 PB10 default
+MCU,14,INT3,flex_to_mcu,STM32 PB11 default

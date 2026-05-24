@@ -1,0 +1,11 @@
+area,requirement,check_method,pass_condition
+connector_zone,14-pin 0.5 mm connector or tail uses fixed pinout,schematic_and_pcb_review,pins 1-14 match finger_flex_pinout.csv
+sensor_islands,U0-U3 each contain BNO085 VIN/CAP capacitors MISO resistor and BOOT pull-up,schematic_review,all required local parts present per BOM
+sensor_islands,each island has visible Ux label and axis arrow,silkscreen_or_coverlay_review,label and arrow visible after assembly
+stiffeners,each BNO085 island has FR4 or PI stiffener under sensor and passives,mechanical_layer_review,stiffener does not cross bend keepout
+bend_zones,bend zones contain no components pads vias test points or copper pours,pcb_drc_and_visual_review,no forbidden objects inside keepout polygons
+spi_routing,SPI_SCK has short route and continuous nearby ground reference,pcb_review,no unnecessary loops through bend zones
+cap_routing,CAP_Ux capacitor is within 2 mm of the BNO085 CAP pad,pcb_measurement,each CAP route length is <= 2 mm
+miso_protection,R_MISOx is placed near each BNO085 MISO pad,pcb_measurement,resistor is on same island before shared MISO trace
+panelization,FPC panel includes 5 mm border tooling holes and per-unit fiducials,jlc_panel_review,JLC FPC panel DFM accepts panel
+fabrication,Gerber drill BOM and CPL are generated after ERC/DRC pass,kicad_cli_or_gui,release files exist and match project revision

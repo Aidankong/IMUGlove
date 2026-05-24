@@ -1,0 +1,8 @@
+reference,value,package,quantity,notes
+FPC1,14P 0.5mm FPC connector,SMT,1,Match finger-flex contact orientation
+J_MCU,1x14 or 2x7 header,2.54mm or JST/FPC,1,STM32 validation harness
+R_CS0-R_CS3,10k,0402,4,Pull CS high before MCU config
+R_RST,10k,0402,1,Shared reset pull-up if not provided elsewhere
+C_IN,1uF,0402 or 0603,1,Local 3V3 decoupling near FPC connector
+TP_3V3/TP_GND,test point,SMD,2,Power probing
+TP_SPI/TP_RST/TP_CS/TP_INT,test point,SMD,12,Bring-up probing

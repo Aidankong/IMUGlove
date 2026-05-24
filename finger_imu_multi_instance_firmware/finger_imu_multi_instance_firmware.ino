@@ -3,12 +3,11 @@
 
 #include "LuxBNO08xMulti.h"
 
-// LuxGlove BNO085 four-IMU multi-instance shared-SPI demo.
+// LuxGlove BNO085 four-IMU event-driven shared-SPI demo.
 // Target: STM32F103C8T6 Blue Pill + STM32duino.
 //
-// This firmware keeps one SH2/SHTP session per BNO085 instance. Unlike the
-// alternating bring-up firmware, it does not close and reopen the device on
-// every IMU switch.
+// Each BNO085 keeps an independent SH2/SHTP session. INT falling edges only
+// set ready bits; the foreground loop owns SPI and drains the selected IMU.
 
 #ifndef PA0
 #error "This sketch expects STM32duino pin names such as PA0/PB0/PA8."
@@ -20,12 +19,26 @@ static const uint8_t BNO08X_INT[IMU_COUNT] = {PB0, PB1, PB10, PB11};
 static const int8_t BNO08X_RESET = PA8;
 
 static const uint32_t SERIAL_BAUD = 460800;
-static const uint32_t REPORT_INTERVAL_US = 10000; // 100 Hz generation.
-static const uint32_t PRINT_INTERVAL_MS = 50;     // 20 Hz per IMU max print.
-static const uint32_t FINGER_PRINT_INTERVAL_MS = 20; // 50 Hz joint output.
-static const uint8_t SERVICE_DRAIN_LIMIT = 4;
+static const uint32_t REPORT_INTERVAL_US = 10000;       // 100 Hz generation.
+static const uint32_t FINGER_OUTPUT_INTERVAL_US = 10000; // 100 Hz output.
+static const uint32_t ALIGNMENT_DELAY_US = 5000;         // Buffering latency.
+static const uint32_t TEXT_PRINT_INTERVAL_MS = 50;       // Debug only.
+static const uint32_t STATS_INTERVAL_MS = 1000;
+static const uint32_t WATCHDOG_SCAN_INTERVAL_MS = 5;
+static const uint32_t SAMPLE_STALE_REINIT_MS = 250;
+static const uint32_t REINIT_COOLDOWN_MS = 1000;
+static const uint8_t SERVICE_DRAIN_LIMIT = 6;
+static const uint8_t SAMPLE_RING_SIZE = 8;
 static const sh2_SensorId_t REPORT_TYPE = SH2_GAME_ROTATION_VECTOR;
 static const uint8_t JOINT_COUNT = 3;
+
+static const uint8_t FRAME_MAGIC0 = 0xA5;
+static const uint8_t FRAME_MAGIC1 = 0x5A;
+static const uint8_t FRAME_VERSION = 0x01;
+static const uint8_t FRAME_TYPE_IMU = 0x01;
+static const uint8_t FRAME_TYPE_FINGER = 0x02;
+static const uint8_t FRAME_TYPE_STATS = 0x03;
+static const uint8_t FRAME_PAYLOAD_MAX = 80;
 
 struct Quaternion {
   float w;
@@ -40,6 +53,53 @@ struct EulerDeg {
   float roll;
 };
 
+struct ImuSample {
+  Quaternion q;
+  uint64_t sensorUs;
+  uint32_t hostUs;
+  uint8_t status;
+  uint8_t sequence;
+  bool valid;
+};
+
+class FrameBuilder {
+public:
+  void reset() { len = 0; }
+
+  void u8(uint8_t value) {
+    if (len < FRAME_PAYLOAD_MAX) {
+      bytes[len++] = value;
+    }
+  }
+
+  void u16(uint16_t value) {
+    u8((uint8_t)(value & 0xFF));
+    u8((uint8_t)((value >> 8) & 0xFF));
+  }
+
+  void u32(uint32_t value) {
+    u8((uint8_t)(value & 0xFF));
+    u8((uint8_t)((value >> 8) & 0xFF));
+    u8((uint8_t)((value >> 16) & 0xFF));
+    u8((uint8_t)((value >> 24) & 0xFF));
+  }
+
+  void u64(uint64_t value) {
+    for (uint8_t i = 0; i < 8; i++) {
+      u8((uint8_t)((value >> (8 * i)) & 0xFF));
+    }
+  }
+
+  void f32(float value) {
+    uint32_t raw = 0;
+    memcpy(&raw, &value, sizeof(raw));
+    u32(raw);
+  }
+
+  uint8_t bytes[FRAME_PAYLOAD_MAX];
+  uint16_t len = 0;
+};
+
 LuxBNO08xMulti imus[IMU_COUNT];
 sh2_SensorValue_t sensorValue[IMU_COUNT];
 
@@ -50,15 +110,46 @@ static bool haveZero[IMU_COUNT] = {false, false, false, false};
 static bool imuActive[IMU_COUNT] = {false, false, false, false};
 static bool haveFingerZero = false;
 static bool paused = false;
+static bool binaryOutput = true;
+static bool verboseText = false;
 
-static uint32_t lastPrintMs[IMU_COUNT] = {0, 0, 0, 0};
+static ImuSample sampleRing[IMU_COUNT][SAMPLE_RING_SIZE];
+static uint8_t sampleHead[IMU_COUNT] = {0, 0, 0, 0};
+static uint8_t sampleCount[IMU_COUNT] = {0, 0, 0, 0};
+
+static uint32_t lastTextPrintMs[IMU_COUNT] = {0, 0, 0, 0};
 static uint32_t lastEventMs[IMU_COUNT] = {0, 0, 0, 0};
-static uint32_t lastFingerPrintMs = 0;
+static uint32_t lastRecoveryMs[IMU_COUNT] = {0, 0, 0, 0};
+static uint32_t lastTxNoInt[IMU_COUNT] = {0, 0, 0, 0};
 static uint16_t samplesThisSecond[IMU_COUNT] = {0, 0, 0, 0};
 static uint32_t maxGapMs[IMU_COUNT] = {0, 0, 0, 0};
 static uint32_t lastStatsMs = 0;
+static uint32_t lastWatchdogScanMs = 0;
+static uint32_t lastFingerOutputUs = 0;
+static uint16_t frameSeq = 0;
+
+static volatile uint8_t intReadyMask = 0;
+static volatile uint32_t intEdgeCount[IMU_COUNT] = {0, 0, 0, 0};
 
 static const Quaternion IDENTITY_Q = {1.0f, 0.0f, 0.0f, 0.0f};
+
+static void markImuReadyFromIsr(const uint8_t imuId) {
+  intReadyMask |= (uint8_t)(1u << imuId);
+  intEdgeCount[imuId]++;
+}
+
+void imu0ReadyIsr() { markImuReadyFromIsr(0); }
+void imu1ReadyIsr() { markImuReadyFromIsr(1); }
+void imu2ReadyIsr() { markImuReadyFromIsr(2); }
+void imu3ReadyIsr() { markImuReadyFromIsr(3); }
+
+static uint8_t takeReadyMask() {
+  noInterrupts();
+  const uint8_t mask = intReadyMask;
+  intReadyMask = 0;
+  interrupts();
+  return mask;
+}
 
 static Quaternion quatConjugate(const Quaternion q) {
   return {q.w, -q.x, -q.y, -q.z};
@@ -117,6 +208,89 @@ static bool readQuaternionFromEvent(const sh2_SensorValue_t &value,
   }
 }
 
+static void writeBinaryFrame(uint8_t type, const uint8_t *payload,
+                             uint16_t payloadLen) {
+  uint8_t header[8] = {
+      FRAME_MAGIC0,
+      FRAME_MAGIC1,
+      FRAME_VERSION,
+      type,
+      (uint8_t)(frameSeq & 0xFF),
+      (uint8_t)((frameSeq >> 8) & 0xFF),
+      (uint8_t)(payloadLen & 0xFF),
+      (uint8_t)((payloadLen >> 8) & 0xFF),
+  };
+
+  uint8_t checksum = 0;
+  for (uint8_t i = 2; i < sizeof(header); i++) {
+    checksum ^= header[i];
+  }
+  for (uint16_t i = 0; i < payloadLen; i++) {
+    checksum ^= payload[i];
+  }
+
+  Serial.write(header, sizeof(header));
+  Serial.write(payload, payloadLen);
+  Serial.write(checksum);
+  frameSeq++;
+}
+
+static void emitImuFrame(const uint8_t imuId, const ImuSample &sample) {
+  if (!binaryOutput) {
+    return;
+  }
+
+  FrameBuilder frame;
+  frame.reset();
+  frame.u8(imuId);
+  frame.u8(sample.status);
+  frame.u8(sample.sequence);
+  frame.u8(0);
+  frame.u32(sample.hostUs);
+  frame.u64(sample.sensorUs);
+  frame.f32(sample.q.x);
+  frame.f32(sample.q.y);
+  frame.f32(sample.q.z);
+  frame.f32(sample.q.w);
+  writeBinaryFrame(FRAME_TYPE_IMU, frame.bytes, frame.len);
+}
+
+static void emitFingerFrame(uint32_t hostUs, uint32_t targetUs, float mcp,
+                            float pip, float dip, float skewMs) {
+  if (!binaryOutput) {
+    return;
+  }
+
+  FrameBuilder frame;
+  frame.reset();
+  frame.u32(hostUs);
+  frame.u32(targetUs);
+  frame.f32(mcp);
+  frame.f32(pip);
+  frame.f32(dip);
+  frame.f32(mcp + pip + dip);
+  frame.f32(skewMs);
+  writeBinaryFrame(FRAME_TYPE_FINGER, frame.bytes, frame.len);
+}
+
+static void emitStatsFrame(const uint32_t nowMs) {
+  if (!binaryOutput) {
+    return;
+  }
+
+  FrameBuilder frame;
+  frame.reset();
+  frame.u32(nowMs);
+  for (uint8_t i = 0; i < IMU_COUNT; i++) {
+    frame.u16(samplesThisSecond[i]);
+    frame.u16((uint16_t)min(maxGapMs[i], (uint32_t)65535));
+    frame.u16((uint16_t)min(imus[i].txNoInt(), (uint32_t)65535));
+    frame.u8(imuActive[i] ? 1 : 0);
+    frame.u8(imus[i].intAsserted() ? 1 : 0);
+  }
+  writeBinaryFrame(FRAME_TYPE_STATS, frame.bytes, frame.len);
+}
+
 static void holdAllChipSelectsHigh() {
   for (uint8_t i = 0; i < IMU_COUNT; i++) {
     pinMode(BNO08X_CS[i], OUTPUT);
@@ -134,13 +308,25 @@ static void resetAllImus() {
   delay(300);
 }
 
+static void clearSampleBuffers() {
+  for (uint8_t i = 0; i < IMU_COUNT; i++) {
+    sampleHead[i] = 0;
+    sampleCount[i] = 0;
+    for (uint8_t n = 0; n < SAMPLE_RING_SIZE; n++) {
+      sampleRing[i][n].valid = false;
+    }
+  }
+}
+
 static void initState() {
   for (uint8_t i = 0; i < IMU_COUNT; i++) {
     zeroQ[i] = IDENTITY_Q;
     latestQ[i] = IDENTITY_Q;
     haveZero[i] = false;
-    lastPrintMs[i] = 0;
+    lastTextPrintMs[i] = 0;
     lastEventMs[i] = 0;
+    lastRecoveryMs[i] = 0;
+    lastTxNoInt[i] = 0;
     samplesThisSecond[i] = 0;
     maxGapMs[i] = 0;
   }
@@ -148,7 +334,8 @@ static void initState() {
     jointZeroQ[i] = IDENTITY_Q;
   }
   haveFingerZero = false;
-  lastFingerPrintMs = 0;
+  lastFingerOutputUs = 0;
+  clearSampleBuffers();
 }
 
 static void printProductIds(const uint8_t imuId) {
@@ -169,8 +356,11 @@ static void printProductIds(const uint8_t imuId) {
 }
 
 static bool initOneImu(const uint8_t imuId) {
-  Serial.print(F("# multi_begin,I,"));
-  Serial.println(imuId);
+  holdAllChipSelectsHigh();
+  if (verboseText) {
+    Serial.print(F("# multi_begin,I,"));
+    Serial.println(imuId);
+  }
 
   bool ok = imus[imuId].beginSPI(imuId, BNO08X_CS[imuId], BNO08X_INT[imuId],
                                  BNO08X_RESET, &SPI, false);
@@ -180,10 +370,6 @@ static bool initOneImu(const uint8_t imuId) {
     return false;
   }
 
-  Serial.print(F("# bno085_found,I,"));
-  Serial.println(imuId);
-  printProductIds(imuId);
-
   ok = imus[imuId].enableReport(REPORT_TYPE, REPORT_INTERVAL_US);
   if (!ok) {
     Serial.print(F("ERR,enable_report,I,"));
@@ -191,20 +377,41 @@ static bool initOneImu(const uint8_t imuId) {
     return false;
   }
 
-  Serial.print(F("# report_enabled,I,"));
-  Serial.print(imuId);
-  Serial.print(F(",interval_us,"));
-  Serial.println(REPORT_INTERVAL_US);
+  lastRecoveryMs[imuId] = millis();
+  lastTxNoInt[imuId] = imus[imuId].txNoInt();
+
+  if (verboseText) {
+    Serial.print(F("# report_enabled,I,"));
+    Serial.print(imuId);
+    Serial.print(F(",interval_us,"));
+    Serial.println(REPORT_INTERVAL_US);
+  }
   return true;
 }
 
 static void initAllImus() {
+  for (uint8_t i = 0; i < IMU_COUNT; i++) {
+    imus[i].close();
+    imuActive[i] = false;
+  }
+
+  noInterrupts();
+  intReadyMask = 0;
+  interrupts();
+
   holdAllChipSelectsHigh();
   resetAllImus();
 
   for (uint8_t i = 0; i < IMU_COUNT; i++) {
     imuActive[i] = initOneImu(i);
   }
+}
+
+static void attachImuInterrupts() {
+  attachInterrupt(digitalPinToInterrupt(BNO08X_INT[0]), imu0ReadyIsr, FALLING);
+  attachInterrupt(digitalPinToInterrupt(BNO08X_INT[1]), imu1ReadyIsr, FALLING);
+  attachInterrupt(digitalPinToInterrupt(BNO08X_INT[2]), imu2ReadyIsr, FALLING);
+  attachInterrupt(digitalPinToInterrupt(BNO08X_INT[3]), imu3ReadyIsr, FALLING);
 }
 
 static void printDataLine(const uint8_t imuId, const Quaternion qRaw,
@@ -234,60 +441,90 @@ static void printDataLine(const uint8_t imuId, const Quaternion qRaw,
 
 static bool allImusHaveSample() {
   for (uint8_t i = 0; i < IMU_COUNT; i++) {
-    if (lastEventMs[i] == 0) {
+    if (sampleCount[i] == 0) {
       return false;
     }
   }
   return true;
 }
 
-static Quaternion jointRawQuaternion(const uint8_t jointId) {
+static Quaternion jointRawQuaternionFrom(const ImuSample &a,
+                                         const ImuSample &b) {
+  return quatNormalize(quatMultiply(quatConjugate(a.q), b.q));
+}
+
+static Quaternion jointCalibratedQuaternion(const uint8_t jointId,
+                                            const ImuSample samples[]) {
+  const Quaternion qRaw =
+      jointRawQuaternionFrom(samples[jointId], samples[jointId + 1]);
+  return quatNormalize(quatMultiply(quatConjugate(jointZeroQ[jointId]), qRaw));
+}
+
+static Quaternion jointRawQuaternionLatest(const uint8_t jointId) {
   return quatNormalize(quatMultiply(quatConjugate(latestQ[jointId]),
                                     latestQ[jointId + 1]));
 }
 
-static Quaternion jointCalibratedQuaternion(const uint8_t jointId) {
-  const Quaternion qRaw = jointRawQuaternion(jointId);
-  return quatNormalize(quatMultiply(quatConjugate(jointZeroQ[jointId]), qRaw));
-}
-
 static void calibrateFingerZero(const bool automatic) {
   if (!allImusHaveSample()) {
-    Serial.println(F("ERR,finger_zero_wait_samples"));
+    if (verboseText) {
+      Serial.println(F("ERR,finger_zero_wait_samples"));
+    }
     return;
   }
 
   for (uint8_t i = 0; i < JOINT_COUNT; i++) {
-    jointZeroQ[i] = jointRawQuaternion(i);
+    jointZeroQ[i] = jointRawQuaternionLatest(i);
   }
   haveFingerZero = true;
-  Serial.println(automatic ? F("# finger_zero_auto") : F("# finger_zero_set"));
+  if (verboseText) {
+    Serial.println(automatic ? F("# finger_zero_auto") : F("# finger_zero_set"));
+  }
 }
 
-static void printFingerLineIfDue() {
-  const uint32_t now = millis();
-  if (now - lastFingerPrintMs < FINGER_PRINT_INTERVAL_MS) {
-    return;
+static void pushSample(const uint8_t imuId, const ImuSample &sample) {
+  sampleHead[imuId] = (uint8_t)((sampleHead[imuId] + 1) % SAMPLE_RING_SIZE);
+  sampleRing[imuId][sampleHead[imuId]] = sample;
+  sampleRing[imuId][sampleHead[imuId]].valid = true;
+  if (sampleCount[imuId] < SAMPLE_RING_SIZE) {
+    sampleCount[imuId]++;
   }
-  if (!allImusHaveSample()) {
-    return;
-  }
-  if (!haveFingerZero) {
-    calibrateFingerZero(true);
-    return;
-  }
-  lastFingerPrintMs = now;
+}
 
-  const EulerDeg mcp = quaternionToEulerDeg(jointCalibratedQuaternion(0));
-  const EulerDeg pip = quaternionToEulerDeg(jointCalibratedQuaternion(1));
-  const EulerDeg dip = quaternionToEulerDeg(jointCalibratedQuaternion(2));
+static bool nearestSampleAt(const uint8_t imuId, const uint32_t targetUs,
+                            ImuSample &out) {
+  if (sampleCount[imuId] == 0) {
+    return false;
+  }
 
+  bool found = false;
+  uint32_t bestAbsDiff = 0xFFFFFFFFu;
+  for (uint8_t n = 0; n < sampleCount[imuId]; n++) {
+    const uint8_t idx =
+        (uint8_t)((sampleHead[imuId] + SAMPLE_RING_SIZE - n) % SAMPLE_RING_SIZE);
+    const ImuSample &candidate = sampleRing[imuId][idx];
+    if (!candidate.valid) {
+      continue;
+    }
+    const int32_t diff = (int32_t)(candidate.hostUs - targetUs);
+    const uint32_t absDiff = (uint32_t)(diff < 0 ? -diff : diff);
+    if (!found || absDiff < bestAbsDiff) {
+      out = candidate;
+      bestAbsDiff = absDiff;
+      found = true;
+    }
+  }
+  return found;
+}
+
+static void printFingerTextLine(const uint32_t nowMs, const EulerDeg mcp,
+                                const EulerDeg pip, const EulerDeg dip) {
   const float mcpBend = mcp.pitch;
   const float pipBend = pip.pitch;
   const float dipBend = dip.pitch;
 
   Serial.print(F("F,T,"));
-  Serial.print(now);
+  Serial.print(nowMs);
   Serial.print(F(",MCP,"));
   Serial.print(mcpBend, 2);
   Serial.print(F(",PIP,"));
@@ -317,6 +554,50 @@ static void printFingerLineIfDue() {
   Serial.println();
 }
 
+static void emitFingerFrameIfDue() {
+  const uint32_t nowUs = micros();
+  if ((uint32_t)(nowUs - lastFingerOutputUs) < FINGER_OUTPUT_INTERVAL_US) {
+    return;
+  }
+  if (!allImusHaveSample()) {
+    return;
+  }
+  if (!haveFingerZero) {
+    calibrateFingerZero(true);
+    return;
+  }
+  lastFingerOutputUs = nowUs;
+
+  const uint32_t targetUs = nowUs - ALIGNMENT_DELAY_US;
+  ImuSample aligned[IMU_COUNT];
+  for (uint8_t i = 0; i < IMU_COUNT; i++) {
+    if (!nearestSampleAt(i, targetUs, aligned[i])) {
+      return;
+    }
+  }
+
+  uint32_t minHostUs = aligned[0].hostUs;
+  uint32_t maxHostUs = aligned[0].hostUs;
+  for (uint8_t i = 1; i < IMU_COUNT; i++) {
+    if ((int32_t)(aligned[i].hostUs - minHostUs) < 0) {
+      minHostUs = aligned[i].hostUs;
+    }
+    if ((int32_t)(aligned[i].hostUs - maxHostUs) > 0) {
+      maxHostUs = aligned[i].hostUs;
+    }
+  }
+
+  const EulerDeg mcp = quaternionToEulerDeg(jointCalibratedQuaternion(0, aligned));
+  const EulerDeg pip = quaternionToEulerDeg(jointCalibratedQuaternion(1, aligned));
+  const EulerDeg dip = quaternionToEulerDeg(jointCalibratedQuaternion(2, aligned));
+  const float skewMs = ((uint32_t)(maxHostUs - minHostUs)) / 1000.0f;
+
+  emitFingerFrame(nowUs, targetUs, mcp.pitch, pip.pitch, dip.pitch, skewMs);
+  if (verboseText) {
+    printFingerTextLine(millis(), mcp, pip, dip);
+  }
+}
+
 static void processSensorEvent(const uint8_t imuId,
                                const sh2_SensorValue_t &value) {
   Quaternion qRaw;
@@ -324,14 +605,15 @@ static void processSensorEvent(const uint8_t imuId,
     return;
   }
 
-  const uint32_t now = millis();
+  const uint32_t nowMs = millis();
+  const uint32_t hostUs = micros();
   if (lastEventMs[imuId] != 0) {
-    const uint32_t gap = now - lastEventMs[imuId];
+    const uint32_t gap = nowMs - lastEventMs[imuId];
     if (gap > maxGapMs[imuId]) {
       maxGapMs[imuId] = gap;
     }
   }
-  lastEventMs[imuId] = now;
+  lastEventMs[imuId] = nowMs;
   samplesThisSecond[imuId]++;
 
   latestQ[imuId] = quatNormalize(qRaw);
@@ -340,10 +622,20 @@ static void processSensorEvent(const uint8_t imuId,
     haveZero[imuId] = true;
   }
 
-  if ((now - lastPrintMs[imuId]) < PRINT_INTERVAL_MS) {
+  ImuSample sample;
+  sample.q = latestQ[imuId];
+  sample.sensorUs = value.timestamp;
+  sample.hostUs = hostUs;
+  sample.status = value.status;
+  sample.sequence = value.sequence;
+  sample.valid = true;
+  pushSample(imuId, sample);
+  emitImuFrame(imuId, sample);
+
+  if (!verboseText || ((nowMs - lastTextPrintMs[imuId]) < TEXT_PRINT_INTERVAL_MS)) {
     return;
   }
-  lastPrintMs[imuId] = now;
+  lastTextPrintMs[imuId] = nowMs;
 
   const Quaternion qRel = quatNormalize(
       quatMultiply(quatConjugate(zeroQ[imuId]), latestQ[imuId]));
@@ -370,15 +662,54 @@ static void serviceOneImu(const uint8_t imuId) {
   }
 }
 
-static void printStatsIfDue() {
-  const uint32_t now = millis();
-  if (now - lastStatsMs < 1000) {
-    return;
-  }
-  lastStatsMs = now;
+static void serviceReadyImus() {
+  uint8_t mask = takeReadyMask();
+  const uint32_t nowMs = millis();
 
+  if (nowMs - lastWatchdogScanMs >= WATCHDOG_SCAN_INTERVAL_MS) {
+    lastWatchdogScanMs = nowMs;
+    for (uint8_t i = 0; i < IMU_COUNT; i++) {
+      if (imuActive[i] && imus[i].intAsserted()) {
+        mask |= (uint8_t)(1u << i);
+      }
+    }
+  }
+
+  for (uint8_t i = 0; i < IMU_COUNT; i++) {
+    if ((mask & (uint8_t)(1u << i)) != 0) {
+      serviceOneImu(i);
+    }
+  }
+}
+
+static void recoverStaleImusIfNeeded() {
+  const uint32_t nowMs = millis();
+  for (uint8_t i = 0; i < IMU_COUNT; i++) {
+    if (!imuActive[i]) {
+      continue;
+    }
+
+    const bool hasTimedOut =
+        ((lastEventMs[i] == 0 && nowMs - lastRecoveryMs[i] > REINIT_COOLDOWN_MS) ||
+         (lastEventMs[i] != 0 && nowMs - lastEventMs[i] > SAMPLE_STALE_REINIT_MS));
+    const bool sawNoIntWrite = imus[i].txNoInt() > lastTxNoInt[i];
+    lastTxNoInt[i] = imus[i].txNoInt();
+
+    if ((hasTimedOut || sawNoIntWrite) &&
+        nowMs - lastRecoveryMs[i] > REINIT_COOLDOWN_MS) {
+      Serial.print(F("# reinit_one,I,"));
+      Serial.print(i);
+      Serial.print(F(",reason,"));
+      Serial.println(sawNoIntWrite ? F("tx_no_int") : F("stale"));
+      imus[i].close();
+      imuActive[i] = initOneImu(i);
+    }
+  }
+}
+
+static void printStatsTextLine(const uint32_t nowMs) {
   Serial.print(F("# stats,ms,"));
-  Serial.print(now);
+  Serial.print(nowMs);
   for (uint8_t i = 0; i < IMU_COUNT; i++) {
     Serial.print(F(",I"));
     Serial.print(i);
@@ -408,10 +739,26 @@ static void printStatsIfDue() {
     Serial.print(i);
     Serial.print(F("_last_len,"));
     Serial.print(imus[i].lastPacketSize());
+  }
+  Serial.println();
+}
+
+static void printStatsIfDue() {
+  const uint32_t nowMs = millis();
+  if (nowMs - lastStatsMs < STATS_INTERVAL_MS) {
+    return;
+  }
+  lastStatsMs = nowMs;
+
+  emitStatsFrame(nowMs);
+  if (verboseText) {
+    printStatsTextLine(nowMs);
+  }
+
+  for (uint8_t i = 0; i < IMU_COUNT; i++) {
     samplesThisSecond[i] = 0;
     maxGapMs[i] = 0;
   }
-  Serial.println();
 }
 
 static void handleSerialCommand() {
@@ -423,8 +770,8 @@ static void handleSerialCommand() {
         zeroQ[i] = latestQ[i];
         haveZero[i] = true;
       }
-      Serial.println(F("# zero_set_all"));
       calibrateFingerZero(false);
+      Serial.println(F("# zero_set_all"));
     } else if (cmd == 'p' || cmd == 'P') {
       paused = !paused;
       Serial.print(F("# paused="));
@@ -433,8 +780,20 @@ static void handleSerialCommand() {
       Serial.println(F("# reinit_all"));
       initState();
       initAllImus();
+    } else if (cmd == 'b' || cmd == 'B') {
+      binaryOutput = !binaryOutput;
+      Serial.print(F("# binary="));
+      Serial.println(binaryOutput ? F("1") : F("0"));
+    } else if (cmd == 'v' || cmd == 'V') {
+      verboseText = !verboseText;
+      Serial.print(F("# verbose_text="));
+      Serial.println(verboseText ? F("1") : F("0"));
+    } else if (cmd == 'i' || cmd == 'I') {
+      for (uint8_t i = 0; i < IMU_COUNT; i++) {
+        printProductIds(i);
+      }
     } else if (cmd == '?') {
-      Serial.println(F("# commands: c=zero/finger-straight p=pause r=reinit"));
+      Serial.println(F("# commands: c=zero p=pause r=reinit b=binary v=verbose i=product ?=help"));
     }
   }
 }
@@ -446,19 +805,19 @@ void setup() {
     delay(10);
   }
 
-  Serial.println(F("# LuxGlove BNO085 quad SPI multi-instance demo"));
+  Serial.println(F("# LuxGlove BNO085 quad SPI event-driven multi-instance demo"));
+  Serial.println(F("# binary protocol: magic=A5 5A version=1 type seq len payload xor"));
   Serial.println(F("# wiring shared: RST=PA8 SCK=PA5 MISO=PA6 MOSI=PA7 PS0=3V3 PS1=3V3"));
   Serial.println(F("# imu0: CS=PA0 INT=PB0"));
   Serial.println(F("# imu1: CS=PA1 INT=PB1"));
   Serial.println(F("# imu2: CS=PA2 INT=PB10"));
   Serial.println(F("# imu3: CS=PA3 INT=PB11"));
-  Serial.println(F("# finger mapping: IMU0->IMU1=MCP IMU1->IMU2=PIP IMU2->IMU3=DIP"));
-  Serial.println(F("# bend axis: pitch; use MCP_YPR/PIP_YPR/DIP_YPR to verify axis/sign"));
-  Serial.println(F("# commands: c=zero/finger-straight p=pause r=reinit"));
+  Serial.println(F("# commands: c=zero p=pause r=reinit b=binary v=verbose i=product ?=help"));
 
   initState();
   holdAllChipSelectsHigh();
   SPI.begin();
+  attachImuInterrupts();
   initAllImus();
 }
 
@@ -466,10 +825,9 @@ void loop() {
   handleSerialCommand();
 
   if (!paused) {
-    for (uint8_t i = 0; i < IMU_COUNT; i++) {
-      serviceOneImu(i);
-    }
-    printFingerLineIfDue();
+    serviceReadyImus();
+    emitFingerFrameIfDue();
+    recoverStaleImusIfNeeded();
   }
 
   printStatsIfDue();

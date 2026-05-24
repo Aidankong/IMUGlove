@@ -1,5 +1,11 @@
 # BNO085 SIP 手套集成载板设计要点
 
+> **2026-05-24 更新**：本文件记录的是早期“每个指节一块刚性小板 + 双 FPC 座”的
+> 10 pin 轮询方案。后续主打样路线已调整为“一整条手指 FPC + 近端接口板”，并恢复
+> `INT0..INT3` 以配合 BNO085 SPI `H_INTN` 时序和多实例固件。新的源头约束见
+> `docs/finger_flex_imu_architecture.md`、`hardware/bno085_finger_flex/` 和
+> `hardware/finger_interface_board/`。本文件中的 fabrication 输出不要直接送厂。
+
 ## 1. BNO085 SIP 封装概览
 
 ```text
@@ -41,7 +47,7 @@ R7 │ GND   │  GND   │  GND   │  GND  │
 | R3C2 | RST | IN | 复位（低电平有效） | 接共用 RST |
 | R2C3 | PS1 | IN | 协议选择 1 | 接 3V3（选 SPI） |
 | R2C4 | PS0/WAKE | IN | 协议选择 0 | 接 3V3（选 SPI） |
-| R3C3 | BOOT | IN | 启动模式 | 接 GND（正常启动） |
+| R3C3 | BOOT / BOOTN | IN | 启动模式 | 10K 上拉到 3V3（正常启动，避免进 bootloader） |
 | R1C2 | CAP | OUT | 外接电容 | 接 0.1µF 到 GND |
 | R6C2 | TX | OUT | UART TX（SPI 模式不用） | NC |
 | R6C3 | RX | IN | UART RX（SPI 模式不用） | NC |
@@ -124,7 +130,7 @@ PS0=1 PS1=1 → SPI    ← 本方案使用
          10K       │                │
   3V3 ──[R4]───────│ PS1            │
          10K       │                │
-  GND ─────────────│ BOOT           │
+  3V3 ──[10K]─────│ BOOT/BOOTN     │
                     └────────────────┘
 ```
 
@@ -176,7 +182,7 @@ Pin  信号      方向    说明
 - 省掉 4 根 INT 线后，FPC 从 14pin 缩减到 10pin，座宽从 9.5mm 降到 6.5mm
 - 板尺寸可从 10×24mm 缩小到 **10×15mm**
 
-小板上 PS0/PS1 直接上拉到 3V3，不需要 FPC 传递。BOOT 接 GND。HINT 引脚 NC。
+小板上 PS0/PS1 直接上拉到 3V3，不需要 FPC 传递。BOOT/BOOTN 上拉到 3V3。HINT 引脚 NC。
 
 ### 3.3 菊花链级联方案（10 pin 轮询）
 
