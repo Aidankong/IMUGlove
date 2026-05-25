@@ -4,19 +4,76 @@
 #include "LuxBNO08xMulti.h"
 
 // LuxGlove BNO085 four-IMU event-driven shared-SPI demo.
-// Target: STM32F103C8T6 Blue Pill + STM32duino.
+// Targets: STM32F103C8T6 Blue Pill + STM32duino, ESP32-S3 N16R8 + Arduino-ESP32.
 //
 // Each BNO085 keeps an independent SH2/SHTP session. INT falling edges only
 // set ready bits; the foreground loop owns SPI and drains the selected IMU.
 
-#ifndef PA0
-#error "This sketch expects STM32duino pin names such as PA0/PB0/PA8."
+static const uint8_t IMU_COUNT = 4;
+
+#if defined(ARDUINO_ARCH_ESP32)
+static const char TARGET_NAME[] = "ESP32-S3 N16R8";
+
+#ifndef LUXGLOVE_SPI_SCK
+#define LUXGLOVE_SPI_SCK 12
+#endif
+#ifndef LUXGLOVE_SPI_MISO
+#define LUXGLOVE_SPI_MISO 13
+#endif
+#ifndef LUXGLOVE_SPI_MOSI
+#define LUXGLOVE_SPI_MOSI 11
+#endif
+#ifndef LUXGLOVE_BNO08X_RESET
+#define LUXGLOVE_BNO08X_RESET 18
+#endif
+#ifndef LUXGLOVE_BNO08X_CS0
+#define LUXGLOVE_BNO08X_CS0 10
+#endif
+#ifndef LUXGLOVE_BNO08X_CS1
+#define LUXGLOVE_BNO08X_CS1 9
+#endif
+#ifndef LUXGLOVE_BNO08X_CS2
+#define LUXGLOVE_BNO08X_CS2 8
+#endif
+#ifndef LUXGLOVE_BNO08X_CS3
+#define LUXGLOVE_BNO08X_CS3 7
+#endif
+#ifndef LUXGLOVE_BNO08X_INT0
+#define LUXGLOVE_BNO08X_INT0 4
+#endif
+#ifndef LUXGLOVE_BNO08X_INT1
+#define LUXGLOVE_BNO08X_INT1 5
+#endif
+#ifndef LUXGLOVE_BNO08X_INT2
+#define LUXGLOVE_BNO08X_INT2 6
+#endif
+#ifndef LUXGLOVE_BNO08X_INT3
+#define LUXGLOVE_BNO08X_INT3 15
 #endif
 
-static const uint8_t IMU_COUNT = 4;
+static const uint8_t BNO08X_CS[IMU_COUNT] = {
+    LUXGLOVE_BNO08X_CS0,
+    LUXGLOVE_BNO08X_CS1,
+    LUXGLOVE_BNO08X_CS2,
+    LUXGLOVE_BNO08X_CS3,
+};
+static const uint8_t BNO08X_INT[IMU_COUNT] = {
+    LUXGLOVE_BNO08X_INT0,
+    LUXGLOVE_BNO08X_INT1,
+    LUXGLOVE_BNO08X_INT2,
+    LUXGLOVE_BNO08X_INT3,
+};
+static const int8_t BNO08X_RESET = LUXGLOVE_BNO08X_RESET;
+
+#elif defined(PA0)
+static const char TARGET_NAME[] = "STM32F103C8T6 Blue Pill";
 static const uint8_t BNO08X_CS[IMU_COUNT] = {PA0, PA1, PA2, PA3};
 static const uint8_t BNO08X_INT[IMU_COUNT] = {PB0, PB1, PB10, PB11};
 static const int8_t BNO08X_RESET = PA8;
+
+#else
+#error "Unsupported Arduino target. Use STM32duino or Arduino-ESP32."
+#endif
 
 static const uint32_t SERIAL_BAUD = 460800;
 static const uint32_t REPORT_INTERVAL_US = 10000;       // 100 Hz generation.
@@ -27,6 +84,7 @@ static const uint32_t STATS_INTERVAL_MS = 1000;
 static const uint32_t WATCHDOG_SCAN_INTERVAL_MS = 5;
 static const uint32_t SAMPLE_STALE_REINIT_MS = 250;
 static const uint32_t REINIT_COOLDOWN_MS = 1000;
+static const uint32_t INACTIVE_RETRY_MS = 1000;
 static const uint8_t SERVICE_DRAIN_LIMIT = 6;
 static const uint8_t SAMPLE_RING_SIZE = 8;
 static const sh2_SensorId_t REPORT_TYPE = SH2_GAME_ROTATION_VECTOR;
@@ -120,7 +178,9 @@ static uint8_t sampleCount[IMU_COUNT] = {0, 0, 0, 0};
 static uint32_t lastTextPrintMs[IMU_COUNT] = {0, 0, 0, 0};
 static uint32_t lastEventMs[IMU_COUNT] = {0, 0, 0, 0};
 static uint32_t lastRecoveryMs[IMU_COUNT] = {0, 0, 0, 0};
+static uint32_t lastInitAttemptMs[IMU_COUNT] = {0, 0, 0, 0};
 static uint32_t lastTxNoInt[IMU_COUNT] = {0, 0, 0, 0};
+static uint16_t initAttemptCount[IMU_COUNT] = {0, 0, 0, 0};
 static uint16_t samplesThisSecond[IMU_COUNT] = {0, 0, 0, 0};
 static uint32_t maxGapMs[IMU_COUNT] = {0, 0, 0, 0};
 static uint32_t lastStatsMs = 0;
@@ -133,15 +193,21 @@ static volatile uint32_t intEdgeCount[IMU_COUNT] = {0, 0, 0, 0};
 
 static const Quaternion IDENTITY_Q = {1.0f, 0.0f, 0.0f, 0.0f};
 
+#if defined(ARDUINO_ARCH_ESP32)
+#define LUX_ISR_ATTR IRAM_ATTR
+#else
+#define LUX_ISR_ATTR
+#endif
+
 static void markImuReadyFromIsr(const uint8_t imuId) {
   intReadyMask |= (uint8_t)(1u << imuId);
   intEdgeCount[imuId]++;
 }
 
-void imu0ReadyIsr() { markImuReadyFromIsr(0); }
-void imu1ReadyIsr() { markImuReadyFromIsr(1); }
-void imu2ReadyIsr() { markImuReadyFromIsr(2); }
-void imu3ReadyIsr() { markImuReadyFromIsr(3); }
+void LUX_ISR_ATTR imu0ReadyIsr() { markImuReadyFromIsr(0); }
+void LUX_ISR_ATTR imu1ReadyIsr() { markImuReadyFromIsr(1); }
+void LUX_ISR_ATTR imu2ReadyIsr() { markImuReadyFromIsr(2); }
+void LUX_ISR_ATTR imu3ReadyIsr() { markImuReadyFromIsr(3); }
 
 static uint8_t takeReadyMask() {
   noInterrupts();
@@ -326,7 +392,9 @@ static void initState() {
     lastTextPrintMs[i] = 0;
     lastEventMs[i] = 0;
     lastRecoveryMs[i] = 0;
+    lastInitAttemptMs[i] = 0;
     lastTxNoInt[i] = 0;
+    initAttemptCount[i] = 0;
     samplesThisSecond[i] = 0;
     maxGapMs[i] = 0;
   }
@@ -357,6 +425,8 @@ static void printProductIds(const uint8_t imuId) {
 
 static bool initOneImu(const uint8_t imuId) {
   holdAllChipSelectsHigh();
+  lastInitAttemptMs[imuId] = millis();
+  initAttemptCount[imuId]++;
   if (verboseText) {
     Serial.print(F("# multi_begin,I,"));
     Serial.println(imuId);
@@ -379,6 +449,7 @@ static bool initOneImu(const uint8_t imuId) {
 
   lastRecoveryMs[imuId] = millis();
   lastTxNoInt[imuId] = imus[imuId].txNoInt();
+  initAttemptCount[imuId] = 0;
 
   if (verboseText) {
     Serial.print(F("# report_enabled,I,"));
@@ -412,6 +483,44 @@ static void attachImuInterrupts() {
   attachInterrupt(digitalPinToInterrupt(BNO08X_INT[1]), imu1ReadyIsr, FALLING);
   attachInterrupt(digitalPinToInterrupt(BNO08X_INT[2]), imu2ReadyIsr, FALLING);
   attachInterrupt(digitalPinToInterrupt(BNO08X_INT[3]), imu3ReadyIsr, FALLING);
+}
+
+static void beginSharedSpi() {
+#if defined(ARDUINO_ARCH_ESP32)
+  SPI.begin(LUXGLOVE_SPI_SCK, LUXGLOVE_SPI_MISO, LUXGLOVE_SPI_MOSI);
+#else
+  SPI.begin();
+#endif
+}
+
+static void printWiringSummary() {
+  Serial.print(F("# target: "));
+  Serial.println(TARGET_NAME);
+#if defined(ARDUINO_ARCH_ESP32)
+  Serial.print(F("# wiring shared: RST=GPIO"));
+  Serial.print(BNO08X_RESET);
+  Serial.print(F(" SCK=GPIO"));
+  Serial.print(LUXGLOVE_SPI_SCK);
+  Serial.print(F(" MISO=GPIO"));
+  Serial.print(LUXGLOVE_SPI_MISO);
+  Serial.print(F(" MOSI=GPIO"));
+  Serial.print(LUXGLOVE_SPI_MOSI);
+  Serial.println(F(" PS0=3V3 PS1=3V3"));
+  for (uint8_t i = 0; i < IMU_COUNT; i++) {
+    Serial.print(F("# imu"));
+    Serial.print(i);
+    Serial.print(F(": CS=GPIO"));
+    Serial.print(BNO08X_CS[i]);
+    Serial.print(F(" INT=GPIO"));
+    Serial.println(BNO08X_INT[i]);
+  }
+#else
+  Serial.println(F("# wiring shared: RST=PA8 SCK=PA5 MISO=PA6 MOSI=PA7 PS0=3V3 PS1=3V3"));
+  Serial.println(F("# imu0: CS=PA0 INT=PB0"));
+  Serial.println(F("# imu1: CS=PA1 INT=PB1"));
+  Serial.println(F("# imu2: CS=PA2 INT=PB10"));
+  Serial.println(F("# imu3: CS=PA3 INT=PB11"));
+#endif
 }
 
 static void printDataLine(const uint8_t imuId, const Quaternion qRaw,
@@ -686,6 +795,15 @@ static void recoverStaleImusIfNeeded() {
   const uint32_t nowMs = millis();
   for (uint8_t i = 0; i < IMU_COUNT; i++) {
     if (!imuActive[i]) {
+      if (nowMs - lastInitAttemptMs[i] < INACTIVE_RETRY_MS) {
+        continue;
+      }
+      Serial.print(F("# retry_inactive,I,"));
+      Serial.print(i);
+      Serial.print(F(",attempt,"));
+      Serial.println((uint16_t)(initAttemptCount[i] + 1));
+      imus[i].close();
+      imuActive[i] = initOneImu(i);
       continue;
     }
 
@@ -807,16 +925,12 @@ void setup() {
 
   Serial.println(F("# LuxGlove BNO085 quad SPI event-driven multi-instance demo"));
   Serial.println(F("# binary protocol: magic=A5 5A version=1 type seq len payload xor"));
-  Serial.println(F("# wiring shared: RST=PA8 SCK=PA5 MISO=PA6 MOSI=PA7 PS0=3V3 PS1=3V3"));
-  Serial.println(F("# imu0: CS=PA0 INT=PB0"));
-  Serial.println(F("# imu1: CS=PA1 INT=PB1"));
-  Serial.println(F("# imu2: CS=PA2 INT=PB10"));
-  Serial.println(F("# imu3: CS=PA3 INT=PB11"));
+  printWiringSummary();
   Serial.println(F("# commands: c=zero p=pause r=reinit b=binary v=verbose i=product ?=help"));
 
   initState();
   holdAllChipSelectsHigh();
-  SPI.begin();
+  beginSharedSpi();
   attachImuInterrupts();
   initAllImus();
 }

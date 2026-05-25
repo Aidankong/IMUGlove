@@ -9,7 +9,7 @@ article.
 Use the binary logger for 60 s validation:
 
 ```powershell
-python tools\bno085_capture_log.py COM5 --duration-s 60 --csv logs\finger_v1_60s.csv --summary-csv logs\finger_v1_60s_summary.csv
+python tools\bno085_capture_log.py COM8 --duration-s 60 --csv Logs\finger_v1_60s.csv --summary-csv Logs\finger_v1_60s_summary.csv
 ```
 
 For an existing raw binary capture:
@@ -27,6 +27,9 @@ host_us,frame_type,imu_id,sensor_us,qx,qy,qz,qw,status,skew_ms,samples_per_sec,m
 ## Acceptance Gates
 
 - Four IMUs initialize active in 20 consecutive power cycles.
+- If a route misses the initialization INT window, firmware retries inactive IMUs
+  automatically; no `# retry_inactive` sequence should persist for more than
+  5 s on a known-good harness.
 - 60 s run: every IMU reports >= 95 samples/s.
 - 60 s run: p95 host receive gap is <= 15 ms for every IMU.
 - 60 s run: max host receive gap is <= 30 ms for every IMU.
@@ -40,6 +43,16 @@ host_us,frame_type,imu_id,sensor_us,qx,qy,qz,qw,status,skew_ms,samples_per_sec,m
 - During SPI: only the selected IMU drives `SPI_MISO`.
 - Each `INTx` produces an observable falling edge.
 - Shared `RST` pulls all four BNO085 parts into a clean restart.
+
+## Firmware Recovery Checks
+
+- With one IMU temporarily disconnected, the log should show
+  `# retry_inactive,I,<id>,attempt,<n>` at about 1 Hz.
+- After reconnecting that route and resetting/reinitializing, the same IMU
+  should become active without requiring host-side code changes.
+- During normal operation, `# reinit_one` events should be rare. Repeated
+  `stale` or `tx_no_int` recovery events point to wiring, power, or INT timing
+  problems that should be fixed before FPC fabrication.
 
 ## Mechanical Checks
 

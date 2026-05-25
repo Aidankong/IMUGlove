@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import argparse
 import csv
-import select
 import sys
 import time
 from pathlib import Path
@@ -24,6 +23,25 @@ except ImportError as exc:
     raise SystemExit(
         "pyserial is required. Install it with: python3 -m pip install pyserial"
     ) from exc
+
+
+def _read_command_nonblocking() -> str:
+    if not sys.stdin.isatty():
+        return ""
+
+    if sys.platform == "win32":
+        import msvcrt
+
+        if not msvcrt.kbhit():
+            return ""
+        char = msvcrt.getwch()
+        return "" if char in ("\r", "\n") else char
+
+    import select
+
+    if sys.stdin in select.select([sys.stdin], [], [], 0)[0]:
+        return sys.stdin.readline().strip()
+    return ""
 
 
 def main() -> int:
@@ -67,10 +85,9 @@ def main() -> int:
             if not args.text:
                 stream = BinaryFrameStream()
                 while True:
-                    if sys.stdin in select.select([sys.stdin], [], [], 0)[0]:
-                        cmd = sys.stdin.readline().strip()
-                        if cmd:
-                            ser.write(cmd[0].encode("ascii", errors="ignore"))
+                    cmd = _read_command_nonblocking()
+                    if cmd:
+                        ser.write(cmd[0].encode("ascii", errors="ignore"))
 
                     chunk = ser.read(256)
                     if not chunk:
@@ -87,10 +104,9 @@ def main() -> int:
                 return 0
 
             while True:
-                if sys.stdin in select.select([sys.stdin], [], [], 0)[0]:
-                    cmd = sys.stdin.readline().strip()
-                    if cmd:
-                        ser.write(cmd[0].encode("ascii", errors="ignore"))
+                cmd = _read_command_nonblocking()
+                if cmd:
+                    ser.write(cmd[0].encode("ascii", errors="ignore"))
 
                 raw = ser.readline()
                 if not raw:

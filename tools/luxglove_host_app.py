@@ -12,7 +12,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from luxglove_imu_protocol import ProtocolError, classify_line
+from luxglove_imu_protocol import BinaryFrame, BinaryFrameStream, ProtocolError, classify_line
 
 try:
     from PyQt6 import QtCore, QtGui, QtWidgets
@@ -34,8 +34,9 @@ except ImportError:
 
 
 DEFAULT_BAUD = 460800
-DEFAULT_MUJOCO_MODEL = (
-    "/home/luxsan_aard/Documents/DoGlove/DOGlove/hand_meshes/leap_hand/scene.xml"
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_MUJOCO_MODEL = str(
+    PROJECT_ROOT / "models" / "doglove" / "hand_meshes" / "leap_hand" / "scene.xml"
 )
 DEFAULT_UDP_HOST = "127.0.0.1"
 DEFAULT_UDP_PORT = 5010
@@ -84,6 +85,44 @@ def clamp(value: float, low: float, high: float) -> float:
 
 def midpoint(a: QtCore.QPointF, b: QtCore.QPointF) -> QtCore.QPointF:
     return QtCore.QPointF((a.x() + b.x()) * 0.5, (a.y() + b.y()) * 0.5)
+
+
+def quaternion_to_euler_deg(qx: float, qy: float, qz: float, qw: float) -> dict[str, float]:
+    norm = math.sqrt(qw * qw + qx * qx + qy * qy + qz * qz)
+    if norm <= 0.000001:
+        qw, qx, qy, qz = 1.0, 0.0, 0.0, 0.0
+    else:
+        qw, qx, qy, qz = qw / norm, qx / norm, qy / norm, qz / norm
+
+    yaw = math.atan2(
+        2.0 * (qx * qy + qz * qw),
+        qx * qx - qy * qy - qz * qz + qw * qw,
+    )
+    pitch_arg = clamp(-2.0 * (qx * qz - qy * qw), -1.0, 1.0)
+    pitch = math.asin(pitch_arg)
+    roll = math.atan2(
+        2.0 * (qy * qz + qx * qw),
+        -qx * qx - qy * qy + qz * qz + qw * qw,
+    )
+    return {
+        "yaw_deg": math.degrees(yaw),
+        "pitch_deg": math.degrees(pitch),
+        "roll_deg": math.degrees(roll),
+    }
+
+
+def looks_like_text_chunk(chunk: bytes) -> bool:
+    if not chunk:
+        return False
+    if not (
+        chunk.startswith(b"#")
+        or chunk.startswith(b"F,")
+        or chunk.startswith(b"I,")
+        or chunk.startswith(b"T,")
+        or chunk.startswith(b"ERR")
+    ):
+        return False
+    return all(byte in (9, 10, 13) or 32 <= byte <= 126 for byte in chunk)
 
 
 class SerialWorker(QtCore.QThread):
@@ -161,6 +200,84 @@ class SerialWorker(QtCore.QThread):
         finally:
             self._serial = None
             self.connection_changed.emit(False, "未连接")
+
+
+    def _emit_payload(self, kind: str, payload: dict[str, Any] | str) -> None:
+        if kind == "imu":
+            self.imu_received.emit(payload)  # type: ignore[arg-type]
+        elif kind == "finger":
+            self.finger_received.emit(payload)  # type: ignore[arg-type]
+        elif kind == "stats":
+            self.stats_received.emit(payload)  # type: ignore[arg-type]
+        elif kind == "status":
+            self.status_received.emit(str(payload))
+
+    def _handle_text_line(self, line: str) -> None:
+        self.line_received.emit(line)
+        try:
+            kind, payload = classify_line(line)
+        except (ProtocolError, ValueError) as exc:
+            self.status_received.emit(f"skip unparsable serial line: {exc}")
+            return
+        self._emit_payload(kind, payload)
+
+    def _handle_binary_frame(self, frame: BinaryFrame) -> None:
+        if frame.kind == "stats":
+            parts = [f"t={frame.payload.get('timestamp_ms', 0)}"]
+            for imu_id in range(4):
+                parts.append(
+                    "I{imu}={samples}/gap{gap}/active{active}".format(
+                        imu=imu_id,
+                        samples=frame.payload.get(f"i{imu_id}_samples", "-"),
+                        gap=frame.payload.get(f"i{imu_id}_max_gap_ms", "-"),
+                        active=frame.payload.get(f"i{imu_id}_active", "-"),
+                    )
+                )
+            self.line_received.emit("# stats " + " ".join(parts))
+        self._emit_payload(frame.kind, frame.payload)
+
+    def run(self) -> None:
+        if serial is None:
+            self.error_received.emit(
+                "pyserial is missing; run: py -m pip install pyserial"
+            )
+            self.connection_changed.emit(False, "pyserial missing")
+            return
+
+        try:
+            with serial.Serial(self.port, self.baud, timeout=0.15) as ser:
+                self._serial = ser
+                stream = BinaryFrameStream()
+                text_buffer = bytearray()
+                saw_binary = False
+                self.connection_changed.emit(True, f"{self.port} @ {self.baud}")
+                while not self._stop_event.is_set():
+                    chunk = ser.read(256)
+                    if not chunk:
+                        continue
+
+                    frames = stream.feed(chunk)
+                    for frame in frames:
+                        if not saw_binary:
+                            saw_binary = True
+                            self.status_received.emit("binary frame stream active")
+                        self._handle_binary_frame(frame)
+
+                    if frames:
+                        continue
+
+                    if looks_like_text_chunk(chunk):
+                        text_buffer.extend(chunk)
+                        while b"\n" in text_buffer:
+                            raw_line, _, text_buffer = text_buffer.partition(b"\n")
+                            line = raw_line.decode("utf-8", errors="replace").strip()
+                            if line:
+                                self._handle_text_line(line)
+        except Exception as exc:
+            self.error_received.emit(str(exc))
+        finally:
+            self._serial = None
+            self.connection_changed.emit(False, "disconnected")
 
 
 class FingerCanvas(QtWidgets.QWidget):
@@ -548,6 +665,16 @@ class LuxGloveHostWindow(QtWidgets.QMainWindow):
         imu_id = int(frame.get("imu_id", 0))
         if imu_id not in self.imu_state:
             return
+        if "yaw_deg" not in frame and all(key in frame for key in ("qx", "qy", "qz", "qw")):
+            frame = dict(frame)
+            frame.update(
+                quaternion_to_euler_deg(
+                    float(frame["qx"]),
+                    float(frame["qy"]),
+                    float(frame["qz"]),
+                    float(frame["qw"]),
+                )
+            )
         self.last_data_monotonic = time.monotonic()
         self.imu_state[imu_id]["last_host"] = self.last_data_monotonic
         self.imu_state[imu_id]["frame"] = frame
@@ -555,12 +682,15 @@ class LuxGloveHostWindow(QtWidgets.QMainWindow):
 
     def handle_stats_frame(self, stats: dict[str, Any]) -> None:
         for imu_id in range(4):
-            prefix = f"I{imu_id}_"
-            imu_stats = {
-                key[len(prefix) :]: value
-                for key, value in stats.items()
-                if key.startswith(prefix)
-            }
+            imu_stats = {}
+            for prefix in (f"I{imu_id}_", f"i{imu_id}_"):
+                imu_stats.update(
+                    {
+                        key[len(prefix) :]: value
+                        for key, value in stats.items()
+                        if key.startswith(prefix)
+                    }
+                )
             if imu_stats:
                 self.imu_state[imu_id]["stats"] = imu_stats
                 self.update_imu_row(imu_id)
@@ -712,7 +842,9 @@ class LuxGloveHostWindow(QtWidgets.QMainWindow):
             return
         payload = {
             "type": "finger",
-            "timestamp_ms": frame.get("timestamp_ms", 0),
+            "timestamp_ms": frame.get(
+                "timestamp_ms", int(float(frame.get("host_us", 0)) / 1000.0)
+            ),
             "mcp_deg": self.finger_state["mcp_deg"],
             "pip_deg": self.finger_state["pip_deg"],
             "dip_deg": self.finger_state["dip_deg"],
