@@ -18,6 +18,27 @@ For an existing raw binary capture:
 python tools\bno085_capture_log.py --input-bin logs\finger_v1_60s.bin --csv logs\finger_v1_60s.csv --summary-csv logs\finger_v1_60s_summary.csv
 ```
 
+For ESP32-S3 WiFi UDP validation after USB CDC has passed:
+
+```powershell
+python tools\bno085_capture_log.py --udp-port 5011 --duration-s 60 --csv logs\finger_v1_wifi_60s.csv --summary-csv logs\finger_v1_wifi_60s_summary.csv
+```
+
+If no packets arrive, confirm Windows firewall allows Python/UDP 5011 and the
+router does not enable AP/client isolation. If broadcast is blocked, set
+`LUXGLOVE_WIFI_TARGET_IP` in `finger_imu_multi_instance_firmware\wifi_config.h`
+to the PC address and re-upload.
+
+If UDP receives only stats frames with zero samples, check the USB CDC log for
+`ERR,enable_report` and `# retry_inactive`. A USB capture with WiFi disabled is
+the control test: if it returns to four active IMUs, fix the BNO085 3.3 V rail
+or add local decoupling before accepting WiFi.
+
+For the current ESP32-S3 bench setup, the BNO085 harness passes WiFi validation
+when powered from the ST-Link 3.3 V/GND rail with common ground to the ESP32-S3.
+The firmware performs one WiFi post-connect reinit so the 60 s UDP test can be
+run directly after boot without opening USB CDC.
+
 The CSV fields are fixed:
 
 ```text
@@ -33,6 +54,8 @@ host_us,frame_type,imu_id,sensor_us,qx,qy,qz,qw,status,skew_ms,samples_per_sec,m
 - 60 s run: every IMU reports >= 95 samples/s.
 - 60 s run: p95 host receive gap is <= 15 ms for every IMU.
 - 60 s run: max host receive gap is <= 30 ms for every IMU.
+- ESP32-S3 WiFi UDP 60 s run meets the same sample/gap targets after USB CDC
+  validation passes.
 - Finger frame aligned skew is <= 5 ms during normal motion.
 - `r` command reinitializes all four IMUs without power cycling.
 

@@ -42,6 +42,68 @@ Observed on this bench:
 - `COM8` is the ESP32-S3 native USB CDC upload/log port.
 - `COM5` is the ESP32-S3 UART upload/log port when `CDCOnBoot=default` is used.
 
+## WiFi UDP Transport
+
+The ESP32-S3 firmware can mirror the same binary frames from USB CDC to WiFi
+UDP. STM32 builds ignore the WiFi code path.
+
+On ESP32-S3, the firmware connects WiFi first, opens UDP, then performs one
+post-connect IMU reinitialization (`# wifi_post_connect_reinit`). This avoids
+accepting a BNO085 initialization that was disturbed by WiFi startup current
+spikes.
+
+1. Copy the local config template:
+
+```powershell
+Copy-Item finger_imu_multi_instance_firmware\wifi_config.h.example finger_imu_multi_instance_firmware\wifi_config.h
+```
+
+2. Edit `finger_imu_multi_instance_firmware\wifi_config.h` with the router SSID
+   and password. Leave `LUXGLOVE_WIFI_TARGET_IP` empty for subnet broadcast, or
+   set it to the PC IP if the router blocks broadcast/client-to-client traffic.
+   `LUXGLOVE_WIFI_TX_POWER` defaults to `WIFI_POWER_2dBm` to reduce ESP32-S3
+   current spikes when the router is nearby.
+3. Recompile and upload with the ESP32-S3 FQBN above.
+4. Open USB CDC at `460800` once and confirm the boot log prints
+   `# wifi_connected,ip,<esp32-ip>,target,<target-ip>,data_port,5011,command_port,5012`.
+
+The wireless data port is `5011`; command packets use UDP `5012`. Commands are
+single ASCII bytes and reuse the USB behavior: `c`, `p`, `r`, `b`, `v`, `i`, `?`.
+USB CDC remains enabled for upload, logs, and fallback capture.
+
+WiFi capture:
+
+```powershell
+py tools\bno085_capture_log.py --udp-port 5011 --duration-s 60 --csv logs\esp32s3_wifi_60s.csv --summary-csv logs\esp32s3_wifi_60s_summary.csv
+```
+
+In `tools\luxglove_host_app.py`, choose `WiFi UDP`, keep the listen port at
+`5011`, and send commands to `255.255.255.255:5012` unless a fixed ESP32-S3 IP
+is more reliable on the current router. MuJoCo finger forwarding still uses UDP
+`5010`, so it does not conflict with IMU input.
+
+If WiFi connects but the log shows all IMUs stuck in
+`# retry_inactive,I,<id>,attempt,<n>` with `ERR,enable_report,I,<id>`, first
+compare against a WiFi-disabled USB capture. If USB immediately recovers, treat
+it as a 3.3 V rail/current-spike issue: use a powered USB port or external
+3.3 V regulator for the BNO085 harness, keep grounds common, and add local bulk
+capacitance near the IMU rail before retrying WiFi.
+
+Observed fix on this bench: power the BNO085 harness from the ST-Link 3.3 V/GND
+rail while keeping ESP32-S3 GND tied to the same ground. With WiFi set to
+`RoboticLab`, UDP unicast target `192.168.10.95`, and `WIFI_POWER_2dBm`, a cold
+boot WiFi UDP 60 s capture passed after the post-connect reinit:
+
+| IMU | Samples | p95 gap ms | max gap ms |
+|---|---:|---:|---:|
+| 0 | 5995 | 11.246 | 13.227 |
+| 1 | 6014 | 11.179 | 14.757 |
+| 2 | 5989 | 11.368 | 14.554 |
+| 3 | 6000 | 11.301 | 15.207 |
+
+The PyQt host app was also verified in `WiFi UDP` mode, and MuJoCo finger
+forwarding through the host app to UDP `127.0.0.1:5010` was confirmed working.
+
 ## STM32 To ESP32-S3 Move Table
 
 These defaults avoid the native USB pins `GPIO19/GPIO20` and ESP32-S3 strapping pins.

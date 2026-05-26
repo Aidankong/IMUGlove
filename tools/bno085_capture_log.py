@@ -8,6 +8,7 @@ import csv
 from dataclasses import dataclass, field
 import math
 from pathlib import Path
+import socket
 import sys
 import time
 from typing import Any, Iterable
@@ -207,22 +208,57 @@ def _serial_chunks(port: str, baud: int, duration_s: float | None) -> Iterable[b
                 yield chunk
 
 
+def _udp_chunks(
+    bind_host: str, udp_port: int, duration_s: float | None, chunk_size: int
+) -> Iterable[bytes]:
+    deadline = None if duration_s is None else time.monotonic() + duration_s
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
+        sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        sock.bind((bind_host, udp_port))
+        while True:
+            if deadline is not None:
+                remaining_s = deadline - time.monotonic()
+                if remaining_s <= 0:
+                    return
+                sock.settimeout(min(0.2, max(0.01, remaining_s)))
+            else:
+                sock.settimeout(1)
+
+            try:
+                chunk, _addr = sock.recvfrom(chunk_size)
+            except socket.timeout:
+                continue
+            if chunk:
+                yield chunk
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("port", nargs="?", help="Serial port, for example COM5")
     parser.add_argument("--baud", type=int, default=460800)
-    parser.add_argument("--duration-s", type=float, help="Stop serial capture after N seconds")
+    parser.add_argument("--duration-s", type=float, help="Stop capture after N seconds")
     parser.add_argument("--input-bin", type=Path, help="Decode an existing raw binary capture")
+    parser.add_argument("--udp-port", type=int, help="Listen for binary frames on UDP port")
+    parser.add_argument("--udp-bind", default="0.0.0.0", help="UDP bind address")
     parser.add_argument("--csv", type=Path, required=True, help="Output CSV path")
     parser.add_argument("--summary-csv", type=Path, help="Optional per-IMU summary CSV")
     parser.add_argument("--chunk-size", type=int, default=512)
     args = parser.parse_args(argv)
 
-    if args.input_bin is None and not args.port:
-        parser.error("provide either a serial port or --input-bin")
+    source_count = (
+        int(bool(args.port))
+        + int(args.input_bin is not None)
+        + int(args.udp_port is not None)
+    )
+    if source_count != 1:
+        parser.error("provide exactly one of a serial port, --input-bin, or --udp-port")
 
     if args.input_bin is not None:
         chunks = _file_chunks(args.input_bin, args.chunk_size)
+    elif args.udp_port is not None:
+        chunks = _udp_chunks(
+            args.udp_bind, args.udp_port, args.duration_s, args.chunk_size
+        )
     else:
         chunks = _serial_chunks(args.port, args.baud, args.duration_s)
 

@@ -1,6 +1,14 @@
 #include <Arduino.h>
 #include <SPI.h>
 
+#if defined(ARDUINO_ARCH_ESP32)
+#include <WiFi.h>
+#include <NetworkUdp.h>
+#if __has_include("wifi_config.h")
+#include "wifi_config.h"
+#endif
+#endif
+
 #include "LuxBNO08xMulti.h"
 
 // LuxGlove BNO085 four-IMU event-driven shared-SPI demo.
@@ -13,6 +21,37 @@ static const uint8_t IMU_COUNT = 4;
 
 #if defined(ARDUINO_ARCH_ESP32)
 static const char TARGET_NAME[] = "ESP32-S3 N16R8";
+
+#ifndef LUXGLOVE_WIFI_ENABLED
+#define LUXGLOVE_WIFI_ENABLED 0
+#endif
+#ifndef LUXGLOVE_WIFI_SSID
+#define LUXGLOVE_WIFI_SSID ""
+#endif
+#ifndef LUXGLOVE_WIFI_PASSWORD
+#define LUXGLOVE_WIFI_PASSWORD ""
+#endif
+#ifndef LUXGLOVE_WIFI_TARGET_IP
+#define LUXGLOVE_WIFI_TARGET_IP ""
+#endif
+#ifndef LUXGLOVE_WIFI_DATA_PORT
+#define LUXGLOVE_WIFI_DATA_PORT 5011
+#endif
+#ifndef LUXGLOVE_WIFI_COMMAND_PORT
+#define LUXGLOVE_WIFI_COMMAND_PORT 5012
+#endif
+#ifndef LUXGLOVE_WIFI_CONNECT_TIMEOUT_MS
+#define LUXGLOVE_WIFI_CONNECT_TIMEOUT_MS 10000
+#endif
+#ifndef LUXGLOVE_WIFI_RECONNECT_INTERVAL_MS
+#define LUXGLOVE_WIFI_RECONNECT_INTERVAL_MS 5000
+#endif
+#ifndef LUXGLOVE_WIFI_STATS_INTERVAL_MS
+#define LUXGLOVE_WIFI_STATS_INTERVAL_MS 5000
+#endif
+#ifndef LUXGLOVE_WIFI_TX_POWER
+#define LUXGLOVE_WIFI_TX_POWER WIFI_POWER_2dBm
+#endif
 
 #ifndef LUXGLOVE_SPI_SCK
 #define LUXGLOVE_SPI_SCK 12
@@ -188,6 +227,18 @@ static uint32_t lastWatchdogScanMs = 0;
 static uint32_t lastFingerOutputUs = 0;
 static uint16_t frameSeq = 0;
 
+#if defined(ARDUINO_ARCH_ESP32)
+static NetworkUDP wifiDataUdp;
+static NetworkUDP wifiCommandUdp;
+static IPAddress wifiTargetIp;
+static bool wifiUdpReady = false;
+static uint32_t wifiFramesSent = 0;
+static uint32_t wifiSendFailures = 0;
+static uint32_t wifiCommandsReceived = 0;
+static uint32_t lastWifiReconnectMs = 0;
+static uint32_t lastWifiStatsMs = 0;
+#endif
+
 static volatile uint8_t intReadyMask = 0;
 static volatile uint32_t intEdgeCount[IMU_COUNT] = {0, 0, 0, 0};
 
@@ -274,6 +325,194 @@ static bool readQuaternionFromEvent(const sh2_SensorValue_t &value,
   }
 }
 
+#if defined(ARDUINO_ARCH_ESP32)
+static void handleCommand(const char cmd);
+static void initState();
+static void initAllImus();
+
+static bool wifiConfigured() {
+#if LUXGLOVE_WIFI_ENABLED
+  return LUXGLOVE_WIFI_SSID[0] != '\0';
+#else
+  return false;
+#endif
+}
+
+static void printIpAddress(const IPAddress &ip) {
+  Serial.print(ip[0]);
+  Serial.print('.');
+  Serial.print(ip[1]);
+  Serial.print('.');
+  Serial.print(ip[2]);
+  Serial.print('.');
+  Serial.print(ip[3]);
+}
+
+static void configureWifiTargetIp() {
+  if (LUXGLOVE_WIFI_TARGET_IP[0] != '\0' &&
+      wifiTargetIp.fromString(LUXGLOVE_WIFI_TARGET_IP)) {
+    return;
+  }
+  wifiTargetIp = WiFi.broadcastIP();
+}
+
+static void printWifiStatus(const char *status) {
+  Serial.print(F("# wifi_"));
+  Serial.print(status);
+  Serial.print(F(",ip,"));
+  printIpAddress(WiFi.localIP());
+  Serial.print(F(",target,"));
+  printIpAddress(wifiTargetIp);
+  Serial.print(F(",data_port,"));
+  Serial.print(LUXGLOVE_WIFI_DATA_PORT);
+  Serial.print(F(",command_port,"));
+  Serial.print(LUXGLOVE_WIFI_COMMAND_PORT);
+  Serial.print(F(",rssi,"));
+  Serial.println(WiFi.RSSI());
+}
+
+static bool beginWifiUdpSockets() {
+  configureWifiTargetIp();
+  const bool dataOk = wifiDataUdp.begin(WiFi.localIP(), LUXGLOVE_WIFI_DATA_PORT);
+  const bool commandOk = wifiCommandUdp.begin(LUXGLOVE_WIFI_COMMAND_PORT);
+  wifiUdpReady = dataOk && commandOk;
+  if (wifiUdpReady) {
+    printWifiStatus("connected");
+  } else {
+    Serial.print(F("ERR,wifi_udp_begin_failed,data,"));
+    Serial.print(dataOk ? F("1") : F("0"));
+    Serial.print(F(",command,"));
+    Serial.println(commandOk ? F("1") : F("0"));
+  }
+  return wifiUdpReady;
+}
+
+static void beginWifi() {
+  if (!wifiConfigured()) {
+    Serial.println(F("# wifi_disabled,copy wifi_config.h.example to wifi_config.h"));
+    return;
+  }
+
+  Serial.print(F("# wifi_connecting,ssid,"));
+  Serial.println(LUXGLOVE_WIFI_SSID);
+  WiFi.mode(WIFI_STA);
+  WiFi.setTxPower(LUXGLOVE_WIFI_TX_POWER);
+  WiFi.setAutoReconnect(true);
+  WiFi.begin(LUXGLOVE_WIFI_SSID, LUXGLOVE_WIFI_PASSWORD);
+
+  const uint32_t startMs = millis();
+  while (WiFi.status() != WL_CONNECTED &&
+         millis() - startMs < LUXGLOVE_WIFI_CONNECT_TIMEOUT_MS) {
+    delay(100);
+  }
+
+  if (WiFi.status() == WL_CONNECTED) {
+    beginWifiUdpSockets();
+    Serial.println(F("# wifi_post_connect_reinit"));
+    initState();
+    initAllImus();
+  } else {
+    Serial.println(F("ERR,wifi_connect_failed"));
+    lastWifiReconnectMs = millis();
+  }
+}
+
+static void sendBinaryFrameToWifi(const uint8_t *frame, const size_t frameLen) {
+  if (!wifiUdpReady || WiFi.status() != WL_CONNECTED) {
+    return;
+  }
+
+  if (!wifiDataUdp.beginPacket(wifiTargetIp, LUXGLOVE_WIFI_DATA_PORT)) {
+    wifiSendFailures++;
+    return;
+  }
+  const size_t bytesWritten = wifiDataUdp.write(frame, frameLen);
+  const bool sent = wifiDataUdp.endPacket() == 1 && bytesWritten == frameLen;
+  if (sent) {
+    wifiFramesSent++;
+  } else {
+    wifiSendFailures++;
+  }
+}
+
+static void serviceWifiCommandPackets() {
+  if (!wifiUdpReady || WiFi.status() != WL_CONNECTED) {
+    return;
+  }
+
+  int packetSize = wifiCommandUdp.parsePacket();
+  while (packetSize > 0) {
+    while (wifiCommandUdp.available() > 0) {
+      const char cmd = (char)wifiCommandUdp.read();
+      if (cmd == '\r' || cmd == '\n' || cmd == ' ') {
+        continue;
+      }
+      wifiCommandsReceived++;
+      handleCommand(cmd);
+    }
+    packetSize = wifiCommandUdp.parsePacket();
+  }
+}
+
+static void printWifiStatsIfDue() {
+  const uint32_t nowMs = millis();
+  if (nowMs - lastWifiStatsMs < LUXGLOVE_WIFI_STATS_INTERVAL_MS) {
+    return;
+  }
+  lastWifiStatsMs = nowMs;
+  Serial.print(F("# wifi_stats,connected,"));
+  Serial.print(WiFi.status() == WL_CONNECTED ? F("1") : F("0"));
+  Serial.print(F(",frames,"));
+  Serial.print(wifiFramesSent);
+  Serial.print(F(",fail,"));
+  Serial.print(wifiSendFailures);
+  Serial.print(F(",commands,"));
+  Serial.print(wifiCommandsReceived);
+  Serial.print(F(",rssi,"));
+  Serial.println(WiFi.status() == WL_CONNECTED ? WiFi.RSSI() : 0);
+}
+
+static void serviceWifi() {
+  if (!wifiConfigured()) {
+    return;
+  }
+
+  if (WiFi.status() == WL_CONNECTED) {
+    if (!wifiUdpReady) {
+      beginWifiUdpSockets();
+    }
+    serviceWifiCommandPackets();
+    printWifiStatsIfDue();
+    return;
+  }
+
+  if (wifiUdpReady) {
+    wifiUdpReady = false;
+    Serial.println(F("# wifi_disconnected"));
+  }
+
+  const uint32_t nowMs = millis();
+  if (nowMs - lastWifiReconnectMs >= LUXGLOVE_WIFI_RECONNECT_INTERVAL_MS) {
+    lastWifiReconnectMs = nowMs;
+    Serial.println(F("# wifi_reconnect"));
+    WiFi.reconnect();
+  }
+}
+#else
+static void beginWifi() {}
+static void serviceWifi() {}
+static void sendBinaryFrameToWifi(const uint8_t *, const size_t) {}
+#endif
+
+static void writeBinaryFrameToSerial(const uint8_t *frame, const size_t frameLen) {
+#if defined(ARDUINO_ARCH_ESP32)
+  if (Serial.availableForWrite() < (int)frameLen) {
+    return;
+  }
+#endif
+  Serial.write(frame, frameLen);
+}
+
 static void writeBinaryFrame(uint8_t type, const uint8_t *payload,
                              uint16_t payloadLen) {
   uint8_t header[8] = {
@@ -295,9 +534,14 @@ static void writeBinaryFrame(uint8_t type, const uint8_t *payload,
     checksum ^= payload[i];
   }
 
-  Serial.write(header, sizeof(header));
-  Serial.write(payload, payloadLen);
-  Serial.write(checksum);
+  uint8_t frame[8 + FRAME_PAYLOAD_MAX + 1];
+  memcpy(frame, header, sizeof(header));
+  memcpy(frame + sizeof(header), payload, payloadLen);
+  frame[sizeof(header) + payloadLen] = checksum;
+  const size_t frameLen = sizeof(header) + payloadLen + 1;
+
+  sendBinaryFrameToWifi(frame, frameLen);
+  writeBinaryFrameToSerial(frame, frameLen);
   frameSeq++;
 }
 
@@ -879,40 +1123,46 @@ static void printStatsIfDue() {
   }
 }
 
+static void handleCommand(const char cmd) {
+  if (cmd == 'c' || cmd == 'C') {
+    for (uint8_t i = 0; i < IMU_COUNT; i++) {
+      zeroQ[i] = latestQ[i];
+      haveZero[i] = true;
+    }
+    calibrateFingerZero(false);
+    Serial.println(F("# zero_set_all"));
+  } else if (cmd == 'p' || cmd == 'P') {
+    paused = !paused;
+    Serial.print(F("# paused="));
+    Serial.println(paused ? F("1") : F("0"));
+  } else if (cmd == 'r' || cmd == 'R') {
+    Serial.println(F("# reinit_all"));
+    initState();
+    initAllImus();
+  } else if (cmd == 'b' || cmd == 'B') {
+    binaryOutput = !binaryOutput;
+    Serial.print(F("# binary="));
+    Serial.println(binaryOutput ? F("1") : F("0"));
+  } else if (cmd == 'v' || cmd == 'V') {
+    verboseText = !verboseText;
+    Serial.print(F("# verbose_text="));
+    Serial.println(verboseText ? F("1") : F("0"));
+  } else if (cmd == 'i' || cmd == 'I') {
+    for (uint8_t i = 0; i < IMU_COUNT; i++) {
+      printProductIds(i);
+    }
+  } else if (cmd == '?') {
+    Serial.println(F("# commands: c=zero p=pause r=reinit b=binary v=verbose i=product ?=help"));
+  }
+}
+
 static void handleSerialCommand() {
   while (Serial.available() > 0) {
     const char cmd = (char)Serial.read();
-
-    if (cmd == 'c' || cmd == 'C') {
-      for (uint8_t i = 0; i < IMU_COUNT; i++) {
-        zeroQ[i] = latestQ[i];
-        haveZero[i] = true;
-      }
-      calibrateFingerZero(false);
-      Serial.println(F("# zero_set_all"));
-    } else if (cmd == 'p' || cmd == 'P') {
-      paused = !paused;
-      Serial.print(F("# paused="));
-      Serial.println(paused ? F("1") : F("0"));
-    } else if (cmd == 'r' || cmd == 'R') {
-      Serial.println(F("# reinit_all"));
-      initState();
-      initAllImus();
-    } else if (cmd == 'b' || cmd == 'B') {
-      binaryOutput = !binaryOutput;
-      Serial.print(F("# binary="));
-      Serial.println(binaryOutput ? F("1") : F("0"));
-    } else if (cmd == 'v' || cmd == 'V') {
-      verboseText = !verboseText;
-      Serial.print(F("# verbose_text="));
-      Serial.println(verboseText ? F("1") : F("0"));
-    } else if (cmd == 'i' || cmd == 'I') {
-      for (uint8_t i = 0; i < IMU_COUNT; i++) {
-        printProductIds(i);
-      }
-    } else if (cmd == '?') {
-      Serial.println(F("# commands: c=zero p=pause r=reinit b=binary v=verbose i=product ?=help"));
+    if (cmd == '\r' || cmd == '\n' || cmd == ' ') {
+      continue;
     }
+    handleCommand(cmd);
   }
 }
 
@@ -933,10 +1183,12 @@ void setup() {
   beginSharedSpi();
   attachImuInterrupts();
   initAllImus();
+  beginWifi();
 }
 
 void loop() {
   handleSerialCommand();
+  serviceWifi();
 
   if (!paused) {
     serviceReadyImus();

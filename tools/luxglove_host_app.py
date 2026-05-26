@@ -38,6 +38,10 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_MUJOCO_MODEL = str(
     PROJECT_ROOT / "models" / "doglove" / "hand_meshes" / "leap_hand" / "scene.xml"
 )
+DEFAULT_IMU_UDP_BIND = "0.0.0.0"
+DEFAULT_IMU_UDP_DATA_PORT = 5011
+DEFAULT_IMU_UDP_COMMAND_HOST = "255.255.255.255"
+DEFAULT_IMU_UDP_COMMAND_PORT = 5012
 DEFAULT_UDP_HOST = "127.0.0.1"
 DEFAULT_UDP_PORT = 5010
 
@@ -280,6 +284,116 @@ class SerialWorker(QtCore.QThread):
             self.connection_changed.emit(False, "disconnected")
 
 
+class UdpWorker(QtCore.QThread):
+    line_received = Signal(str)
+    imu_received = Signal(dict)
+    finger_received = Signal(dict)
+    stats_received = Signal(dict)
+    status_received = Signal(str)
+    connection_changed = Signal(bool, str)
+    error_received = Signal(str)
+
+    def __init__(
+        self,
+        bind_host: str,
+        data_port: int,
+        command_host: str,
+        command_port: int,
+        parent: QtCore.QObject | None = None,
+    ):
+        super().__init__(parent)
+        self.bind_host = bind_host
+        self.data_port = data_port
+        self.command_host = command_host
+        self.command_port = command_port
+        self._stop_event = threading.Event()
+        self._write_lock = threading.Lock()
+        self._data_socket: socket.socket | None = None
+        self._command_socket: socket.socket | None = None
+
+    def stop(self) -> None:
+        self._stop_event.set()
+        for sock in (self._data_socket, self._command_socket):
+            if sock is not None:
+                try:
+                    sock.close()
+                except OSError:
+                    pass
+
+    def send_command(self, command: str) -> None:
+        if not command:
+            return
+        with self._write_lock:
+            if self._command_socket is None:
+                self.error_received.emit("UDP command socket is not connected")
+                return
+            try:
+                self._command_socket.sendto(
+                    command[0].encode("ascii", errors="ignore"),
+                    (self.command_host, self.command_port),
+                )
+            except OSError as exc:
+                self.error_received.emit(f"UDP command send failed: {exc}")
+
+    def _emit_payload(self, kind: str, payload: dict[str, Any] | str) -> None:
+        if kind == "imu":
+            self.imu_received.emit(payload)  # type: ignore[arg-type]
+        elif kind == "finger":
+            self.finger_received.emit(payload)  # type: ignore[arg-type]
+        elif kind == "stats":
+            self.stats_received.emit(payload)  # type: ignore[arg-type]
+        elif kind == "status":
+            self.status_received.emit(str(payload))
+
+    def _handle_binary_frame(self, frame: BinaryFrame) -> None:
+        if frame.kind == "stats":
+            parts = [f"t={frame.payload.get('timestamp_ms', 0)}"]
+            for imu_id in range(4):
+                parts.append(
+                    "I{imu}={samples}/gap{gap}/active{active}".format(
+                        imu=imu_id,
+                        samples=frame.payload.get(f"i{imu_id}_samples", "-"),
+                        gap=frame.payload.get(f"i{imu_id}_max_gap_ms", "-"),
+                        active=frame.payload.get(f"i{imu_id}_active", "-"),
+                    )
+                )
+            self.line_received.emit("# stats " + " ".join(parts))
+        self._emit_payload(frame.kind, frame.payload)
+
+    def run(self) -> None:
+        try:
+            with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as data_sock:
+                with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as command_sock:
+                    data_sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+                    data_sock.bind((self.bind_host, self.data_port))
+                    data_sock.settimeout(0.2)
+                    command_sock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
+                    self._data_socket = data_sock
+                    self._command_socket = command_sock
+                    stream = BinaryFrameStream()
+                    self.connection_changed.emit(
+                        True, f"UDP {self.bind_host}:{self.data_port}"
+                    )
+                    while not self._stop_event.is_set():
+                        try:
+                            chunk, _addr = data_sock.recvfrom(2048)
+                        except socket.timeout:
+                            continue
+                        except OSError as exc:
+                            if self._stop_event.is_set():
+                                break
+                            raise exc
+                        for frame in stream.feed(chunk):
+                            self._handle_binary_frame(frame)
+        except Exception as exc:
+            if not self._stop_event.is_set():
+                self.error_received.emit(str(exc))
+        finally:
+            self._data_socket = None
+            self._command_socket = None
+            self.connection_changed.emit(False, "disconnected")
+
+
 class FingerCanvas(QtWidgets.QWidget):
     def __init__(self, parent: QtWidgets.QWidget | None = None):
         super().__init__(parent)
@@ -377,7 +491,7 @@ class LuxGloveHostWindow(QtWidgets.QMainWindow):
         self.setWindowTitle("LuxGlove IMU 上位机")
         self.resize(1180, 760)
 
-        self.worker: SerialWorker | None = None
+        self.worker: SerialWorker | UdpWorker | None = None
         self.mujoco_process: QtCore.QProcess | None = None
         self.udp_socket: socket.socket | None = None
         self.last_data_monotonic = 0.0
@@ -411,12 +525,24 @@ class LuxGloveHostWindow(QtWidgets.QMainWindow):
         serial_layout.setHorizontalSpacing(8)
         serial_layout.setVerticalSpacing(8)
 
+        self.transport_combo = QtWidgets.QComboBox()
+        self.transport_combo.addItems(["USB/Serial", "WiFi UDP"])
         self.port_combo = QtWidgets.QComboBox()
         self.port_combo.setMinimumWidth(190)
         self.baud_spin = QtWidgets.QSpinBox()
         self.baud_spin.setRange(9600, 2000000)
         self.baud_spin.setValue(DEFAULT_BAUD)
         self.baud_spin.setSingleStep(115200)
+        self.imu_udp_bind = QtWidgets.QLineEdit(DEFAULT_IMU_UDP_BIND)
+        self.imu_udp_bind.setMinimumWidth(110)
+        self.imu_udp_port = QtWidgets.QSpinBox()
+        self.imu_udp_port.setRange(1024, 65535)
+        self.imu_udp_port.setValue(DEFAULT_IMU_UDP_DATA_PORT)
+        self.imu_command_host = QtWidgets.QLineEdit(DEFAULT_IMU_UDP_COMMAND_HOST)
+        self.imu_command_host.setMinimumWidth(150)
+        self.imu_command_port = QtWidgets.QSpinBox()
+        self.imu_command_port.setRange(1024, 65535)
+        self.imu_command_port.setValue(DEFAULT_IMU_UDP_COMMAND_PORT)
 
         self.refresh_button = QtWidgets.QPushButton("刷新")
         self.refresh_button.setIcon(standard_icon(self, "SP_BrowserReload"))
@@ -453,6 +579,14 @@ class LuxGloveHostWindow(QtWidgets.QMainWindow):
         serial_layout.addWidget(self.connection_text, 1, 6)
         serial_layout.addWidget(self.last_data_text, 0, 6)
         serial_layout.setColumnStretch(6, 1)
+        serial_layout.addWidget(QtWidgets.QLabel("Source"), 2, 0)
+        serial_layout.addWidget(self.transport_combo, 2, 1)
+        serial_layout.addWidget(QtWidgets.QLabel("UDP listen"), 2, 2)
+        serial_layout.addWidget(self.imu_udp_bind, 2, 3)
+        serial_layout.addWidget(self.imu_udp_port, 2, 4)
+        serial_layout.addWidget(QtWidgets.QLabel("UDP cmd"), 3, 0)
+        serial_layout.addWidget(self.imu_command_host, 3, 1, 1, 2)
+        serial_layout.addWidget(self.imu_command_port, 3, 3)
         root.addWidget(serial_box)
 
         splitter = QtWidgets.QSplitter()
@@ -555,6 +689,7 @@ class LuxGloveHostWindow(QtWidgets.QMainWindow):
     def _wire_ui(self) -> None:
         self.refresh_button.clicked.connect(self.refresh_ports)
         self.connect_button.clicked.connect(self.toggle_serial)
+        self.transport_combo.currentTextChanged.connect(self.update_transport_controls)
         self.zero_button.clicked.connect(lambda: self.send_serial_command("c", "伸直校准"))
         self.pause_button.clicked.connect(lambda: self.send_serial_command("p", "暂停/继续"))
         self.reinit_button.clicked.connect(lambda: self.send_serial_command("r", "重初始化"))
@@ -562,6 +697,19 @@ class LuxGloveHostWindow(QtWidgets.QMainWindow):
         self.browse_model_button.clicked.connect(self.browse_mujoco_model)
         self.open_mujoco_button.clicked.connect(self.start_mujoco)
         self.stop_mujoco_button.clicked.connect(self.stop_mujoco)
+        self.update_transport_controls()
+
+    def update_transport_controls(self) -> None:
+        serial_mode = self.transport_combo.currentText() == "USB/Serial"
+        connected = self.worker is not None
+        self.port_combo.setEnabled(serial_mode and not connected)
+        self.baud_spin.setEnabled(serial_mode and not connected)
+        self.refresh_button.setEnabled(serial_mode and not connected)
+        self.imu_udp_bind.setEnabled(not serial_mode and not connected)
+        self.imu_udp_port.setEnabled(not serial_mode and not connected)
+        self.imu_command_host.setEnabled(not serial_mode and not connected)
+        self.imu_command_port.setEnabled(not serial_mode and not connected)
+        self.transport_combo.setEnabled(not connected)
 
     def refresh_ports(self) -> None:
         current = self.port_combo.currentText()
@@ -586,11 +734,24 @@ class LuxGloveHostWindow(QtWidgets.QMainWindow):
         if self.worker is not None:
             self.disconnect_serial()
             return
-        port = self.port_combo.currentText().strip()
-        if not port:
-            QtWidgets.QMessageBox.warning(self, "串口", "请选择串口端口")
-            return
-        self.worker = SerialWorker(port, int(self.baud_spin.value()), self)
+        if self.transport_combo.currentText() == "USB/Serial":
+            port = self.port_combo.currentText().strip()
+            if not port:
+                QtWidgets.QMessageBox.warning(self, "串口", "请选择串口端口")
+                return
+            self.worker = SerialWorker(port, int(self.baud_spin.value()), self)
+        else:
+            bind_host = self.imu_udp_bind.text().strip() or DEFAULT_IMU_UDP_BIND
+            command_host = (
+                self.imu_command_host.text().strip() or DEFAULT_IMU_UDP_COMMAND_HOST
+            )
+            self.worker = UdpWorker(
+                bind_host,
+                int(self.imu_udp_port.value()),
+                command_host,
+                int(self.imu_command_port.value()),
+                self,
+            )
         self.worker.line_received.connect(self.append_raw_line)
         self.worker.imu_received.connect(self.handle_imu_frame)
         self.worker.finger_received.connect(self.handle_finger_frame)
@@ -602,9 +763,7 @@ class LuxGloveHostWindow(QtWidgets.QMainWindow):
         self.worker.start()
         self.connect_button.setText("断开")
         self.connect_button.setIcon(standard_icon(self, "SP_DialogCancelButton"))
-        self.port_combo.setEnabled(False)
-        self.baud_spin.setEnabled(False)
-        self.refresh_button.setEnabled(False)
+        self.update_transport_controls()
 
     def disconnect_serial(self) -> None:
         if self.worker is None:
@@ -616,9 +775,7 @@ class LuxGloveHostWindow(QtWidgets.QMainWindow):
         self.worker = None
         self.connect_button.setText("连接")
         self.connect_button.setIcon(standard_icon(self, "SP_DialogApplyButton"))
-        self.port_combo.setEnabled(True)
-        self.baud_spin.setEnabled(True)
-        self.refresh_button.setEnabled(True)
+        self.update_transport_controls()
         for button in [
             self.zero_button,
             self.pause_button,
@@ -646,7 +803,7 @@ class LuxGloveHostWindow(QtWidgets.QMainWindow):
 
     def send_serial_command(self, command: str, label: str) -> None:
         if self.worker is None:
-            self.handle_error("串口未连接")
+            self.handle_error("IMU source is not connected")
             return
         self.append_raw_line(f"> {command}  {label}")
         self.worker.send_command(command)

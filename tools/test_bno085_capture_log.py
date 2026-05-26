@@ -1,13 +1,16 @@
 from __future__ import annotations
 
+import socket
 import struct
 import sys
+import threading
+import time
 from pathlib import Path
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from bno085_capture_log import CSV_FIELDS, CaptureStats, frame_to_csv_row
+from bno085_capture_log import CSV_FIELDS, CaptureStats, _udp_chunks, frame_to_csv_row
 from luxglove_imu_protocol import (
     FRAME_TYPE_FINGER,
     FRAME_TYPE_IMU,
@@ -114,6 +117,27 @@ class CaptureLogTests(unittest.TestCase):
         self.assertEqual(summary[1]["max_gap_ms"], 15.0)
         self.assertEqual(summary[1]["p95_gap_ms"], 15.0)
         self.assertEqual(summary[1]["last_host_us"], 45000)
+
+    def test_udp_chunks_yields_datagrams_until_duration_expires(self) -> None:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
+            probe.bind(("127.0.0.1", 0))
+            port = probe.getsockname()[1]
+
+        payload = encode_binary_frame(
+            FRAME_TYPE_FINGER, struct.pack("<IIfffff", 1, 1, 0, 0, 0, 0, 0)
+        )
+
+        def send_datagram() -> None:
+            time.sleep(0.05)
+            with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sender:
+                sender.sendto(payload, ("127.0.0.1", port))
+
+        thread = threading.Thread(target=send_datagram)
+        thread.start()
+        chunks = list(_udp_chunks("127.0.0.1", port, duration_s=0.2, chunk_size=512))
+        thread.join(timeout=1)
+
+        self.assertIn(payload, chunks)
 
 
 if __name__ == "__main__":
