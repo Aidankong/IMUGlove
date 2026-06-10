@@ -1,0 +1,9 @@
+artifact,expected_path,required_for_order,status_gate
+schematic_pdf,hardware/bno085_rigid_island/fab/bno085_rigid_island_schematic.pdf,yes,after_erc_zero_error
+gerber_zip,hardware/bno085_rigid_island/fab/bno085_rigid_island_gerber.zip,yes,after_drc_zero_error
+drill_files,hardware/bno085_rigid_island/fab/drill/,yes,after_drc_zero_error
+bom_csv,hardware/bno085_rigid_island/fab/bno085_rigid_island_bom_jlc.csv,yes,after_part_numbers_locked
+cpl_csv,hardware/bno085_rigid_island/fab/bno085_rigid_island_cpl_jlc.csv,yes,after_footprint_orientation_review
+fab_notes,hardware/bno085_rigid_island/fab/rigid_island_stackup_note.md,yes,after_layout_review
+dfm_report,hardware/bno085_rigid_island/fab/jlc_pcb_dfm_report.pdf,yes,after_jlc_dfm_pass
+bringup_notes,hardware/bno085_rigid_island/fab/first_article_bringup.md,no,after_first_article_test

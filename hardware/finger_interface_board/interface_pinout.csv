@@ -27,3 +27,17 @@ MCU,11,INT0,flex_to_mcu,STM32 PB0 default
 MCU,12,INT1,flex_to_mcu,STM32 PB1 default
 MCU,13,INT2,flex_to_mcu,STM32 PB10 default
 MCU,14,INT3,flex_to_mcu,STM32 PB11 default
+ESP32,1,3V3,power,External regulated 3.3 V IMU rail
+ESP32,2,GND,power,Common ground with ESP32-S3 and IMU rail
+ESP32,3,SPI_SCK,mcu_to_flex,ESP32-S3 GPIO12 / IO12
+ESP32,4,SPI_MISO,flex_to_mcu,ESP32-S3 GPIO13 / IO13
+ESP32,5,SPI_MOSI,mcu_to_flex,ESP32-S3 GPIO11 / IO11
+ESP32,6,RST,mcu_to_flex,ESP32-S3 GPIO18 / IO18
+ESP32,7,CS0,mcu_to_flex,ESP32-S3 GPIO10 / IO10
+ESP32,8,CS1,mcu_to_flex,ESP32-S3 GPIO9 / IO9
+ESP32,9,CS2,mcu_to_flex,ESP32-S3 GPIO8 / IO8
+ESP32,10,CS3,mcu_to_flex,ESP32-S3 GPIO7 / IO7
+ESP32,11,INT0,flex_to_mcu,ESP32-S3 GPIO4 / IO4
+ESP32,12,INT1,flex_to_mcu,ESP32-S3 GPIO5 / IO5
+ESP32,13,INT2,flex_to_mcu,ESP32-S3 GPIO6 / IO6
+ESP32,14,INT3,flex_to_mcu,ESP32-S3 GPIO15 / IO15

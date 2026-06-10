@@ -1,0 +1,10 @@
+reference,value,package,quantity,placement,notes
+U1,BNO085 SIP,LGA-28 5.2x3.8mm P0.5,1,top,Verify exact orderable package and land pattern before ordering
+C_VIN,0.1uF,0402,1,top,VIN decoupling close to BNO085
+C_BULK,1uF,0402,1,top,Local 3V3 bulk capacitor
+C_CAP,0.1uF,0402,1,top,CAP pin capacitor within 2 mm of CAP pad
+R_MISO,1k,0402,1,top,Series isolation from BNO085 MISO to island SPI_MISO pad
+R_BOOT,10k,0402,1,top,BOOT or BOOTN pull-up to 3V3
+R_PS0,10k or 0R,0402,1,top,Local SPI-mode strap to 3V3
+R_PS1,10k or 0R,0402,1,top,Local SPI-mode strap to 3V3
+J_FPC,8-pad island interface,castellated or solder pads,1,edge_or_bottom,Connects to main finger FPC landing pads

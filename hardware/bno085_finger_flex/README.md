@@ -1,20 +1,44 @@
 # BNO085 Finger Flex Hardware Source
 
 This directory is the source package for the single-finger flexible IMU strip.
-It replaces the earlier per-joint rigid carrier approach for the first
-wearable prototype.
+For V1 it uses a hybrid construction: one main finger FPC plus four small
+standard-process rigid BNO085 sensor islands.
 
 ## Architecture
 
-- One 2-layer PI FPC per finger.
+- One 2-layer PI main FPC per finger.
 - One 14-pin 0.5 mm proximal FPC connector/tail.
-- Four stiffened sensor islands on the FPC:
+- Four 8-signal rigid-island landing patterns on the FPC:
   - `U0`: hand/back reference IMU
   - `U1`: proximal phalanx IMU
   - `U2`: middle phalanx IMU
   - `U3`: distal phalanx IMU
+- Four reusable rigid BNO085 sensor islands defined in
+  `../bno085_rigid_island/`.
 - Bend zones carry only traces. They must contain no components, pads, vias, or
   copper pours that make the flex locally stiff.
+
+## V1 Mechanical Reference
+
+The first article targets an adult medium index finger rather than a
+user-specific fit. These values are the KiCad layout source of truth until a
+measured wearer-specific table replaces them:
+
+| ID | Meaning | Value |
+|---|---:|---:|
+| `M0` | Proximal FPC exit to `U0` center | 20 mm |
+| `M1` | `U0` center to `U1` center | 32 mm |
+| `M2` | `U1` center to `U2` center | 22.5 mm |
+| `M3` | `U2` center to `U3` center | 23 mm |
+| `M4` | MCP dynamic bend keepout width | 16 mm |
+| `M5` | PIP dynamic bend keepout width | 12 mm |
+| `M6` | DIP dynamic bend keepout width | 10 mm |
+| `M7` | Proximal strain relief length | 15 mm |
+| `M8` | Main comfortable FPC strip width | 8.5 mm |
+| `M9` | Maximum stiffened sensor island width | 12 mm |
+
+Keep the strip 8.0-9.0 mm wide outside the sensor islands. Local stiffened
+islands may widen to 12 mm, but stiffeners must not cross bend keepouts.
 
 ## 14P Finger Connector Pinout
 
@@ -35,35 +59,33 @@ wearable prototype.
 | 13 | `INT2` | U2 to MCU | BNO085 `H_INTN`, active low |
 | 14 | `INT3` | U3 to MCU | BNO085 `H_INTN`, active low |
 
-## BNO085 Island Net Rules
+## Rigid Island Interface
 
-Use the local `BNO085_SIP_LGA-28_5.2x3.8mm_P0.5mm` footprint pad names as the
-source of truth, then verify against the exact purchased BNO085 SIP datasheet
-before ordering.
+The main FPC does not directly fan out the BNO085 SIP for V1. Each sensor
+position connects to a reusable rigid island through eight signals. The per-Ux
+mapping lives in `rigid_island_fpc_mapping.csv`.
 
-| BNO085 pad name | Net |
-|---|---|
-| `VIN` | `3V3` |
-| `CAP` | local `CAP_Ux`, 0.1 uF to `GND` within 2 mm |
-| `PS0` | `3V3` for SPI mode |
-| `PS1` | `3V3` for SPI mode |
-| `BOOT` / `BOOTN` | pull high to `3V3`; do not tie low in normal operation |
-| `RST` | shared `RST` |
-| `SCK` | `SPI_SCK` |
-| `MOSI` | `SPI_MOSI` |
-| `MISO` | local `MISO_Ux` through 1 k to shared `SPI_MISO` |
-| `CS` / `WAKE/CS` | matching `CSx` |
-| `HINT` / `H_INTN` | matching `INTx` |
-| all `GND` pads | `GND` |
-| `TX`, `RX` | no-connect for SPI prototype |
+| Rigid island pad | Main FPC net |
+|---:|---|
+| 1 | `3V3` |
+| 2 | `GND` |
+| 3 | `SPI_SCK` |
+| 4 | `SPI_MOSI` |
+| 5 | `SPI_MISO` |
+| 6 | `RST` |
+| 7 | `CS0`, `CS1`, `CS2`, or `CS3` by island position |
+| 8 | `INT0`, `INT1`, `INT2`, or `INT3` by island position |
 
 ## Layout Constraints
 
-- Keep each sensor island stiffened under and around the BNO085 and passives.
+- Keep each rigid-island landing area outside dynamic bend keepouts.
 - Do not place copper, vias, pads, or silkscreen text in dynamic bend zones.
 - Route `SPI_SCK` with continuous ground reference where possible.
-- Keep `CAP_Ux` capacitor closest to the BNO085 `CAP` pad.
-- Place the MISO series resistor on each island near the BNO085 MISO pad.
+- Use at least 0.10 mm signal trace width and 0.10 mm clearance for the first
+  article; use 0.25 mm or wider `3V3` and `GND` traces where routing allows.
+- Use large enough island landing pads for hand assembly/rework where possible.
+- Keep the 8-signal island pad order identical for `U0..U3`; only pad 7/8 map
+  to different `CSx` / `INTx` nets.
 - Add visible axis arrows and island IDs on silkscreen or coverlay openings.
 - Add at least one fiducial near each populated FPC unit when using SMT panel
   assembly.
@@ -74,16 +96,33 @@ keepouts.
 
 ## Fabrication Defaults
 
-- FPC: 2-layer PI, ENIG, coverlay, local stiffeners at sensor islands.
+- Main FPC: 2-layer PI, ENIG, coverlay, local reinforcement under rigid-island
+  landing pads.
+- Rigid islands: standard 2-layer FR4, ENIG, 0.6 mm preferred.
 - Proximal connector/tail: 14-pin, 0.5 mm pitch.
 - Panel: 5 mm border, tooling holes, and per-unit fiducials for SMT.
 - Adhesive: optional backing tape only in non-bend zones.
 
 ## Status
 
-This directory is ready as an electrical/mechanical source package, not as a
-fabrication output. Create the KiCad flex PCB from these constraints, then run
-KiCad ERC/DRC and JLC DFM before ordering.
+This directory is an electrical/mechanical source package, not a fabrication
+output. The KiCad schematic has been redrawn for readability, but still needs
+to be synced from the earlier direct-BNO085 view to the selected rigid-island
+view. The PCB file now has a 14-pin FPC connector, four 8-pad rigid-island
+landing footprints, bottom/top bus spines, and routed branch connections from
+each landing pad to the correct shared or per-island net.
+
+The previous direct LGA fanout draft was removed because it produced shorts,
+crossings, and clearance errors. The current rigid-island landing PCB DRC
+reports 0 violations and 0 unconnected pads using the project FPC rules
+(`0.10 mm` trace/clearance and `0.35/0.15 mm` vias). Do not send it to
+fabrication yet: the schematic still needs rigid-island sync, the reusable
+rigid BNO085 island still needs exact component placement/routing, and a full
+fabrication release has not been generated.
+
+Before ordering, sync the schematic to four rigid-island landing connectors,
+finish the reusable rigid-island PCB in `../bno085_rigid_island/`, then run
+KiCad ERC/DRC and JLC FPC/PCB DFM.
 
 Use `fabrication_release_manifest.csv` as the release checklist for the files
 that must exist before sending the flex to fabrication.

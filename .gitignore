@@ -51,3 +51,8 @@ finger_imu_multi_instance_firmware/wifi_config.h
 Thumbs.db
 *.swp
 *.swo
+
+# KiCad local project UI state
+*.kicad_prl
+**/.history/
+**/~*.lck

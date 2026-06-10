@@ -1,8 +1,5 @@
 reference,value,package,quantity,placement,notes
-U0-U3,BNO085 SIP,LGA-28 5.2x3.8mm P0.5,4,sensor_islands,Verify exact purchasable package and JLC SMT availability before order
-C_VIN0-C_VIN3,0.1uF,0402,4,sensor_islands,VIN decoupling close to each BNO085
-C_CAP0-C_CAP3,0.1uF,0402,4,sensor_islands,CAP pin capacitor within 2 mm of each BNO085
-R_MISO0-R_MISO3,1k,0402,4,sensor_islands,Series isolation into shared MISO bus
-R_BOOT0-R_BOOT3,10k,0402,4,sensor_islands,BOOT/BOOTN pull-up to avoid bootloader mode
 FPC1,14P 0.5mm FPC tail/connector,0.5mm pitch,1,proximal_end,Connector style depends on interface-board choice
-STIFF_U0-STIFF_U3,FR4 or PI stiffener,local island,4,sensor_islands,Keep stiffener out of bend zones
+J_ISLAND0-J_ISLAND3,8-pad rigid-island landing pattern,solder pads or castellated mate,4,sensor_positions,Pad order matches rigid_island_fpc_mapping.csv
+M_ISLAND0-M_ISLAND3,BNO085 rigid sensor island,standard FR4 module,4,sensor_positions,Defined in ../bno085_rigid_island/
+STIFF_U0-STIFF_U3,PI or FR4 local reinforcement,landing island,4,sensor_positions,Keep reinforcement out of bend zones

@@ -10,8 +10,10 @@
   - bend zones to keep clear around MCP/PIP/DIP
 - Confirm whether U0 lives on the hand back, palm-side strap, or proximal
   finger base.
-- Confirm the exact BNO085 SIP orderable part and package drawing.
-- Confirm whether JLC can SMT assemble BNO085 on FPC for the selected part.
+- Confirm the exact BNO085 SIP orderable part and package drawing for the
+  reusable rigid island PCB.
+- Confirm the rigid island attachment method: castellated edge pads, bottom
+  solder pads, or a low-profile board-to-FPC connector.
 - Fill `mechanical_measurements_template.csv`; do not finalize the board outline
   from guessed finger dimensions.
 - Review `fpc_layout_requirements.csv` and convert every bend zone into a PCB
@@ -21,10 +23,10 @@
 
 - ERC has 0 errors.
 - DRC has 0 errors.
-- Every BNO085 electrical pad has an assigned net.
-- `3V3` does not touch any BNO085 `GND` pad.
-- `BOOT/BOOTN` is pulled high, not low.
-- `CAP_Ux` only connects BNO085 `CAP` to its local capacitor.
+- Every rigid-island landing pad has the intended net.
+- Pad 7 maps to the matching `CSx` net and pad 8 maps to the matching `INTx`
+  net for each island.
+- `3V3` does not touch `GND`.
 - Bend zones contain no components, pads, vias, copper pours, or stiffeners.
 - FPC panel has 5 mm borders, tooling holes, and per-unit fiducials.
 
