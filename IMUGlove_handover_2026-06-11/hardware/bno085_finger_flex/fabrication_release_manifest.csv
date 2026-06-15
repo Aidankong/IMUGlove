@@ -1,0 +1,9 @@
+artifact,expected_path,required_for_order,status_gate
+schematic_pdf,hardware/bno085_finger_flex/fab/bno085_finger_flex_schematic.pdf,yes,after_erc_zero_error
+gerber_zip,hardware/bno085_finger_flex/fab/bno085_finger_flex_gerber.zip,yes,after_drc_zero_error
+drill_files,hardware/bno085_finger_flex/fab/drill/,yes,after_drc_zero_error
+bom_csv,hardware/bno085_finger_flex/fab/bno085_finger_flex_bom_jlc.csv,yes,after_part_numbers_locked
+cpl_csv,hardware/bno085_finger_flex/fab/bno085_finger_flex_cpl_jlc.csv,yes,after_footprint_orientation_review
+fpc_stackup_note,hardware/bno085_finger_flex/fab/fpc_stackup_and_stiffener_note.md,yes,after_layout_review
+jlc_dfm_report,hardware/bno085_finger_flex/fab/jlc_fpc_dfm_report.pdf,yes,after_jlc_dfm_pass
+bringup_notes,hardware/bno085_finger_flex/fab/first_article_bringup.md,no,after_first_article_test

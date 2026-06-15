@@ -1,0 +1,45 @@
+island,bno085_pad,net,required_local_part,notes
+U0,VIN,3V3,C_VIN0,Power input
+U0,CAP,CAP_U0,C_CAP0,Local LDO capacitor to GND
+U0,PS0,3V3,,SPI mode select high
+U0,PS1,3V3,,SPI mode select high
+U0,BOOT,3V3,R_BOOT0,Pull high; do not tie low
+U0,RST,RST,,Shared reset
+U0,SCK,SPI_SCK,,Shared SPI
+U0,MOSI,SPI_MOSI,,Shared SPI
+U0,MISO,MISO_U0,R_MISO0,Series to SPI_MISO
+U0,CS,CS0,,Unique chip select
+U0,HINT,INT0,,Active-low interrupt/data-ready
+U1,VIN,3V3,C_VIN1,Power input
+U1,CAP,CAP_U1,C_CAP1,Local LDO capacitor to GND
+U1,PS0,3V3,,SPI mode select high
+U1,PS1,3V3,,SPI mode select high
+U1,BOOT,3V3,R_BOOT1,Pull high; do not tie low
+U1,RST,RST,,Shared reset
+U1,SCK,SPI_SCK,,Shared SPI
+U1,MOSI,SPI_MOSI,,Shared SPI
+U1,MISO,MISO_U1,R_MISO1,Series to SPI_MISO
+U1,CS,CS1,,Unique chip select
+U1,HINT,INT1,,Active-low interrupt/data-ready
+U2,VIN,3V3,C_VIN2,Power input
+U2,CAP,CAP_U2,C_CAP2,Local LDO capacitor to GND
+U2,PS0,3V3,,SPI mode select high
+U2,PS1,3V3,,SPI mode select high
+U2,BOOT,3V3,R_BOOT2,Pull high; do not tie low
+U2,RST,RST,,Shared reset
+U2,SCK,SPI_SCK,,Shared SPI
+U2,MOSI,SPI_MOSI,,Shared SPI
+U2,MISO,MISO_U2,R_MISO2,Series to SPI_MISO
+U2,CS,CS2,,Unique chip select
+U2,HINT,INT2,,Active-low interrupt/data-ready
+U3,VIN,3V3,C_VIN3,Power input
+U3,CAP,CAP_U3,C_CAP3,Local LDO capacitor to GND
+U3,PS0,3V3,,SPI mode select high
+U3,PS1,3V3,,SPI mode select high
+U3,BOOT,3V3,R_BOOT3,Pull high; do not tie low
+U3,RST,RST,,Shared reset
+U3,SCK,SPI_SCK,,Shared SPI
+U3,MOSI,SPI_MOSI,,Shared SPI
+U3,MISO,MISO_U3,R_MISO3,Series to SPI_MISO
+U3,CS,CS3,,Unique chip select
+U3,HINT,INT3,,Active-low interrupt/data-ready

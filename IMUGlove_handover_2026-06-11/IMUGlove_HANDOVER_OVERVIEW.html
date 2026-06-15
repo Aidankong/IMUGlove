@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IMUGlove 项目交接文档</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17202a;
+      --muted: #5d6876;
+      --line: #d9dee7;
+      --soft: #f5f7fa;
+      --panel: #ffffff;
+      --accent: #0f766e;
+      --accent-2: #b45309;
+      --danger: #b42318;
+      --ok: #2563eb;
+      --code: #111827;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background: #eef2f6;
+      color: var(--ink);
+      font-family: "Microsoft YaHei", "Segoe UI", Arial, sans-serif;
+      line-height: 1.62;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .page {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 32px 24px 48px;
+    }
+
+    header {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 28px;
+      margin-bottom: 18px;
+    }
+
+    .eyebrow {
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0;
+      margin: 0 0 8px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 34px;
+      line-height: 1.2;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin: 14px 0 0;
+      color: var(--muted);
+      max-width: 840px;
+      font-size: 16px;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 30px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: var(--soft);
+      border: 1px solid var(--line);
+      color: #334155;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 12px 0 18px;
+      background: #eef2f6;
+    }
+
+    nav a {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      border-radius: 6px;
+      padding: 6px 10px;
+      color: #334155;
+      font-size: 13px;
+    }
+
+    section {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 24px;
+      margin-bottom: 18px;
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 22px;
+      line-height: 1.25;
+      letter-spacing: 0;
+    }
+
+    h3 {
+      margin: 20px 0 8px;
+      font-size: 17px;
+      letter-spacing: 0;
+    }
+
+    p {
+      margin: 0 0 12px;
+    }
+
+    ul,
+    ol {
+      margin: 0;
+      padding-left: 22px;
+    }
+
+    li + li {
+      margin-top: 6px;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .metric {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+      background: #fbfcfe;
+      min-height: 92px;
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 22px;
+      line-height: 1.15;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    .metric span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .callout {
+      border-left: 4px solid var(--accent);
+      background: #f0fdfa;
+      padding: 14px 16px;
+      border-radius: 6px;
+      margin: 14px 0;
+    }
+
+    .callout.warn {
+      border-left-color: var(--accent-2);
+      background: #fffbeb;
+    }
+
+    .callout.danger {
+      border-left-color: var(--danger);
+      background: #fff1f2;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0 0;
+      font-size: 14px;
+    }
+
+    th,
+    td {
+      border: 1px solid var(--line);
+      padding: 9px 10px;
+      vertical-align: top;
+      text-align: left;
+    }
+
+    th {
+      background: #f8fafc;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    code,
+    pre {
+      font-family: Consolas, "SFMono-Regular", Menlo, monospace;
+    }
+
+    code {
+      background: #eef2f7;
+      color: var(--code);
+      border-radius: 4px;
+      padding: 1px 5px;
+      word-break: break-word;
+    }
+
+    pre {
+      margin: 10px 0 16px;
+      padding: 14px 16px;
+      overflow-x: auto;
+      border-radius: 8px;
+      background: #111827;
+      color: #e5e7eb;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--line);
+      background: #f8fafc;
+      color: #334155;
+      white-space: nowrap;
+    }
+
+    .status.ok {
+      color: #1d4ed8;
+      background: #eff6ff;
+      border-color: #bfdbfe;
+    }
+
+    .status.warn {
+      color: #92400e;
+      background: #fffbeb;
+      border-color: #fde68a;
+    }
+
+    .status.blocked {
+      color: #991b1b;
+      background: #fff1f2;
+      border-color: #fecdd3;
+    }
+
+    footer {
+      color: var(--muted);
+      font-size: 13px;
+      text-align: center;
+      padding: 16px 0 0;
+    }
+
+    @media (max-width: 860px) {
+      .page {
+        padding: 18px 14px 32px;
+      }
+
+      header,
+      section {
+        padding: 18px;
+      }
+
+      h1 {
+        font-size: 27px;
+      }
+
+      nav {
+        position: static;
+      }
+
+      .summary-grid,
+      .two-col {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media print {
+      body {
+        background: #fff;
+      }
+
+      .page {
+        max-width: none;
+        padding: 0;
+      }
+
+      nav {
+        display: none;
+      }
+
+      header,
+      section {
+        break-inside: avoid;
+        border-color: #cbd5e1;
+        box-shadow: none;
+      }
+
+      a {
+        color: var(--ink);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header>
+      <p class="eyebrow">IMUGlove Project Handover · 2026-06-11</p>
+      <h1>IMUGlove 项目交接文档</h1>
+      <p class="subtitle">本交接包面向内部接手人，汇总当前固件、上位机工具、硬件源文件、验证日志、模型依赖、关键参考资料和下一步建议。</p>
+      <div class="meta-row">
+        <span class="pill">交接目录：IMUGlove_handover_2026-06-11</span>
+        <span class="pill">文件数：261</span>
+        <span class="pill">总大小：约 59 MB</span>
+        <span class="pill">状态：内部交接可直接压缩</span>
+      </div>
+      <div class="summary-grid">
+        <div class="metric"><strong>V1 原型</strong><span>单指 FPC + 四个 BNO085 rigid island</span></div>
+        <div class="metric"><strong>4 路 IMU</strong><span>当前固件和验证日志以四路 BNO085 为主</span></div>
+        <div class="metric"><strong>USB / WiFi</strong><span>USB CDC 与 WiFi UDP 双链路验证路径</span></div>
+        <div class="metric"><strong>4 组硬件包</strong><span>FPC、rigid island、接口板和 EasyEDA 项目</span></div>
+      </div>
+    </header>
+
+    <nav aria-label="目录">
+      <a href="#zip">压缩交付</a>
+      <a href="#status">项目状态</a>
+      <a href="#contents">目录内容</a>
+      <a href="#quickstart">快速运行</a>
+      <a href="#hardware">硬件状态</a>
+      <a href="#next">下一步</a>
+      <a href="#refs">入口文件</a>
+    </nav>
+
+    <section id="zip">
+      <h2>压缩交付建议</h2>
+      <div class="callout">
+        <p><strong>内部交接：</strong>可以直接压缩整个 <code>IMUGlove_handover_2026-06-11</code> 文件夹。当前交接包已经排除了 pycache、KiCad 锁文件、本地 UI 状态、自动备份目录和明显无关的大块供应商示例工程。</p>
+      </div>
+      <p>建议从项目根目录的上一级执行压缩，这样 zip 解开后仍保留 <code>IMUGlove_handover_2026-06-11</code> 这个根目录：</p>
+      <pre><code>Compress-Archive -LiteralPath .\IMUGlove_handover_2026-06-11 -DestinationPath .\IMUGlove_handover_2026-06-11.zip -Force</code></pre>
+    </section>
+
+    <section id="status">
+      <h2>项目状态速览</h2>
+      <p>IMUGlove 当前处在单指 FPC + 四个 BNO085 rigid island 的 V1 原型阶段。固件侧已有四路 BNO085 事件驱动采集、USB CDC / WiFi UDP 双链路、二进制帧协议、采集日志工具和 PyQt 上位机。</p>
+      <table>
+        <thead>
+          <tr>
+            <th>模块</th>
+            <th>当前状态</th>
+            <th>接手重点</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>固件</td>
+            <td><span class="status ok">可复现</span> 四路 IMU 固件主线位于 <code>firmware/current/finger_imu_multi_instance_firmware/</code>。</td>
+            <td>继续扩展 16-IMU route、稳定 USB/WiFi 双链路、保留二进制帧协议兼容。</td>
+          </tr>
+          <tr>
+            <td>上位机</td>
+            <td><span class="status ok">可运行</span> PyQt host app、capture logger、协议解析和 MuJoCo 单指 viewer 已整理。</td>
+            <td>优先用 <code>host_tools/tools/luxglove_host_app.py</code> 做接收、状态观察和 CSV 输出。</td>
+          </tr>
+          <tr>
+            <td>单指 FPC</td>
+            <td><span class="status warn">草案</span> PCB 为 rigid-island landing draft，DRC 记录为 0 violations。</td>
+            <td>schematic 仍需从直接 BNO085 方案同步到 rigid-island connector 方案。</td>
+          </tr>
+          <tr>
+            <td>Rigid island</td>
+            <td><span class="status warn">骨架</span> 有 10 mm x 8 mm KiCad skeleton 和约束文档。</td>
+            <td>需要锁定精确 BNO085 SIP footprint、passives、strap 和布线。</td>
+          </tr>
+          <tr>
+            <td>接口板</td>
+            <td><span class="status blocked">不可投产</span> schematic 可读，PCB 仍是未布线机械骨架。</td>
+            <td>放置 FPC 连接器、ESP32/STM32 header、测试点、pull-up 后重新 ERC/DRC。</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="contents">
+      <h2>交接目录内容</h2>
+      <div class="two-col">
+        <div>
+          <h3>核心文件夹</h3>
+          <ul>
+            <li><code>docs/</code>：顶层技术方案、硬件方案、验证设计、PRD、drawio 图和项目文档。</li>
+            <li><code>firmware/current/</code>：当前四路 IMU 固件主线，包含本地 WiFi 配置。</li>
+            <li><code>firmware/legacy/</code>：单路、双路、四路早期固件和备份。</li>
+            <li><code>host_tools/</code>：Python 依赖、采集工具、协议解析、PyQt 上位机。</li>
+            <li><code>hardware/</code>：清理后的 KiCad / EasyEDA 源文件。</li>
+            <li><code>validation_logs/</code>：现有 USB / WiFi / UDP CSV 和 summary CSV。</li>
+          </ul>
+        </div>
+        <div>
+          <h3>依赖与参考</h3>
+          <ul>
+            <li><code>models/</code>：上位机默认使用的 DOGlove / Leap Hand MuJoCo 模型及来源说明。</li>
+            <li><code>references/</code>：BNO080/BNO085 datasheet、schematic、弯曲传感器 datasheet 和产品参考 PDF。</li>
+            <li><code>FILE_MANIFEST.csv</code>：交接包文件清单，不含清单自身。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="quickstart">
+      <h2>上位机与固件快速运行</h2>
+      <h3>Python 依赖</h3>
+      <pre><code>py -m pip install -r host_tools\requirements-host.txt</code></pre>
+      <h3>采集日志</h3>
+      <pre><code>py host_tools\tools\bno085_capture_log.py COM8 --duration-s 60 --csv validation_logs\new_capture.csv --summary-csv validation_logs\new_capture_summary.csv</code></pre>
+      <h3>打开 PyQt 上位机</h3>
+      <pre><code>py host_tools\tools\luxglove_host_app.py</code></pre>
+      <h3>默认 MuJoCo 模型</h3>
+      <pre><code>models\doglove\hand_meshes\leap_hand\scene.xml</code></pre>
+      <h3>STM32 BluePill 编译</h3>
+      <pre><code>arduino-cli compile --fqbn STMicroelectronics:stm32:GenF1:pnum=BLUEPILL_F103C8 firmware\current\finger_imu_multi_instance_firmware</code></pre>
+      <h3>ESP32-S3 N16R8 编译</h3>
+      <pre><code>arduino-cli compile --fqbn esp32:esp32:esp32s3:FlashSize=16M,PartitionScheme=app3M_fat9M_16MB,PSRAM=opi,USBMode=hwcdc,CDCOnBoot=default,UploadMode=default firmware\current\finger_imu_multi_instance_firmware</code></pre>
+    </section>
+
+    <section id="hardware">
+      <h2>硬件包状态</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>路径</th>
+            <th>用途</th>
+            <th>状态</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>hardware/bno085_finger_flex/</code></td>
+            <td>单指主 FPC 源文件、pinout、BOM、layout constraints。</td>
+            <td>PCB landing draft 已整理；schematic 需同步 rigid-island connector。</td>
+          </tr>
+          <tr>
+            <td><code>hardware/bno085_rigid_island/</code></td>
+            <td>可复用 BNO085 rigid sensor island 约束和 KiCad skeleton。</td>
+            <td>待精确 footprint、passives、straps、布线。</td>
+          </tr>
+          <tr>
+            <td><code>hardware/finger_interface_board/</code></td>
+            <td>单指近端接口板，连接 FPC 与 ESP32-S3 / STM32。</td>
+            <td>schematic 可读；PCB 仍不可投产。</td>
+          </tr>
+          <tr>
+            <td><code>hardware/easyeda/</code></td>
+            <td>EasyEDA 导出的 IMU module 项目与 zip。</td>
+            <td>已保留，便于追溯最近硬件资料。</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="next">
+      <h2>下一步优先级</h2>
+      <ol>
+        <li>锁定精确 BNO085 SIP 料号和封装图。</li>
+        <li>将 main FPC schematic 从直接 BNO085 方案同步为四个 rigid-island landing connector。</li>
+        <li>完成 <code>bno085_rigid_island</code> 的精确 footprint、passives、straps 和布线。</li>
+        <li>完成 <code>finger_interface_board</code> 的 footprint 放置和布线。</li>
+        <li>使用 KiCad GUI 或安装 <code>kicad-cli</code> 后重新跑 ERC/DRC。</li>
+        <li>按各硬件目录下的 <code>fabrication_release_manifest.csv</code> 生成投产文件。</li>
+        <li>投 JLC/供应商前跑 DFM，确认 bend keepout、补强、coverlay 和 panel 要求。</li>
+      </ol>
+    </section>
+
+    <section id="refs">
+      <h2>推荐入口文件</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>入口</th>
+            <th>用途</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><a href="README_HANDOVER.md">README_HANDOVER.md</a></td>
+            <td>Markdown 版总说明，适合继续编辑。</td>
+          </tr>
+          <tr>
+            <td><a href="docs/project_docs/finger_flex_v1_execution_status.md">finger_flex_v1_execution_status.md</a></td>
+            <td>当前阶段、证据和阻塞项。</td>
+          </tr>
+          <tr>
+            <td><a href="docs/project_docs/toolchain_status.md">toolchain_status.md</a></td>
+            <td>本机工具链、编译和采集验证记录。</td>
+          </tr>
+          <tr>
+            <td><a href="docs/project_docs/finger_flex_v1_bringup_protocol.md">finger_flex_v1_bringup_protocol.md</a></td>
+            <td>FPC / 四路 IMU bring-up 流程。</td>
+          </tr>
+          <tr>
+            <td><a href="FILE_MANIFEST.csv">FILE_MANIFEST.csv</a></td>
+            <td>交接包文件清单。</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <footer>
+      IMUGlove handover package · Generated for internal project transfer · 2026-06-11
+    </footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>单指多 IMU 关节角采集验证 — 设计开发文档</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --card: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --text2: #8b949e;
+    --accent: #58a6ff;
+    --accent2: #3fb950;
+    --warn: #d29922;
+    --code-bg: #0d1117;
+    --code-border: #262c36;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+  h1 {
+    font-size: 1.8rem;
+    border-bottom: 2px solid var(--accent);
+    padding-bottom: .6rem;
+    margin-bottom: 2rem;
+  }
+  h2 {
+    font-size: 1.4rem;
+    color: var(--accent);
+    margin: 2.5rem 0 1rem;
+    padding-bottom: .3rem;
+    border-bottom: 1px solid var(--border);
+  }
+  h3 {
+    font-size: 1.15rem;
+    color: var(--accent2);
+    margin: 1.5rem 0 .6rem;
+  }
+  h4 {
+    font-size: 1rem;
+    color: var(--warn);
+    margin: 1.2rem 0 .4rem;
+  }
+  p, li { margin-bottom: .5rem; }
+  ul, ol { margin-left: 1.5rem; margin-bottom: .8rem; }
+  strong { color: #fff; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: .8rem 0 1rem;
+    font-size: .9rem;
+  }
+  th {
+    background: var(--card);
+    color: var(--accent);
+    text-align: left;
+    padding: .5rem .7rem;
+    border: 1px solid var(--border);
+  }
+  td {
+    padding: .45rem .7rem;
+    border: 1px solid var(--border);
+    vertical-align: top;
+  }
+  tr:nth-child(even) td { background: #111820; }
+
+  /* Code blocks */
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    border-radius: 6px;
+    padding: .8rem 1rem;
+    overflow-x: auto;
+    margin: .6rem 0 1rem;
+    font-size: .85rem;
+    line-height: 1.5;
+  }
+  code {
+    font-family: 'Fira Code', 'Cascadia Code', Consolas, monospace;
+    font-size: .88em;
+  }
+  p code, li code {
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    padding: .1em .35em;
+    border-radius: 4px;
+  }
+
+  /* Blockquotes / callouts */
+  blockquote {
+    border-left: 3px solid var(--warn);
+    background: #1c1a12;
+    padding: .6rem 1rem;
+    margin: .6rem 0 1rem;
+    color: var(--text2);
+  }
+  blockquote strong { color: var(--warn); }
+
+  /* Diagram boxes */
+  .diagram {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem 1.2rem;
+    margin: .8rem 0 1rem;
+    font-size: .9rem;
+    line-height: 1.6;
+    white-space: pre;
+    overflow-x: auto;
+  }
+
+  /* Phase cards */
+  .phase {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.2rem 1.5rem;
+    margin: 1rem 0;
+  }
+  .phase-tag {
+    display: inline-block;
+    background: var(--accent);
+    color: #000;
+    font-weight: 700;
+    font-size: .8rem;
+    padding: .15rem .6rem;
+    border-radius: 4px;
+    margin-bottom: .6rem;
+  }
+  .phase-tag.green { background: var(--accent2); }
+  .phase-tag.yellow { background: var(--warn); }
+
+  /* Nav */
+  nav {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem 1.5rem;
+    margin-bottom: 2rem;
+  }
+  nav h3 { margin: 0 0 .5rem; color: var(--text); font-size: 1rem; }
+  nav ol { margin-left: 1.2rem; margin-bottom: 0; }
+  nav li { margin-bottom: .15rem; font-size: .9rem; }
+  nav a { color: var(--accent2); }
+</style>
+</head>
+<body>
+
+<h1>单指多 IMU 关节角采集验证 — 设计开发文档</h1>
+
+<nav>
+  <h3>目录</h3>
+  <ol>
+    <li><a href="#s1">背景</a></li>
+    <li><a href="#s2">硬件资源</a></li>
+    <li><a href="#s3">软件架构</a></li>
+    <li><a href="#s4">参考案例说明</a></li>
+    <li><a href="#s5">关节角算法</a></li>
+    <li><a href="#s6">串口输出协议</a></li>
+    <li><a href="#s7">验证步骤</a></li>
+    <li><a href="#s8">已知风险与应对</a></li>
+    <li><a href="#s9">后续扩展方向</a></li>
+    <li><a href="#s10">文件索引</a></li>
+  </ol>
+</nav>
+
+<!-- ===== 1. 背景 ===== -->
+<h2 id="s1">1. 背景</h2>
+
+<h3>1.1 项目来源</h3>
+<p>LuxGlove V1 数采手套（参见 <code>data_glove_v1_hardware_design.md</code>）原方案采用 10 路电阻式弯曲传感器 + 1 个手背 IMU。在实际调研中发现，用多个 IMU 分别放在手指各指节上，通过相邻 IMU 的相对姿态差直接计算关节弯曲角度，是一种更直接、精度可能更高的方案。</p>
+
+<h3>1.2 本阶段目标</h3>
+<p>在正式设计全手手套之前，先用 <strong>1 根手指 + 4 个 BNO085 IMU</strong> 做最小可行验证，回答以下问题：</p>
+<ol>
+  <li>4 个 BNO085 能否通过 SPI 稳定挂载在同一块 MCU 上？</li>
+  <li>每个 IMU 以 100 Hz 输出旋转矢量（四元数），MCU 能否轮询读取？</li>
+  <li>相邻指节 IMU 的相对四元数能否正确反映 MCP / PIP / DIP 关节角？</li>
+  <li>串口输出的数据能否被 PC 端接收并驱动 MuJoCo LeapHand 实时控制？</li>
+</ol>
+
+<h3>1.3 IMU 放置方案</h3>
+<div class="diagram">        末节指骨 (distal phalanx)
+        ┌──────┐
+        │ IMU3 │ ← DIP 关节
+        └──────┘
+        中节指骨 (middle phalanx)
+        ┌──────┐
+        │ IMU2 │ ← PIP 关节
+        └──────┘
+        近节指骨 (proximal phalanx)
+        ┌──────┐
+        │ IMU1 │ ← MCP 关节
+        └──────┘
+        掌骨 (metacarpal)
+        ┌──────┐
+        │ IMU0 │ ← 手背参考基准
+        └──────┘</div>
+
+<p>关节角计算方法：</p>
+<pre><code>q_MCP = q0⁻¹ × q1    （手背相对于近节指骨）
+q_PIP = q1⁻¹ × q2    （近节相对于中节）
+q_DIP = q2⁻¹ × q3    （中节相对于末节）
+
+将 q_joint 转换为欧拉角或轴角，提取弯曲分量即为关节角度。</code></pre>
+
+<!-- ===== 2. 硬件资源 ===== -->
+<h2 id="s2">2. 硬件资源</h2>
+
+<h3>2.1 已有硬件</h3>
+<table>
+  <tr><th>器件</th><th style="text-align:right">数量</th><th>说明</th></tr>
+  <tr><td>STM32F103C8T6 开发板（Blue Pill）</td><td style="text-align:right">1</td><td>72 MHz Cortex-M3, 64KB Flash, 20KB RAM</td></tr>
+  <tr><td>BNO085 模块</td><td style="text-align:right">4-5</td><td>含加速度计 + 陀螺仪 + 磁力计 + 片上融合</td></tr>
+</table>
+
+<h3>2.2 硬件接线</h3>
+<p>采用 <strong>SPI 总线 + 独立 CS 片选</strong> 挂载 4 个 BNO085：</p>
+<pre><code>STM32F103C8T6          BNO085 × 4
+─────────────          ──────────
+PA5  (SPI1_SCK)  ────  SCK   (4 路并联)
+PA6  (SPI1_MISO) ────  MISO  (4 路并联)
+PA7  (SPI1_MOSI) ────  MOSI  (4 路并联)
+PA0  (GPIO OUT)  ────  CS0   (手背 IMU0)
+PA1  (GPIO OUT)  ────  CS1   (近节 IMU1)
+PA2  (GPIO OUT)  ────  CS2   (中节 IMU2)
+PA3  (GPIO OUT)  ────  CS3   (末节 IMU3)
+PA8  (GPIO OUT)  ────  RST   (共用复位，可选)
+3.3V             ────  VIN   (4 路并联)
+GND              ────  GND   (4 路并联)</code></pre>
+<blockquote><strong>注意：</strong> BNO085 模块的 PS 引脚必须接高电平选择 SPI 模式（具体看模块原理图，部分模块有默认配置）。</blockquote>
+
+<h3>2.3 串口调试输出</h3>
+<pre><code>PA9  (USART1_TX) ──── USB-TTL RX ──── PC
+GND             ──── USB-TTL GND</code></pre>
+<p>波特率 115200，用于输出四元数和计算后的关节角。</p>
+
+<!-- ===== 3. 软件架构 ===== -->
+<h2 id="s3">3. 软件架构</h2>
+
+<h3>3.1 开发环境</h3>
+<p>采用 <strong>STM32duino 工具链</strong>（Arduino 框架 + STM32 核心），代码编写和编译烧录分离：</p>
+
+<div class="diagram"> 代码编写                  编译 + 烧录
+ ──────────────           ──────────────
+ Claude Code / Codex CLI   arduino-cli compile
+ Cursor / VS Code          arduino-cli upload
+ 任意文本编辑器            (或 Arduino IDE GUI)</div>
+
+<p>三种工具各司其职，互不冲突：</p>
+<table>
+  <tr><th>工具</th><th>用途</th><th>已安装</th></tr>
+  <tr><td><strong>arduino-cli</strong></td><td>命令行编译 + 烧录 STM32</td><td style="color: var(--accent2);">已安装</td></tr>
+  <tr><td><strong>Claude Code / Codex CLI</strong></td><td>AI 辅助写代码、生成固件、调试</td><td style="color: var(--accent2);">已安装</td></tr>
+  <tr><td>Arduino IDE（可选）</td><td>GUI 方式编译烧录，作为备用</td><td>按需安装</td></tr>
+</table>
+
+<h4>3.1.1 arduino-cli 配置（已完成）</h4>
+<pre><code class="language-bash"># 1. 更新核心索引
+arduino-cli core update-index
+
+# 2. 添加 STM32duino 开发板支持
+arduino-cli config add board_manager.additional_urls \
+  https://github.com/stm32duino/BoardManagerFiles/raw/main/package_stmicroelectronics_index.json
+arduino-cli core update-index
+
+# 3. 安装 STM32 核心
+arduino-cli core install STM32:stm32
+
+# 4. 验证安装
+arduino-cli board listall | grep -i bluepill
+# 应输出：BluePill F103C8</code></pre>
+
+<h4>3.1.2 依赖库安装（arduino-cli 方式）</h4>
+<pre><code class="language-bash"># 安装 Adafruit BNO08x 库（含 Adafruit BusIO 依赖）
+arduino-cli lib install "Adafruit BNO08x"
+
+# 或从本地资料目录安装（无需联网）
+arduino-cli lib install --zip-path "/home/luxsan_aard/LuxGlove/BNO080 BNO085资料/ARDUINO/Adafruit_BNO08x-master.zip"
+# 如无 zip，先打包：cd 到目录后 zip -r Adafruit_BNO08x-master.zip Adafruit_BNO08x-master/
+
+# 验证库已安装
+arduino-cli lib list | grep -i bno</code></pre>
+
+<h4>3.1.3 日常开发工作流</h4>
+<pre><code class="language-bash"># 项目目录结构
+LuxGlove/
+└── finger_imu_firmware/        ← 固件 sketch 目录
+    └── finger_imu_firmware.ino  ← 主程序文件
+
+# 1. 用 Claude Code / Codex CLI 生成或修改代码
+#    例：claude "帮我写 4 个 BNO085 SPI 读取和四元数输出的固件"
+
+# 2. 编译（命令行，无需打开 GUI）
+arduino-cli compile \
+  --fqbn STM32:stm32:GenF1:pnum=BLUEPILL_F103C8 \
+  finger_imu_firmware/
+
+# 3. 烧录（根据你的烧录器选择）
+# STLink 方式：
+arduino-cli upload \
+  --fqbn STM32:stm32:GenF1:pnum=BLUEPILL_F103C8 \
+  -- programmer stlink \
+  finger_imu_firmware/
+
+# 串口方式（需先进入 bootloader）：
+arduino-cli upload \
+  --fqbn STM32:stm32:GenF1:pnum=BLUEPILL_F103C8:upload_method=serialMethod \
+  -p /dev/ttyUSB0 \
+  finger_imu_firmware/
+
+# 4. 查看串口输出
+python3 -m serial.tools.miniterm /dev/ttyUSB0 115200
+# 或：screen /dev/ttyUSB0 115200
+# 或：minicom -D /dev/ttyUSB0 -b 115200</code></pre>
+
+<h4>3.1.4 FQBN 说明</h4>
+<p>STM32 Blue Pill 在 arduino-cli 中的完整 FQBN（Fully Qualified Board Name）：</p>
+<pre><code>STM32:stm32:GenF1:pnum=BLUEPILL_F103C8
+
+分解：
+  STM32       → 平台（STM32duino）
+  stm32       → 架构
+  GenF1       → 系列（Generic STM32F1）
+  pnum=BLUEPILL_F103C8  → 具体板型</code></pre>
+
+<h4>3.1.5 AI 辅助开发示例</h4>
+<p>在 Claude Code 或 Codex CLI 中可以直接请求生成代码，然后用 <code>arduino-cli</code> 编译验证：</p>
+<pre><code class="language-bash"># Claude Code 中：
+#   "根据 finger_imu_validation_design.md 第 3.4 节的程序流程，
+#    生成 finger_imu_firmware.ino 的完整代码"
+
+# 生成后立即编译验证：
+arduino-cli compile \
+  --fqbn STM32:stm32:GenF1:pnum=BLUEPILL_F103C8 \
+  finger_imu_firmware/
+
+# 编译报错时让 AI 修复：
+#   "编译报错：[粘贴错误信息]，帮我修复"
+
+# 编译通过后烧录：
+arduino-cli upload --fqbn STM32:stm32:GenF1:pnum=BLUEPILL_F103C8 \
+  --programmer stlink finger_imu_firmware/</code></pre>
+<blockquote><strong>Arduino IDE（GUI 方式）作为备用：</strong> 如需使用 Arduino IDE GUI，安装步骤为：首选项 → 附加开发板管理器 URL 添加 <code>https://github.com/stm32duino/BoardManagerFiles/raw/main/package_stmicroelectronics_index.json</code> → 开发板管理器搜索安装 "STM32 MCU based boards" → 选择 "Generic STM32F1 series" → 板子选 "BluePill F103C8"。GUI 和 CLI 共用同一套工具链和库，互不影响。</blockquote>
+
+<h3>3.2 库选择</h3>
+<p>资料目录中提供了两套 Arduino 库，本验证使用 <strong>Adafruit_BNO08x</strong>：</p>
+<table>
+  <tr><th>特性</th><th>SparkFun_BNO080</th><th>Adafruit_BNO08x</th></tr>
+  <tr><td>通信接口</td><td>仅 I2C</td><td>I2C / SPI / UART</td></tr>
+  <tr><td>多 IMU 支持</td><td>不支持 SPI</td><td>支持 SPI + 独立 CS（本方案必需）</td></tr>
+  <tr><td>SH2 协议栈</td><td>内嵌精简版</td><td>完整 sh2/SHTP 实现</td></tr>
+  <tr><td>依赖</td><td>无额外依赖</td><td>Adafruit_BusIO</td></tr>
+</table>
+<blockquote><strong>结论：Adafruit_BNO08x 是本验证的唯一选择</strong>，因为只有它支持 SPI 模式，而 4 个 IMU 必须用 SPI。</blockquote>
+
+<h3>3.3 依赖库安装</h3>
+<p>已在 <a href="#s3">3.1.2 节</a>中通过 <code>arduino-cli lib install</code> 完成。</p>
+
+<h3>3.4 程序流程</h3>
+<pre><code>setup()
+  │
+  ├─ Serial.begin(115200)
+  ├─ SPI.begin()
+  │
+  ├─ 初始化 4 个 BNO08x 实例
+  │   imu[0].begin_SPI(CS_PIN_0, INT_PIN_0)
+  │   imu[1].begin_SPI(CS_PIN_1, INT_PIN_1)
+  │   imu[2].begin_SPI(CS_PIN_2, INT_PIN_2)
+  │   imu[3].begin_SPI(CS_PIN_3, INT_PIN_3)
+  │
+  └─ 为每个 IMU 启用旋转矢量报告
+      imu[n].enableReport(SH2_GAME_ROTATION_VECTOR, 10000)  // 10ms = 100Hz
+
+loop()
+  │
+  ├─ 轮询读取 4 个 IMU 的传感器事件
+  │   for n in 0..3:
+  │     if imu[n].getSensorEvent(&value):
+  │       存储 q[n] = {i, j, k, real}
+  │
+  ├─ 当 4 路数据全部更新后：
+  │   │
+  │   ├─ 计算 q_MCP = q0⁻¹ × q1
+  │   ├─ 计算 q_PIP = q1⁻¹ × q2
+  │   ├─ 计算 q_DIP = q2⁻¹ × q3
+  │   │
+  │   ├─ 将 q_joint 转为欧拉角，提取 pitch（弯曲角）
+  │   │
+  │   └─ 串口输出：timestamp, q0, q1, q2, q3, angle_MCP, angle_PIP, angle_DIP
+  │
+  └─ loop</code></pre>
+
+<!-- ===== 4. 参考案例说明 ===== -->
+<h2 id="s4">4. 参考案例说明</h2>
+
+<h3>4.1 Adafruit_BNO08x 旋转矢量示例</h3>
+<p><strong>文件位置：</strong> <code>ARDUINO/Adafruit_BNO08x-master/examples/rotation_vector/rotation_vector.ino</code></p>
+<p><strong>功能：</strong> 读取 1 个 BNO085 的旋转矢量四元数。</p>
+<p><strong>核心 API 调用链：</strong></p>
+<pre><code class="language-cpp">// 1. 创建实例，参数为 RESET 引脚（-1 表示不使用）
+Adafruit_BNO08x bno08x(BNO08X_RESET);
+
+// 2. 初始化——本验证需要改为 SPI 模式
+//    原示例用 I2C：
+bno08x.begin_I2C();
+//    本验证改为 SPI（每个 IMU 独立 CS 和 INT 引脚）：
+bno08x.begin_SPI(cs_pin, int_pin);
+
+// 3. 配置输出报告
+//    SH2_GAME_ROTATION_VECTOR：不含磁力计的姿态（更适合手指，避免磁场干扰）
+//    SH2_ROTATION_VECTOR：含磁力计的绝对姿态（如果需要绝对方向用这个）
+bno08x.enableReport(SH2_GAME_ROTATION_VECTOR);  // 默认 10ms = 100Hz
+
+// 4. 循环读取
+sh2_SensorValue_t sensorValue;
+if (bno08x.getSensorEvent(&sensorValue)) {
+    if (sensorValue.sensorId == SH2_GAME_ROTATION_VECTOR) {
+        float i = sensorValue.un.gameRotationVector.i;
+        float j = sensorValue.un.gameRotationVector.j;
+        float k = sensorValue.un.gameRotationVector.k;
+        float real = sensorValue.un.gameRotationVector.real;
+    }
+}
+
+// 5. 检测传感器是否意外复位（SPI 模式下偶尔发生）
+if (bno08x.wasReset()) {
+    // 重新配置报告
+    bno08x.enableReport(SH2_GAME_ROTATION_VECTOR);
+}</code></pre>
+<p><strong>本验证需要的改造：</strong></p>
+<ol>
+  <li><code>begin_I2C()</code> → <code>begin_SPI(cs_pin, int_pin)</code>，创建 4 个实例。</li>
+  <li>单实例 → 数组/结构体管理 4 个 IMU。</li>
+  <li>增加 4 元四元数同步采集 + 关节角计算。</li>
+  <li>增加串口格式化输出。</li>
+</ol>
+
+<h3>4.2 SparkFun 库参考（仅 API 参考，不直接使用）</h3>
+<p>SparkFun 库虽不支持 SPI，但其 API 设计更简洁，可参考功能概念：</p>
+<table>
+  <tr><th>示例文件</th><th>参考价值</th><th>核心代码</th></tr>
+  <tr><td><code>Example1-RotationVector</code></td><td>四元数读取的基本流程</td><td><code>enableRotationVector(50)</code> → <code>dataAvailable()</code> → <code>getQuatI/J/K/Real()</code></td></tr>
+  <tr><td><code>Example9-Calibrate</code></td><td>动态校准流程</td><td><code>calibrateAll()</code> → ... → <code>saveCalibration()</code></td></tr>
+  <tr><td><code>Example11-AdvancedConfig</code></td><td>非默认地址 / 非 Wire 端口用法</td><td><code>myIMU.begin(0x4A, Wire1)</code></td></tr>
+</table>
+
+<h3>4.3 Datasheet 参考</h3>
+<p><strong>文件位置：</strong> <code>BNO080 Datasheet v1.3.pdf</code></p>
+<p>BNO085 与 BNO080 引脚和协议完全兼容。</p>
+<table>
+  <tr><th>章节</th><th>内容</th><th>本验证需要关注的部分</th></tr>
+  <tr><td>Pin Description</td><td>引脚定义</td><td>PS 引脚必须拉高选 SPI 模式</td></tr>
+  <tr><td>SPI Interface</td><td>SPI 时序和协议</td><td>CPOL=0, CPHA=0, 最高 3MHz（验证阶段用 1MHz 即可）</td></tr>
+  <tr><td>Sensor Reports</td><td>各传感器报告格式</td><td>旋转矢量报告 ID = 0x05，Game Rotation Vector = 0x08</td></tr>
+  <tr><td>Reference Schematic</td><td>参考原理图</td><td><code>Schematic BNO080.pdf</code>，用于检查模块外围电路</td></tr>
+</table>
+
+<!-- ===== 5. 关节角算法 ===== -->
+<h2 id="s5">5. 关节角算法</h2>
+
+<h3>5.1 四元数基础</h3>
+<p>BNO085 输出的四元数格式为 <code>q = real + i·x + j·y + k·z</code>，满足 <code>|q| = 1</code>。</p>
+<p>在 Adafruit 库中：</p>
+<pre><code class="language-cpp">sensorValue.un.gameRotationVector.real  // 标量部分 (w)
+sensorValue.un.gameRotationVector.i     // 矢量部分 x
+sensorValue.un.gameRotationVector.j     // 矢量部分 y
+sensorValue.un.gameRotationVector.k     // 矢量部分 z</code></pre>
+
+<h3>5.2 四元数求逆</h3>
+<p>单位四元数的逆等于其共轭：</p>
+<pre><code class="language-cpp">struct Quaternion { float w, x, y, z; };
+
+Quaternion quatConjugate(Quaternion q) {
+    return {q.w, -q.x, -q.y, -q.z};
+}</code></pre>
+
+<h3>5.3 四元数乘法</h3>
+<pre><code class="language-cpp">Quaternion quatMultiply(Quaternion a, Quaternion b) {
+    return {
+        a.w*b.w - a.x*b.x - a.y*b.y - a.z*b.z,  // w
+        a.w*b.x + a.x*b.w + a.y*b.z - a.z*b.y,  // x
+        a.w*b.y - a.x*b.z + a.y*b.w + a.z*b.x,  // y
+        a.w*b.z + a.x*b.y - a.y*b.x + a.z*b.w   // z
+    };
+}</code></pre>
+
+<h3>5.4 关节角提取</h3>
+<pre><code class="language-cpp">// 相对姿态四元数
+Quaternion q_mcp = quatMultiply(quatConjugate(q0), q1);
+Quaternion q_pip = quatMultiply(quatConjugate(q1), q2);
+Quaternion q_dip = quatMultiply(quatConjugate(q2), q3);
+
+// 从四元数提取弯曲角
+float bendAngle(Quaternion q) {
+    // 方法1：欧拉角提取 pitch（具体轴取决于安装方向）
+    // pitch = asin(2*(q.w*q.x - q.y*q.z))
+
+    // 方法2：轴角转换，取主旋转角
+    float angle = 2.0 * acos(q.w);  // 总旋转角（弧度）
+    return angle * 180.0 / PI;       // 转为角度
+}</code></pre>
+<blockquote>具体哪个轴对应"弯曲"取决于 IMU 安装方向，需要在<strong>第三层标定</strong>时确定。</blockquote>
+
+<h3>5.5 标定体系</h3>
+<p>本方案有三层标定，<strong>必须按顺序完成</strong>：</p>
+
+<h4>第一层：BNO085 芯片级动态校准</h4>
+<p>BNO085 出厂有基本校准，但每次上电后陀螺零偏可能漂移。需要做动态校准让片上融合算法输出稳定的四元数。</p>
+<p><strong>触发方式（参考 SparkFun Example9-Calibrate）：</strong></p>
+<pre><code class="language-cpp">// 1. 开启动态校准（加速度计 + 陀螺仪）
+imu.calibrateAll();
+
+// 2. 使能 Game Rotation Vector（本方案不用磁力计）
+imu.enableGameRotationVector(10);  // 10ms = 100Hz
+
+// 3. 让用户执行校准动作：
+//    - 将手平放在桌面上静止 2-3 秒 → 加速度计校准
+//    - 保持静止 2-3 秒 → 陀螺仪零偏校准
+//    - （Game Rotation Vector 不用磁力计，无需 8 字形旋转）
+
+// 4. 等待精度等级达到 High (3)
+if (imu.getQuatAccuracy() == 3) {
+    // 5. 保存 DCD 到 Flash
+    imu.saveCalibration();
+    imu.endCalibration();
+}</code></pre>
+<blockquote><strong>简化操作：</strong> 上电后手平放桌面静止几秒即可完成。Game Rotation Vector 不依赖磁力计，无需 8 字形旋转。校准数据由 BNO085 自动保存。</blockquote>
+
+<h4>第二层：安装零点标定</h4>
+<p>IMU 贴到手指上之后，每次佩戴"伸直"状态的四元数都不一样。需要记录一个零位基准。</p>
+<pre><code class="language-cpp">// 手指完全伸直、自然平放时，按标定键或收到串口 'c' 命令
+Quaternion q_zero[4];  // 4 个 IMU 的零位四元数
+
+void calibrateZeroPoint() {
+    for (int n = 0; n < 4; n++) {
+        q_zero[n] = current_q[n];
+    }
+}
+
+// 实际使用时：先去零位偏移，再算关节角
+Quaternion q_palm_cal = quatMultiply(quatConjugate(q_zero[0]), current_q[0]);
+Quaternion q_prox_cal = quatMultiply(quatConjugate(q_zero[0]), current_q[1]);
+Quaternion q_mid_cal  = quatMultiply(quatConjugate(q_zero[0]), current_q[2]);
+Quaternion q_dist_cal = quatMultiply(quatConjugate(q_zero[0]), current_q[3]);
+
+// 然后正常计算关节角（此时伸直状态三关节角应为 0）
+Quaternion q_mcp = quatMultiply(quatConjugate(q_palm_cal), q_prox_cal);</code></pre>
+
+<h4>第三层：轴映射标定</h4>
+<p>IMU 的 X/Y/Z 轴和手指的弯曲/侧偏/旋转轴不一定对齐。需要做一次轴映射确认。</p>
+<p><strong>方法：分别做单自由度运动，观察四元数变化</strong></p>
+<ol>
+  <li>零点标定完成，关节角归零。</li>
+  <li>只弯曲 MCP 关节（握拳动作），观察 <code>q_mcp</code> 的四元数分量：哪个轴变化最大 → 记录为"弯曲轴"。</li>
+  <li>只做侧偏（手指左右摆），观察四元数分量：哪个轴变化最大 → 记录为"侧偏轴"。</li>
+  <li>记录轴映射表，在 <code>bendAngle()</code> 函数中固定使用正确的轴。</li>
+</ol>
+<blockquote>如果 IMU 安装方向统一（所有模块朝向一致），只需标定一次。安装方向不一致时，每个 IMU 需要单独的轴映射矩阵。</blockquote>
+
+<h4>完整标定流程时序</h4>
+<div class="diagram">上电
+  │
+  ▼
+第一层：手平放桌面静止 3 秒 → BNO085 自动完成 accel+gyro 校准
+  │  （accuracy 到达 3 = High）
+  ▼
+第二层：手指自然伸直，发送 'c' 命令 → 记录 4 路零位四元数
+  │
+  ▼
+第三层（首次使用或重新安装后）：依次做弯曲、侧偏动作
+  │  → 确认轴映射
+  ▼
+正常采集，输出关节角</div>
+
+<h4>标定数据持久化</h4>
+<p>零位四元数和轴映射参数应保存为 JSON profile，下次上电时直接加载：</p>
+<pre><code class="language-json">{
+  "calibration_version": 1,
+  "date": "2025-05-14",
+  "imu_count": 4,
+  "zero_quaternions": [
+    {"w": 0.999, "x": 0.001, "y": 0.002, "z": 0.000},
+    {"w": 0.998, "x": 0.003, "y": 0.015, "z": 0.001},
+    {"w": 0.997, "x": 0.005, "y": 0.025, "z": 0.002},
+    {"w": 0.995, "x": 0.008, "y": 0.040, "z": 0.003}
+  ],
+  "axis_mapping": {
+    "bend_axis": "x",
+    "spread_axis": "z"
+  },
+  "leaphand_joint_offset": {
+    "mcp_zero_offset_deg": 90.0,
+    "pip_zero_offset_deg": 270.0,
+    "dip_zero_offset_deg": 90.0
+  }
+}</code></pre>
+
+<!-- ===== 6. 串口输出协议 ===== -->
+<h2 id="s6">6. 串口输出协议</h2>
+
+<h3>6.1 数据格式</h3>
+<p>每行一条记录，逗号分隔，以换行结尾：</p>
+<pre><code>T,&lt;timestamp_ms&gt;,Q0,&lt;i&gt;,&lt;j&gt;,&lt;k&gt;,&lt;real&gt;,Q1,&lt;i&gt;,&lt;j&gt;,&lt;k&gt;,&lt;real&gt;,Q2,&lt;i&gt;,&lt;j&gt;,&lt;k&gt;,&lt;real&gt;,Q3,&lt;i&gt;,&lt;j&gt;,&lt;k&gt;,&lt;real&gt;,A,&lt;mcp_deg&gt;,&lt;pip_deg&gt;,&lt;dip_deg&gt;\n</code></pre>
+<p>示例：</p>
+<pre><code>T,12345,Q0,0.00,0.00,0.00,1.00,Q1,0.05,0.10,0.00,0.99,Q2,0.08,0.15,0.00,0.98,Q3,0.12,0.20,0.00,0.97,A,12.5,18.3,15.0</code></pre>
+
+<h3>6.2 控制命令</h3>
+<p>PC → MCU 通过串口发送单字节命令：</p>
+<table>
+  <tr><th>命令</th><th>功能</th></tr>
+  <tr><td><code>c</code></td><td>触发零点标定（记录当前姿态为零位）</td></tr>
+  <tr><td><code>r</code></td><td>重置所有 IMU</td></tr>
+  <tr><td><code>d</code></td><td>切换调试输出（打印原始四元数）</td></tr>
+</table>
+
+<!-- ===== 7. 验证步骤 ===== -->
+<h2 id="s7">7. 验证步骤</h2>
+
+<div class="phase">
+  <span class="phase-tag">Phase 1</span>
+  <h3>单 IMU 通信验证</h3>
+  <ol>
+    <li>只接 1 个 BNO085，用 SPI 模式连线。</li>
+    <li>烧录 <code>rotation_vector.ino</code>（改为 <code>begin_SPI</code>）。</li>
+    <li>确认串口能稳定输出四元数。</li>
+    <li>旋转模块，观察四元数是否正确变化。</li>
+  </ol>
+</div>
+
+<div class="phase">
+  <span class="phase-tag">Phase 2</span>
+  <h3>4 IMU 同时读取</h3>
+  <ol>
+    <li>接上全部 4 个 BNO085，分配 CS0-CS3。</li>
+    <li>创建 4 个 <code>Adafruit_BNO08x</code> 实例。</li>
+    <li>轮询读取所有 IMU 数据。</li>
+    <li>确认 4 路四元数独立更新，无冲突。</li>
+  </ol>
+</div>
+
+<div class="phase">
+  <span class="phase-tag green">Phase 3</span>
+  <h3>关节角计算</h3>
+  <ol>
+    <li>用胶带/魔术贴将 4 个 IMU 固定在手指各指节上。</li>
+    <li>手指伸直，触发零点标定。</li>
+    <li>缓慢弯曲手指，观察 MCP / PIP / DIP 角度是否合理（总弯曲 0°-90° 范围内）。</li>
+    <li>快速屈伸，观察延迟和噪声。</li>
+  </ol>
+</div>
+
+<div class="phase">
+  <span class="phase-tag yellow">Phase 4</span>
+  <h3>MuJoCo LeapHand 单指实时控制</h3>
+  <p>这是整个验证的<strong>最终目标</strong>——用 4 个 IMU 采集的手指关节角，实时驱动 MuJoCo 中 LeapHand 模型的对应手指，实现"手指弯曲 → 虚拟手同步弯曲"的闭环。</p>
+
+  <h4>4.1 DOGlove 现有架构（可直接复用）</h4>
+  <div class="diagram">DOGlove 原始链路（弯曲传感器 + 编码器）：
+手套 MCU (UART)
+  │ 921600 baud, 0xAA55 帧头, 76 字节/帧, 16 路关节角
+  ▼
+glove_mcu.py (UARTReader)
+  │ 解析帧 → 计算关节角 → UDP 发送
+  ▼
+udp_receiver.py (UDPReceiver)
+  │ UDP 127.0.0.1:5009 接收 → URDF 关节角转换 (zero_offset + sign)
+  ▼
+fk.py (直接 FK) 或 fk_ik_core.py (FK → 指尖位置 → IK → 目标手)
+  │ data.ctrl[joint_id] = angle_rad
+  ▼
+MuJoCo 渲染 (DOGlove FK 手套 + LeapHand IK 目标手)</div>
+  <p>本验证需要替换链路的前端（UART 读取 + 关节角计算），复用后端（MuJoCo + LeapHand 模型）。</p>
+
+  <h4>4.2 LeapHand 模型（DOGlove 内已包含）</h4>
+  <p>LeapHand MuJoCo 模型文件位置：</p>
+  <pre><code>/home/luxsan_aard/Documents/DoGlove/DOGlove/hand_meshes/leap_hand/
+├── scene.xml          ← 场景入口（含 mocap target body 用于 IK）
+├── right_hand.xml     ← LeapHand 16-DOF 模型定义
+├── robot.urdf         ← URDF 版本
+└── meshes/            ← STL 网格文件</code></pre>
+
+  <p>LeapHand 的关节编号（数字命名，来自 <code>right_hand.xml</code>）：</p>
+  <table>
+    <tr><th>食指 (index)</th><th>中指 (middle)</th><th>无名指 (ring)</th><th>拇指 (thumb)</th></tr>
+    <tr>
+      <td>joint 1 → MCP 弯曲<br>joint 0 → PIP 弯曲<br>joint 2 → DIP 弯曲<br>joint 3 → 指尖弯曲</td>
+      <td>joint 5 → MCP 弯曲<br>joint 4 → PIP 侧摆<br>joint 6 → DIP 弯曲<br>joint 7 → 指尖弯曲</td>
+      <td>joint 9 → MCP 弯曲<br>joint 8 → PIP 侧摆<br>joint 10 → DIP 弯曲<br>joint 11 → 指尖弯曲</td>
+      <td>joint 12 → 近节弯曲<br>joint 13 → 中节微调<br>joint 14 → 远节弯曲<br>joint 15 → 拇指尖</td>
+    </tr>
+  </table>
+  <p>本验证只控制 <strong>1 根手指（如食指 joint 1/0/2/3）</strong>，其余关节保持零位。</p>
+
+  <h4>4.3 两种接入方式</h4>
+
+  <p><strong>方式 A：直接串口 → MuJoCo FK（简单，验证阶段推荐）</strong></p>
+  <div class="diagram">4× BNO085 → SPI → STM32 → 串口(115200) → Python(PySerial) → MuJoCo LeapHand</div>
+<pre><code class="language-python"># imu_leap_finger.py — 直接串口驱动 LeapHand 单指
+import mujoco, mujoco.viewer, serial, math
+
+LEAP_XML = "/home/luxsan_aard/Documents/DoGlove/DOGlove/hand_meshes/leap_hand/scene.xml"
+model = mujoco.MjModel.from_xml_path(LEAP_XML)
+data = mujoco.MjData(model)
+
+# LeapHand 食指 actuator 索引
+CTRL_MCP = 0  # actuator "1"
+CTRL_PIP = 1  # actuator "0"
+CTRL_DIP = 2  # actuator "2"
+CTRL_TIP = 3  # actuator "3"
+
+ser = serial.Serial("/dev/ttyUSB0", 115200, timeout=0.01)
+
+def parse_line(line):
+    """解析: T,&lt;ts&gt;,Q0,...,A,&lt;mcp&gt;,&lt;pip&gt;,&lt;dip&gt;"""
+    parts = line.strip().split(",")
+    a_idx = parts.index("A")
+    return (float(parts[a_idx+1]), float(parts[a_idx+2]), float(parts[a_idx+3]))
+
+with mujoco.viewer.launch_passive(model, data) as viewer:
+    while viewer.is_running():
+        try:
+            line = ser.readline().decode("utf-8")
+            if line.startswith("T"):
+                mcp, pip, dip = parse_line(line)
+                data.ctrl[CTRL_MCP] = math.radians(mcp)
+                data.ctrl[CTRL_PIP] = math.radians(pip)
+                data.ctrl[CTRL_DIP] = math.radians(dip)
+                data.ctrl[CTRL_TIP] = math.radians(dip * 0.8)  # 指尖联动
+        except: pass
+        mujoco.mj_step(model, data)
+        viewer.sync()</code></pre>
+
+  <p><strong>方式 B：替换 DOGlove 前端，复用完整 FK→IK 链路（扩展阶段使用）</strong></p>
+  <div class="diagram">IMU STM32 → 串口 → imu_to_udp.py → UDP:5009 → udp_receiver.py → fk_ik_core.py --model leaphand</div>
+
+  <h4>4.4 验证检查项</h4>
+  <table>
+    <tr><th>检查项</th><th>通过标准</th></tr>
+    <tr><td>串口数据稳定接收</td><td>无乱码，无丢包超过 5%</td></tr>
+    <tr><td>伸直时虚拟手指伸直</td><td>三关节角接近 0°</td></tr>
+    <tr><td>弯曲时虚拟手指跟随弯曲</td><td>角度变化平滑，延迟 &lt; 100ms</td></tr>
+    <tr><td>快速屈伸响应</td><td>虚拟手指无明显滞后或抖动</td></tr>
+    <tr><td>零点标定有效</td><td>每次标定后伸直姿态对应 0°</td></tr>
+    <tr><td>LeapHand 关节不超限</td><td>ctrl 值在 ctrlrange 范围内</td></tr>
+  </table>
+</div>
+
+<!-- ===== 8. 已知风险 ===== -->
+<h2 id="s8">8. 已知风险与应对</h2>
+<table>
+  <tr><th>风险</th><th>影响</th><th>应对</th></tr>
+  <tr><td>BNO085 SPI 模式不稳定</td><td>数据丢包或 IMU 需频繁复位</td><td>降低 SPI 时钟到 1MHz；检查接线长度和电平</td></tr>
+  <tr><td>IMU 采样不同步</td><td>4 路四元数有时间差，关节角抖动</td><td>记录每路时间戳，PC 端做插值对齐</td></tr>
+  <tr><td>IMU 安装方向不一致</td><td>关节角轴映射混乱</td><td>统一模块安装朝向，在标定中补偿旋转矩阵</td></tr>
+  <tr><td>SPI 总线 MISO 冲突</td><td>数据乱码</td><td>确认 BNO085 模块 MISO 在 CS 未选中时为高阻态；必要时加 1K 上拉</td></tr>
+  <tr><td>STM32F103 Flash 不足</td><td>编译失败</td><td>STM32duino + 4 个 BNO08x 实例约 40-50KB，F103C8T6 的 64KB 勉强够用</td></tr>
+  <tr><td>手指运动时线缆干扰</td><td>IMU 位置偏移导致角度跳变</td><td>用柔软短线固定，验证阶段允许一定误差</td></tr>
+</table>
+
+<!-- ===== 9. 后续扩展 ===== -->
+<h2 id="s9">9. 后续扩展方向</h2>
+<ul>
+  <li><strong>全手 IMU 方案</strong>：每根手指 3 个 IMU + 手背 1 个 = 16 个 IMU，控制 LeapHand 全部 16 个关节，需要更大 Flash 的 MCU（STM32G474 或 ESP32-S3）。</li>
+  <li><strong>IMU + 弯曲传感器混合方案</strong>：主要关节用 IMU，次要关节用弯曲传感器，减少 IMU 数量。</li>
+  <li><strong>无线化</strong>：ESP32-S3 + BLE，实时传输到 PC。</li>
+  <li><strong>Sim-to-Real</strong>：用 LeapHand 物理手执行 IMU 手套采集到的动作，实现遥操作。</li>
+  <li><strong>ROS2 集成</strong>：通过 ROS2 topic 发布关节数据，对接更复杂的机器人控制栈。</li>
+</ul>
+
+<!-- ===== 10. 文件索引 ===== -->
+<h2 id="s10">10. 文件索引</h2>
+
+<h3>10.1 BNO085 资料</h3>
+<pre><code>BNO080 BNO085资料/
+├── BNO080 Datasheet v1.3.pdf              ← 芯片数据手册（BNO085 兼容）
+├── Schematic BNO080.pdf                    ← 参考原理图
+└── ARDUINO/
+    ├── Adafruit_BNO08x-master/             ← ★ 本验证使用此库
+    │   ├── src/
+    │   │   ├── Adafruit_BNO08x.cpp/h       ← 主驱动（支持 SPI）
+    │   │   ├── sh2.c/h                     ← SH2 协议栈
+    │   │   ├── sh2_SensorValue.c/h         ← 传感器值解析
+    │   │   └── shtp.c/h                    ← SHTP 传输协议
+    │   └── examples/
+    │       ├── rotation_vector/             ← ★ 核心参考：四元数读取
+    │       ├── quaternion_yaw_pitch_roll/   ← 欧拉角转换参考
+    │       └── more_reports/                ← 多传感器报告参考
+    └── SparkFun_BNO080_Arduino_Library-master/  ← 仅 API 概念参考
+        ├── src/
+        │   └── SparkFun_BNO080_Arduino_Library.cpp/h
+        └── examples/
+            ├── Example1-RotationVector/     ← 四元数读取概念参考
+            ├── Example9-Calibrate/          ← 校准流程概念参考
+            └── Example11-AdvancedConfig/    ← 多地址/多端口概念参考</code></pre>
+
+<h3>10.2 DOGlove 参考（LeapHand 模型 + MuJoCo 控制链路）</h3>
+<pre><code>/home/luxsan_aard/Documents/DoGlove/DOGlove/
+├── fk.py                                   ← ★ 简单 FK 可视化（方式 A 参考）
+├── fk_ik_core.py                           ← FK→IK 双手渲染（方式 B 参考）
+├── glove_mcu.py                            ← UART 读取 + UDP 发送（链路参考）
+├── udp_receiver.py                         ← UDP 接收 + URDF 关节角转换（核心参考）
+├── servo.py                                ← 舵机读取（可参考 UDP 发送格式）
+├── uart_reader_base.py                     ← UART 基类（参考线程管理）
+├── hand_meshes/
+│   └── leap_hand/                          ← ★ LeapHand MuJoCo 模型
+│       ├── scene.xml                       ←   场景入口（含 mocap target）
+│       ├── right_hand.xml                  ←   16-DOF 手模型定义
+│       └── meshes/                         ←   STL 网格文件
+└── DOGlove_meshes/
+    └── DOGlove-v3.xml                      ← DOGlove 手套 FK 模型（方式 B 需要）</code></pre>
+
+</body>
+</html>

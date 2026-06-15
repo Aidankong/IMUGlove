@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VitGlove 类单指验证方案与开发需求</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --fg: #1f2933;
+      --muted: #5f6b7a;
+      --line: #d9e2ec;
+      --blue: #1c7ed6;
+      --orange: #f08c00;
+      --green: #2b8a3e;
+      --purple: #7048e8;
+      --bg: #ffffff;
+      --soft: #f7f9fb;
+    }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      color: var(--fg);
+      background: var(--bg);
+      line-height: 1.65;
+    }
+    main {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 40px 28px 72px;
+    }
+    h1 {
+      font-size: 32px;
+      line-height: 1.25;
+      margin: 0 0 8px;
+    }
+    h2 {
+      font-size: 22px;
+      margin: 34px 0 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--line);
+    }
+    h3 {
+      font-size: 17px;
+      margin: 24px 0 8px;
+    }
+    p { margin: 8px 0; }
+    .meta {
+      color: var(--muted);
+      margin-bottom: 28px;
+    }
+    .summary {
+      background: var(--soft);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 18px 20px;
+      margin: 24px 0;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--soft);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 16px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0 18px;
+      font-size: 14px;
+    }
+    th, td {
+      border: 1px solid var(--line);
+      padding: 9px 10px;
+      vertical-align: top;
+      text-align: left;
+    }
+    th {
+      background: #eef2f6;
+      font-weight: 700;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: #eef2f6;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+    pre {
+      background: #f7f9fb;
+      color: #1f2933;
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--blue);
+      border-radius: 8px;
+      padding: 14px 16px;
+      overflow-x: auto;
+      line-height: 1.5;
+      white-space: pre-wrap;
+    }
+    pre code {
+      background: transparent;
+      color: inherit;
+      padding: 0;
+      border-radius: 0;
+    }
+    a { color: var(--blue); }
+    ul { padding-left: 22px; }
+    li { margin: 5px 0; }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #eef2f6;
+      color: var(--muted);
+      font-size: 13px;
+      margin-right: 6px;
+    }
+  </style>
+</head>
+<body>
+<main>
+  <h1>VitGlove 类单指验证方案与开发需求</h1>
+  <p class="meta">整理日期：2026-05-13；工作目录：<code>/home/luxsan_aard/LuxGlove</code></p>
+
+  <section class="summary">
+    <p><strong>结论：</strong>第一阶段建议只做“单根食指 + 手背参考节点”的 VitGlove 类验证，不做完整头环、不做整手、不做大面积触觉阵列。硬件采用 <code>BNO085 x4 + STM32 + USB 串口 + PC/MuJoCo</code>，算法和标定先放 PC 端快速迭代。</p>
+    <p>当前没有可用的 draw.io MCP，因此已生成标准 draw.io 文件，可用 diagrams.net 直接打开：</p>
+    <ul>
+      <li><a href="single_finger_hardware_architecture.drawio">single_finger_hardware_architecture.drawio</a></li>
+      <li><a href="single_finger_data_flow.drawio">single_finger_data_flow.drawio</a></li>
+    </ul>
+  </section>
+
+  <h2>一、方案定位</h2>
+  <p>目标不是立即复刻完整 VitGlove，而是验证其核心技术链路：</p>
+  <pre><code>多 IMU 节点
++ 单指骨架模型
++ 安装外参标定
++ 相邻节点相对姿态解算
+=> MCP / PIP / DIP 角度输出
+=> MuJoCo LeapHand 食指实时演示</code></pre>
+  <p>头环相机、IR LED 和触觉阵列暂时只做接口预留。等单指 IMU 标定和姿态映射可用后，再决定是否扩展。</p>
+
+  <h2>二、硬件架构</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>食指节点</h3>
+      <ul>
+        <li><code>BNO085</code> 近节节点：Proximal IMU</li>
+        <li><code>BNO085</code> 中节节点：Middle IMU</li>
+        <li><code>BNO085</code> 远节/指尖节点：Distal IMU</li>
+        <li>每个节点后续可预留 IR LED 焊盘和固定孔。</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>手背采集盒</h3>
+      <ul>
+        <li><code>BNO085</code> 手背参考节点：Palm IMU</li>
+        <li><code>STM32</code> 开发板或自研采集板</li>
+        <li>USB-C 供电和 USB CDC 输出</li>
+        <li>3.3 V 稳压，给 STM32 与 BNO085 供电。</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>PC 上位机</h3>
+      <ul>
+        <li>Python 串口读取</li>
+        <li>标定、四元数相对旋转、关节角计算</li>
+        <li>MuJoCo LeapHand 食指映射</li>
+        <li>CSV/JSON 记录原始数据和标定参数。</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>三、STM32 在系统中的位置</h2>
+  <p>STM32 是下位机/采集端，不是上位机。第一版建议让 STM32 只做采集和时间戳，复杂标定先放在 PC 端。</p>
+  <pre><code>BNO085 x4
+  -> STM32 读取每个 BNO085 的 quaternion
+  -> STM32 打时间戳并输出数据帧
+  -> USB CDC / UART 转 USB
+  -> PC Python 计算 MCP/PIP/DIP
+  -> MuJoCo LeapHand 食指显示</code></pre>
+
+  <h2>四、BNO085 使用方式</h2>
+  <table>
+    <tr><th>项目</th><th>建议</th></tr>
+    <tr><td>输出数据</td><td>优先读取 <code>Game Rotation Vector</code>，得到四元数 <code>qw,qx,qy,qz</code>。必要时记录 gyro/accel 用于调试。</td></tr>
+    <tr><td>接口</td><td>单指 4 个节点建议 <code>SPI</code>：SCK/MISO/MOSI 共用，CS x4，INT x4，RST 可共用。I2C 多节点容易地址冲突。</td></tr>
+    <tr><td>算法位置</td><td>第一版在 PC 端做。STM32 只采集和打包，降低固件调试成本。</td></tr>
+    <tr><td>磁力计</td><td>手套附近磁干扰多，短时演示优先用不依赖磁力计的 Game Rotation Vector。后续再评估 Rotation Vector。</td></tr>
+  </table>
+
+  <h2>五、数据流</h2>
+  <pre><code>采集帧：
+t,
+palm_qw,palm_qx,palm_qy,palm_qz,
+prox_qw,prox_qx,prox_qy,prox_qz,
+mid_qw,mid_qx,mid_qy,mid_qz,
+dist_qw,dist_qx,dist_qy,dist_qz
+
+运行时：
+Q_palm_bone = Q_palm_sensor * Q_palm_sensor_to_bone
+Q_prox_bone = Q_prox_sensor * Q_prox_sensor_to_bone
+Q_mid_bone  = Q_mid_sensor  * Q_mid_sensor_to_bone
+Q_dist_bone = Q_dist_sensor * Q_dist_sensor_to_bone
+
+MCP = relative(Q_palm_bone, Q_prox_bone)
+PIP = relative(Q_prox_bone, Q_mid_bone)
+DIP = relative(Q_mid_bone, Q_dist_bone)</code></pre>
+
+  <h2>六、标定原理</h2>
+  <p>多 IMU 标定的核心不是传感器零点，而是求解每个 IMU 相对指骨的安装外参：</p>
+  <pre><code>Sensor 坐标系 -> Bone 指骨坐标系</code></pre>
+  <p>推荐第一版标定流程：</p>
+  <ol>
+    <li>伸直零位：记录 Palm/Proximal/Middle/Distal 四个节点的初始姿态。</li>
+    <li>单关节弯伸：分别估计 MCP/PIP/DIP 的主要旋转轴。</li>
+    <li>半弯和全弯：拟合零点、方向、比例、限幅。</li>
+    <li>保存标定参数：<code>sensor_to_bone</code>、<code>joint_axis</code>、<code>offset</code>、<code>scale</code>。</li>
+  </ol>
+
+  <h2>七、上位机与 MuJoCo 映射</h2>
+  <p>不建议为单指演示重新建模转 URDF。直接使用本地 DOGlove 的 LeapHand 模型：</p>
+  <pre><code>/home/luxsan_aard/DOGlove/hand_meshes/leap_hand/scene.xml
+/home/luxsan_aard/DOGlove/serial_index_leaphand.py</code></pre>
+  <p>现有脚本里食指控制关系为：</p>
+  <table>
+    <tr><th>MuJoCo 控制量</th><th>含义</th><th>第一版映射</th></tr>
+    <tr><td><code>ctrl[0]</code></td><td>Index MCP flexion</td><td><code>MCP</code></td></tr>
+    <tr><td><code>ctrl[1]</code></td><td>Index side/abduction</td><td>先固定中位，后续用侧摆估计映射</td></tr>
+    <tr><td><code>ctrl[2]</code></td><td>Index PIP flexion</td><td><code>PIP</code></td></tr>
+    <tr><td><code>ctrl[3]</code></td><td>Index DIP flexion</td><td><code>DIP</code></td></tr>
+  </table>
+
+  <h2>八、与其他路线的取舍</h2>
+  <table>
+    <tr><th>路线</th><th>硬件难度</th><th>算法/系统难度</th><th>评价</th></tr>
+    <tr><td>FLEX + 手背 IMU</td><td>中</td><td>中</td><td>最适合快速得到稳定关节角。</td></tr>
+    <tr><td>多 BNO085 单指</td><td>中</td><td>中高</td><td>适合验证 VitGlove 类多 IMU 思路。</td></tr>
+    <tr><td>多 IMU 整手</td><td>中高</td><td>高</td><td>需要认真处理同步、标定和佩戴滑移。</td></tr>
+    <tr><td>多 IMU + IR + 头环相机</td><td>高</td><td>很高</td><td>接近 VitGlove 产品路线，后续阶段再做。</td></tr>
+  </table>
+
+  <h2>九、开发需求</h2>
+  <h3>硬件</h3>
+  <ul>
+    <li>BNO085 模块 x4，用于手背、近节、中节、远节。</li>
+    <li>STM32 开发板，建议选择 SPI/GPIO 资源充足的型号。</li>
+    <li>3.3 V 稳压、电源开关、USB-C 连接。</li>
+    <li>指背固定结构：轻薄、可重复定位、允许线束应力释放。</li>
+    <li>预留 IR LED 焊盘、指腹压力传感器接口、microSD 接口。</li>
+  </ul>
+
+  <h3>固件</h3>
+  <ul>
+    <li>移植 BNO085 SH-2/SHTP 通信驱动，优先 SPI。</li>
+    <li>配置每个节点输出 Game Rotation Vector。</li>
+    <li>统一采样时间戳，输出稳定帧率数据。</li>
+    <li>USB CDC 或 UART 转 USB 数据输出。</li>
+    <li>提供基本状态：节点在线、报文频率、错误计数。</li>
+  </ul>
+
+  <h3>PC 软件</h3>
+  <ul>
+    <li>Python 串口接收和解析四元数数据。</li>
+    <li>标定流程 UI 或命令行流程。</li>
+    <li>四元数相对旋转和关节轴投影。</li>
+    <li>MuJoCo LeapHand 食指实时控制。</li>
+    <li>CSV/JSON 记录原始四元数、关节角和标定参数。</li>
+  </ul>
+
+  <h2>十、验收标准</h2>
+  <table>
+    <tr><th>指标</th><th>第一版目标</th></tr>
+    <tr><td>静态角度误差</td><td>小于 5-10 度</td></tr>
+    <tr><td>端到端延迟</td><td>小于 30 ms 为目标，早期可先小于 60 ms</td></tr>
+    <tr><td>连续运行</td><td>10 分钟不漂移失控</td></tr>
+    <tr><td>重复佩戴标定</td><td>重新标定小于 1 分钟</td></tr>
+    <tr><td>演示效果</td><td>食指弯曲/伸直可稳定映射到 LeapHand 模型</td></tr>
+  </table>
+</main>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<mxfile host="app.diagrams.net" modified="2026-05-13T00:00:00.000Z" agent="Codex" version="24.7.17">
+  <diagram id="single-finger-hw" name="Single Finger Hardware Architecture">
+    <mxGraphModel dx="1422" dy="794" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="title" value="VitGlove 类单指验证硬件架构" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=24;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="300" y="30" width="560" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="finger_group" value="食指传感节点" style="swimlane;html=1;rounded=1;whiteSpace=wrap;fillColor=#f8f9fa;strokeColor=#495057;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="70" y="120" width="270" height="360" as="geometry"/>
+        </mxCell>
+        <mxCell id="imu_prox" value="BNO085 近节节点&#xa;Proximal IMU&#xa;输出四元数" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e7f5ff;strokeColor=#1c7ed6" vertex="1" parent="finger_group">
+          <mxGeometry x="35" y="65" width="200" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="imu_mid" value="BNO085 中节节点&#xa;Middle IMU&#xa;输出四元数" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e7f5ff;strokeColor=#1c7ed6" vertex="1" parent="finger_group">
+          <mxGeometry x="35" y="155" width="200" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="imu_dist" value="BNO085 远节/指尖节点&#xa;Distal IMU&#xa;输出四元数" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e7f5ff;strokeColor=#1c7ed6" vertex="1" parent="finger_group">
+          <mxGeometry x="35" y="245" width="200" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="palm_group" value="手背/采集盒" style="swimlane;html=1;rounded=1;whiteSpace=wrap;fillColor=#f8f9fa;strokeColor=#495057;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="420" y="120" width="310" height="360" as="geometry"/>
+        </mxCell>
+        <mxCell id="imu_palm" value="BNO085 手背参考节点&#xa;Palm IMU&#xa;建立手掌坐标系" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e7f5ff;strokeColor=#1c7ed6" vertex="1" parent="palm_group">
+          <mxGeometry x="45" y="60" width="220" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="stm32" value="STM32 开发板/采集板&#xa;SPI 推荐：SCK/MISO/MOSI 共用&#xa;CS x4，INT x4，RST 可共用&#xa;第一版只采集+时间戳" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff4e6;strokeColor=#f08c00;fontStyle=1" vertex="1" parent="palm_group">
+          <mxGeometry x="35" y="160" width="240" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="power" value="电源&#xa;USB-C 5V 输入&#xa;3.3V 稳压给 BNO085/STM32" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ebfbee;strokeColor=#2b8a3e" vertex="1" parent="palm_group">
+          <mxGeometry x="45" y="285" width="220" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="pc_group" value="PC 上位机" style="swimlane;html=1;rounded=1;whiteSpace=wrap;fillColor=#f8f9fa;strokeColor=#495057;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="810" y="120" width="290" height="360" as="geometry"/>
+        </mxCell>
+        <mxCell id="python" value="Python 接收/标定程序&#xa;读取串口 quaternion&#xa;计算相邻节点相对旋转&#xa;输出 MCP/PIP/DIP" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3f0ff;strokeColor=#7048e8;fontStyle=1" vertex="1" parent="pc_group">
+          <mxGeometry x="35" y="65" width="220" height="95" as="geometry"/>
+        </mxCell>
+        <mxCell id="mujoco" value="MuJoCo LeapHand 模型&#xa;/home/luxsan_aard/DOGlove/hand_meshes/leap_hand/scene.xml&#xa;只驱动食指 ctrl[0..3]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3f0ff;strokeColor=#7048e8" vertex="1" parent="pc_group">
+          <mxGeometry x="35" y="190" width="220" height="95" as="geometry"/>
+        </mxCell>
+        <mxCell id="log" value="CSV/日志&#xa;原始四元数、标定参数、关节角" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3f0ff;strokeColor=#7048e8" vertex="1" parent="pc_group">
+          <mxGeometry x="35" y="310" width="220" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="spi_label" value="SPI/I2C/UART&#xa;推荐 SPI 多 CS" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;strokeWidth=2;strokeColor=#1c7ed6" edge="1" parent="1" source="finger_group" target="stm32">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="palm_to_stm" value="SPI/I2C/UART" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;strokeWidth=2;strokeColor=#1c7ed6" edge="1" parent="palm_group" source="imu_palm" target="stm32">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="usb_edge" value="USB CDC / UART 转 USB&#xa;首版建议有线" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;strokeWidth=2;strokeColor=#f08c00" edge="1" parent="1" source="stm32" target="python">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="py_to_mj" value="关节角/控制量" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;strokeWidth=2;strokeColor=#7048e8" edge="1" parent="pc_group" source="python" target="mujoco">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="py_to_log" value="记录" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;strokeWidth=2;strokeColor=#7048e8" edge="1" parent="pc_group" source="python" target="log">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="note" value="扩展预留：IR LED 焊盘、指腹压力传感器、microSD、本地计算、外部/头环相机。" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff9db;strokeColor=#f59f00;fontSize=14" vertex="1" parent="1">
+          <mxGeometry x="210" y="560" width="750" height="60" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
