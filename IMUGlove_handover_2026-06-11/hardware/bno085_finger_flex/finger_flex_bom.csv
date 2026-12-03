@@ -1,0 +1,5 @@
+reference,value,package,quantity,placement,notes
+FPC1,14P 0.5mm FPC tail/connector,0.5mm pitch,1,proximal_end,Connector style depends on interface-board choice
+J_ISLAND0-J_ISLAND3,8-pad rigid-island landing pattern,solder pads or castellated mate,4,sensor_positions,Pad order matches rigid_island_fpc_mapping.csv
+M_ISLAND0-M_ISLAND3,BNO085 rigid sensor island,standard FR4 module,4,sensor_positions,Defined in ../bno085_rigid_island/
+STIFF_U0-STIFF_U3,PI or FR4 local reinforcement,landing island,4,sensor_positions,Keep reinforcement out of bend zones

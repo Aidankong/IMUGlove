@@ -10,6 +10,7 @@ __pycache__/
 SmartTextileGlove/
 
 # Arduino / embedded build outputs
+finger_imu_multi_instance_firmware/wifi_config.h
 **/build/
 **/Build/
 **/Debug/
@@ -50,3 +51,8 @@ SmartTextileGlove/
 Thumbs.db
 *.swp
 *.swo
+
+# KiCad local project UI state
+*.kicad_prl
+**/.history/
+**/~*.lck

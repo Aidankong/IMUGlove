@@ -1,0 +1,15 @@
+net,test_point,probe_use,acceptance
+3V3,TP_3V3,power_rail_measurement,3.3 V present under load
+GND,TP_GND,scope_reference,continuous to FPC pin 2
+SPI_SCK,TP_SCK,logic_analyzer_spi_clock,clock visible only during transactions
+SPI_MOSI,TP_MOSI,logic_analyzer_spi_mosi,host data visible during selected IMU transactions
+SPI_MISO,TP_MISO,logic_analyzer_spi_miso,only selected IMU drives bus
+RST,TP_RST,reset_timing_check,low pulse resets all four IMUs
+CS0,TP_CS0,chip_select_check,idle high and low only for U0
+CS1,TP_CS1,chip_select_check,idle high and low only for U1
+CS2,TP_CS2,chip_select_check,idle high and low only for U2
+CS3,TP_CS3,chip_select_check,idle high and low only for U3
+INT0,TP_INT0,interrupt_check,falling edge when U0 has data ready
+INT1,TP_INT1,interrupt_check,falling edge when U1 has data ready
+INT2,TP_INT2,interrupt_check,falling edge when U2 has data ready
+INT3,TP_INT3,interrupt_check,falling edge when U3 has data ready

@@ -1,0 +1,1900 @@
+** Drc report for bno085_carrier.kicad_pcb **
+** Created on 2026-05-21T13:16:36+0800 **
+** Report includes: Errors, Warnings **
+
+** Found 474 DRC violations **
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 7.2500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+    @(0.6500 mm, 7.2500 mm): Pad 1 [<no net>] of J1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 7.2500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+    @(10.6500 mm, 7.2500 mm): Pad 1 [<no net>] of J2 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 6.7500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+    @(0.6500 mm, 6.7500 mm): Pad 2 [<no net>] of J1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 6.7500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+    @(6.7500 mm, 6.5000 mm): Pad 25 [<no net>] of U1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 6.7500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+    @(7.2500 mm, 6.5000 mm): Pad 26 [<no net>] of U1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 6.7500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+    @(7.7500 mm, 6.5000 mm): Pad 27 [<no net>] of U1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 6.7500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+    @(8.2500 mm, 6.5000 mm): Pad 28 [<no net>] of U1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 6.7500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+    @(10.6500 mm, 6.7500 mm): Pad 2 [<no net>] of J2 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 6.2500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+    @(0.6500 mm, 6.2500 mm): Pad 3 [<no net>] of J1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 6.2500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+    @(10.6500 mm, 6.2500 mm): Pad 3 [<no net>] of J2 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 5.7500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+    @(0.6500 mm, 5.7500 mm): Pad 4 [<no net>] of J1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 5.7500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+    @(10.6500 mm, 5.7500 mm): Pad 4 [<no net>] of J2 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 5.2500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+    @(4.4900 mm, 5.0000 mm): Pad 1 [<no net>] of R5 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 5.2500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+    @(5.5100 mm, 5.0000 mm): Pad 2 [<no net>] of R5 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 5.2500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+    @(0.6500 mm, 5.2500 mm): Pad 5 [<no net>] of J1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 5.2500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+    @(10.6500 mm, 5.2500 mm): Pad 5 [<no net>] of J2 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 4.7500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+    @(4.4900 mm, 5.0000 mm): Pad 1 [<no net>] of R5 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 4.7500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+    @(5.5100 mm, 5.0000 mm): Pad 2 [<no net>] of R5 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 4.7500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+    @(0.6500 mm, 4.7500 mm): Pad 6 [<no net>] of J1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 4.7500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+    @(5.4900 mm, 4.5000 mm): Pad 1 [<no net>] of R1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 4.7500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+    @(6.5100 mm, 4.5000 mm): Pad 2 [<no net>] of R1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 4.7500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+    @(10.6500 mm, 4.7500 mm): Pad 6 [<no net>] of J2 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 4.2500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+    @(0.6500 mm, 4.2500 mm): Pad 7 [<no net>] of J1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 4.2500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+    @(5.4900 mm, 4.5000 mm): Pad 1 [<no net>] of R1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 4.2500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+    @(7.4900 mm, 4.0000 mm): Pad 1 [<no net>] of R4 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 4.2500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+    @(6.5100 mm, 4.5000 mm): Pad 2 [<no net>] of R1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 4.2500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+    @(8.4900 mm, 4.0000 mm): Pad 1 [<no net>] of R3 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 4.2500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+    @(8.5100 mm, 4.0000 mm): Pad 2 [<no net>] of R4 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 4.2500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+    @(9.5100 mm, 4.0000 mm): Pad 2 [<no net>] of R3 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 4.2500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+    @(10.6500 mm, 4.2500 mm): Pad 7 [<no net>] of J2 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 3.7500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+    @(0.6500 mm, 3.7500 mm): Pad 8 [<no net>] of J1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 3.7500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+    @(7.4900 mm, 4.0000 mm): Pad 1 [<no net>] of R4 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 3.7500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+    @(8.4900 mm, 4.0000 mm): Pad 1 [<no net>] of R3 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 3.7500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+    @(8.5100 mm, 4.0000 mm): Pad 2 [<no net>] of R4 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 3.7500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+    @(9.5100 mm, 4.0000 mm): Pad 2 [<no net>] of R3 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 3.7500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+    @(10.6500 mm, 3.7500 mm): Pad 8 [<no net>] of J2 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 3.2500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+    @(5.5200 mm, 3.0000 mm): Pad 1 [<no net>] of C1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 3.2500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+    @(6.4800 mm, 3.0000 mm): Pad 2 [<no net>] of C1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 3.2500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+    @(0.6500 mm, 3.2500 mm): Pad 9 [<no net>] of J1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 3.2500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+    @(7.0200 mm, 3.0000 mm): Pad 1 [<no net>] of C2 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 3.2500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+    @(7.9800 mm, 3.0000 mm): Pad 2 [<no net>] of C2 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 3.2500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+    @(10.6500 mm, 3.2500 mm): Pad 9 [<no net>] of J2 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 3.2500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+    @(8.5200 mm, 3.0000 mm): Pad 1 [<no net>] of C3 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 3.2500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+    @(9.4800 mm, 3.0000 mm): Pad 2 [<no net>] of C3 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 2.7500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+    @(5.5200 mm, 3.0000 mm): Pad 1 [<no net>] of C1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 2.7500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+    @(6.4800 mm, 3.0000 mm): Pad 2 [<no net>] of C1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 2.7500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+    @(0.6500 mm, 2.7500 mm): Pad 10 [<no net>] of J1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 2.7500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+    @(7.0200 mm, 3.0000 mm): Pad 1 [<no net>] of C2 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 2.7500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+    @(7.9800 mm, 3.0000 mm): Pad 2 [<no net>] of C2 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 2.7500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+    @(10.6500 mm, 2.7500 mm): Pad 10 [<no net>] of J2 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 2.7500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+    @(8.5200 mm, 3.0000 mm): Pad 1 [<no net>] of C3 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 2.7500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+    @(9.4800 mm, 3.0000 mm): Pad 2 [<no net>] of C3 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 7.2500 mm): Track [3V3] on F.Cu, length 4.8700 mm
+    @(0.6500 mm, 7.2500 mm): Pad 1 [<no net>] of J1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(5.5200 mm, 7.2500 mm): Track [3V3] on F.Cu, length 4.2500 mm
+    @(5.5100 mm, 5.0000 mm): Pad 2 [<no net>] of R5 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(5.5200 mm, 7.2500 mm): Track [3V3] on F.Cu, length 4.2500 mm
+    @(5.5200 mm, 3.0000 mm): Pad 1 [<no net>] of C1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(5.5200 mm, 7.2500 mm): Track [3V3] on F.Cu, length 4.2500 mm
+    @(5.4900 mm, 4.5000 mm): Pad 1 [<no net>] of R1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(7.0200 mm, 7.2500 mm): Track [3V3] on F.Cu, length 4.2500 mm
+    @(7.0200 mm, 3.0000 mm): Pad 1 [<no net>] of C2 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(6.4900 mm, 7.2500 mm): Track [3V3] on F.Cu, length 0.7500 mm
+    @(6.4900 mm, 8.0000 mm): Pad 1 [<no net>] of R7 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(6.4900 mm, 7.2500 mm): Track [3V3] on F.Cu, length 0.7500 mm
+    @(6.5100 mm, 8.0000 mm): Pad 2 [<no net>] of R6 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(8.4900 mm, 7.2500 mm): Track [3V3] on F.Cu, length 3.2500 mm
+    @(8.4900 mm, 4.0000 mm): Pad 1 [<no net>] of R3 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(8.4900 mm, 7.2500 mm): Track [3V3] on F.Cu, length 3.2500 mm
+    @(8.5100 mm, 4.0000 mm): Pad 2 [<no net>] of R4 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(7.4900 mm, 7.2500 mm): Track [3V3] on F.Cu, length 3.2500 mm
+    @(7.4900 mm, 4.0000 mm): Pad 1 [<no net>] of R4 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(6.7500 mm, 4.0000 mm): Track [3V3] on F.Cu, length 3.2500 mm
+    @(6.7500 mm, 4.0000 mm): Pad 5 [<no net>] of U1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(6.7500 mm, 4.0000 mm): Track [3V3] on F.Cu, length 3.2500 mm
+    @(6.7500 mm, 5.0000 mm): Pad 13 [<no net>] of U1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(6.7500 mm, 4.0000 mm): Track [3V3] on F.Cu, length 3.2500 mm
+    @(6.7500 mm, 5.5000 mm): Pad 17 [<no net>] of U1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(6.7500 mm, 4.0000 mm): Track [3V3] on F.Cu, length 3.2500 mm
+    @(6.7500 mm, 4.5000 mm): Pad 9 [<no net>] of U1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(6.7500 mm, 4.0000 mm): Track [3V3] on F.Cu, length 3.2500 mm
+    @(6.5100 mm, 4.5000 mm): Pad 2 [<no net>] of R1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(6.7500 mm, 4.0000 mm): Track [3V3] on F.Cu, length 3.2500 mm
+    @(6.7500 mm, 6.0000 mm): Pad 21 [<no net>] of U1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(6.7500 mm, 4.0000 mm): Track [3V3] on F.Cu, length 3.2500 mm
+    @(6.7500 mm, 6.5000 mm): Pad 25 [<no net>] of U1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 6.2500 mm): Track [3V3] on F.Cu, length 3.3500 mm
+    @(0.6500 mm, 6.2500 mm): Pad 3 [<no net>] of J1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(4.0000 mm, 5.0000 mm): Track [3V3] on F.Cu, length 3.7500 mm
+    @(4.4900 mm, 5.0000 mm): Pad 1 [<no net>] of R5 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(4.0000 mm, 5.0000 mm): Track [3V3] on F.Cu, length 3.7500 mm
+    @(5.5100 mm, 5.0000 mm): Pad 2 [<no net>] of R5 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(4.0000 mm, 5.0000 mm): Track [3V3] on F.Cu, length 3.7500 mm
+    @(6.7500 mm, 5.0000 mm): Pad 13 [<no net>] of U1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(4.0000 mm, 5.0000 mm): Track [3V3] on F.Cu, length 3.7500 mm
+    @(7.2500 mm, 5.0000 mm): Pad 14 [<no net>] of U1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(4.0000 mm, 5.0000 mm): Track [3V3] on F.Cu, length 3.7500 mm
+    @(7.7500 mm, 5.0000 mm): Pad 15 [<no net>] of U1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 5.7500 mm): Track [3V3] on F.Cu, length 3.8500 mm
+    @(0.6500 mm, 5.7500 mm): Pad 4 [<no net>] of J1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(4.5000 mm, 5.7500 mm): Track [3V3] on F.Cu, length 0.7500 mm
+    @(4.4900 mm, 5.0000 mm): Pad 1 [<no net>] of R5 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(4.5000 mm, 5.0000 mm): Track [3V3] on F.Cu, length 2.7500 mm
+    @(4.4900 mm, 5.0000 mm): Pad 1 [<no net>] of R5 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(4.5000 mm, 5.0000 mm): Track [3V3] on F.Cu, length 2.7500 mm
+    @(5.5100 mm, 5.0000 mm): Pad 2 [<no net>] of R5 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(4.5000 mm, 5.0000 mm): Track [3V3] on F.Cu, length 2.7500 mm
+    @(6.7500 mm, 5.0000 mm): Pad 13 [<no net>] of U1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(4.5000 mm, 5.0000 mm): Track [3V3] on F.Cu, length 2.7500 mm
+    @(7.2500 mm, 5.0000 mm): Pad 14 [<no net>] of U1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 5.2500 mm): Track [3V3] on F.Cu, length 3.8400 mm
+    @(4.4900 mm, 5.0000 mm): Pad 1 [<no net>] of R5 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 5.2500 mm): Track [3V3] on F.Cu, length 3.8400 mm
+    @(0.6500 mm, 5.2500 mm): Pad 5 [<no net>] of J1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(4.4900 mm, 5.2500 mm): Track [3V3] on F.Cu, length 0.2500 mm
+    @(4.4900 mm, 5.0000 mm): Pad 1 [<no net>] of R5 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(5.5100 mm, 5.0000 mm): Track [3V3] on F.Cu, length 1.2400 mm
+    @(5.5100 mm, 5.0000 mm): Pad 2 [<no net>] of R5 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(5.5100 mm, 5.0000 mm): Track [3V3] on F.Cu, length 1.2400 mm
+    @(6.7500 mm, 5.0000 mm): Pad 13 [<no net>] of U1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(7.5100 mm, 8.0000 mm): Track [3V3] on F.Cu, length 3.5000 mm
+    @(7.5100 mm, 8.0000 mm): Pad 2 [<no net>] of R7 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(7.5100 mm, 8.0000 mm): Track [3V3] on F.Cu, length 3.5000 mm
+    @(7.4900 mm, 8.0000 mm): Pad 1 [<no net>] of R8 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(7.5100 mm, 4.5000 mm): Track [3V3] on F.Cu, length 0.2600 mm
+    @(7.2500 mm, 4.5000 mm): Pad 10 [<no net>] of U1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 4.7500 mm): Track [3V3] on F.Cu, length 6.6000 mm
+    @(4.4900 mm, 5.0000 mm): Pad 1 [<no net>] of R5 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 4.7500 mm): Track [3V3] on F.Cu, length 6.6000 mm
+    @(5.5100 mm, 5.0000 mm): Pad 2 [<no net>] of R5 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 4.7500 mm): Track [3V3] on F.Cu, length 6.6000 mm
+    @(0.6500 mm, 4.7500 mm): Pad 6 [<no net>] of J1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 4.7500 mm): Track [3V3] on F.Cu, length 6.6000 mm
+    @(5.4900 mm, 4.5000 mm): Pad 1 [<no net>] of R1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 4.7500 mm): Track [3V3] on F.Cu, length 6.6000 mm
+    @(6.5100 mm, 4.5000 mm): Pad 2 [<no net>] of R1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(7.2500 mm, 4.7500 mm): Track [3V3] on F.Cu, length 0.2500 mm
+    @(7.2500 mm, 4.5000 mm): Pad 10 [<no net>] of U1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(9.5100 mm, 4.0000 mm): Track [3V3] on F.Cu, length 1.2600 mm
+    @(8.2500 mm, 4.0000 mm): Pad 8 [<no net>] of U1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(9.5100 mm, 4.0000 mm): Track [3V3] on F.Cu, length 1.2600 mm
+    @(8.4900 mm, 4.0000 mm): Pad 1 [<no net>] of R3 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(9.5100 mm, 4.0000 mm): Track [3V3] on F.Cu, length 1.2600 mm
+    @(8.5100 mm, 4.0000 mm): Pad 2 [<no net>] of R4 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(9.5100 mm, 4.0000 mm): Track [3V3] on F.Cu, length 1.2600 mm
+    @(9.5100 mm, 4.0000 mm): Pad 2 [<no net>] of R3 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(8.5100 mm, 4.0000 mm): Track [3V3] on F.Cu, length 0.7600 mm
+    @(7.7500 mm, 4.0000 mm): Pad 7 [<no net>] of U1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(8.5100 mm, 4.0000 mm): Track [3V3] on F.Cu, length 0.7600 mm
+    @(7.4900 mm, 4.0000 mm): Pad 1 [<no net>] of R4 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(8.5100 mm, 4.0000 mm): Track [3V3] on F.Cu, length 0.7600 mm
+    @(8.2500 mm, 4.0000 mm): Pad 8 [<no net>] of U1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(8.5100 mm, 4.0000 mm): Track [3V3] on F.Cu, length 0.7600 mm
+    @(8.4900 mm, 4.0000 mm): Pad 1 [<no net>] of R3 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(8.5100 mm, 4.0000 mm): Track [3V3] on F.Cu, length 0.7600 mm
+    @(8.5100 mm, 4.0000 mm): Pad 2 [<no net>] of R4 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 4.2500 mm): Track [3V3] on F.Cu, length 4.8400 mm
+    @(0.6500 mm, 4.2500 mm): Pad 7 [<no net>] of J1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 4.2500 mm): Track [3V3] on F.Cu, length 4.8400 mm
+    @(5.4900 mm, 4.5000 mm): Pad 1 [<no net>] of R1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(5.4900 mm, 4.2500 mm): Track [3V3] on F.Cu, length 0.2500 mm
+    @(5.4900 mm, 4.5000 mm): Pad 1 [<no net>] of R1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 3.7500 mm): Track [3V3] on F.Cu, length 4.8400 mm
+    @(0.6500 mm, 3.7500 mm): Pad 8 [<no net>] of J1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(5.4900 mm, 3.7500 mm): Track [3V3] on F.Cu, length 4.2500 mm
+    @(5.5100 mm, 5.0000 mm): Pad 2 [<no net>] of R5 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(5.4900 mm, 3.7500 mm): Track [3V3] on F.Cu, length 4.2500 mm
+    @(5.4900 mm, 4.5000 mm): Pad 1 [<no net>] of R1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(5.4900 mm, 3.7500 mm): Track [3V3] on F.Cu, length 4.2500 mm
+    @(5.4900 mm, 8.0000 mm): Pad 1 [<no net>] of R6 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 3.2500 mm): Track [3V3] on F.Cu, length 7.8400 mm
+    @(5.5200 mm, 3.0000 mm): Pad 1 [<no net>] of C1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 3.2500 mm): Track [3V3] on F.Cu, length 7.8400 mm
+    @(6.4800 mm, 3.0000 mm): Pad 2 [<no net>] of C1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 3.2500 mm): Track [3V3] on F.Cu, length 7.8400 mm
+    @(0.6500 mm, 3.2500 mm): Pad 9 [<no net>] of J1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 3.2500 mm): Track [3V3] on F.Cu, length 7.8400 mm
+    @(7.0200 mm, 3.0000 mm): Pad 1 [<no net>] of C2 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 3.2500 mm): Track [3V3] on F.Cu, length 7.8400 mm
+    @(7.9800 mm, 3.0000 mm): Pad 2 [<no net>] of C2 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 3.2500 mm): Track [3V3] on F.Cu, length 7.8400 mm
+    @(8.5200 mm, 3.0000 mm): Pad 1 [<no net>] of C3 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(8.4900 mm, 3.2500 mm): Track [3V3] on F.Cu, length 4.7500 mm
+    @(8.4900 mm, 4.0000 mm): Pad 1 [<no net>] of R3 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(8.4900 mm, 3.2500 mm): Track [3V3] on F.Cu, length 4.7500 mm
+    @(8.5100 mm, 4.0000 mm): Pad 2 [<no net>] of R4 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(8.4900 mm, 3.2500 mm): Track [3V3] on F.Cu, length 4.7500 mm
+    @(8.5200 mm, 3.0000 mm): Pad 1 [<no net>] of C3 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(8.4900 mm, 3.2500 mm): Track [3V3] on F.Cu, length 4.7500 mm
+    @(8.4900 mm, 8.0000 mm): Pad 1 [<no net>] of R9 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(8.4900 mm, 3.2500 mm): Track [3V3] on F.Cu, length 4.7500 mm
+    @(8.5100 mm, 8.0000 mm): Pad 2 [<no net>] of R8 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 2.7500 mm): Track [3V3] on F.Cu, length 6.8400 mm
+    @(5.5200 mm, 3.0000 mm): Pad 1 [<no net>] of C1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 2.7500 mm): Track [3V3] on F.Cu, length 6.8400 mm
+    @(6.4800 mm, 3.0000 mm): Pad 2 [<no net>] of C1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 2.7500 mm): Track [3V3] on F.Cu, length 6.8400 mm
+    @(0.6500 mm, 2.7500 mm): Pad 10 [<no net>] of J1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 2.7500 mm): Track [3V3] on F.Cu, length 6.8400 mm
+    @(7.0200 mm, 3.0000 mm): Pad 1 [<no net>] of C2 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(7.4900 mm, 2.7500 mm): Track [3V3] on F.Cu, length 5.2500 mm
+    @(7.4900 mm, 4.0000 mm): Pad 1 [<no net>] of R4 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(7.4900 mm, 2.7500 mm): Track [3V3] on F.Cu, length 5.2500 mm
+    @(7.5100 mm, 8.0000 mm): Pad 2 [<no net>] of R7 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(7.4900 mm, 2.7500 mm): Track [3V3] on F.Cu, length 5.2500 mm
+    @(7.4900 mm, 8.0000 mm): Pad 1 [<no net>] of R8 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(6.5100 mm, 4.5000 mm): Track [3V3] on F.Cu, length 1.0000 mm
+    @(6.5100 mm, 4.5000 mm): Pad 2 [<no net>] of R1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(6.5100 mm, 5.5000 mm): Track [3V3] on F.Cu, length 1.2400 mm
+    @(6.7500 mm, 5.5000 mm): Pad 17 [<no net>] of U1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(6.5100 mm, 5.5000 mm): Track [3V3] on F.Cu, length 1.2400 mm
+    @(7.2500 mm, 5.5000 mm): Pad 18 [<no net>] of U1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(6.5100 mm, 5.5000 mm): Track [3V3] on F.Cu, length 1.2400 mm
+    @(7.7500 mm, 5.5000 mm): Pad 19 [<no net>] of U1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(6.5100 mm, 8.0000 mm): Track [3V3] on F.Cu, length 2.5000 mm
+    @(6.4900 mm, 8.0000 mm): Pad 1 [<no net>] of R7 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(6.5100 mm, 8.0000 mm): Track [3V3] on F.Cu, length 2.5000 mm
+    @(6.5100 mm, 8.0000 mm): Pad 2 [<no net>] of R6 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(8.5100 mm, 8.0000 mm): Track [3V3] on F.Cu, length 1.0000 mm
+    @(8.4900 mm, 8.0000 mm): Pad 1 [<no net>] of R9 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(8.5100 mm, 8.0000 mm): Track [3V3] on F.Cu, length 1.0000 mm
+    @(8.5100 mm, 8.0000 mm): Pad 2 [<no net>] of R8 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(9.5100 mm, 8.0000 mm): Track [3V3] on F.Cu, length 0.5000 mm
+    @(9.5100 mm, 8.0000 mm): Pad 2 [<no net>] of R9 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(7.7500 mm, 4.5000 mm): Track [3V3] on F.Cu, length 1.0000 mm
+    @(7.7500 mm, 3.5000 mm): Pad 3 [<no net>] of U1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(7.7500 mm, 4.5000 mm): Track [3V3] on F.Cu, length 1.0000 mm
+    @(7.7500 mm, 4.0000 mm): Pad 7 [<no net>] of U1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(7.7500 mm, 4.5000 mm): Track [3V3] on F.Cu, length 1.0000 mm
+    @(7.4900 mm, 4.0000 mm): Pad 1 [<no net>] of R4 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(7.7500 mm, 4.5000 mm): Track [3V3] on F.Cu, length 1.0000 mm
+    @(7.7500 mm, 4.5000 mm): Pad 11 [<no net>] of U1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(7.7500 mm, 3.5000 mm): Track [3V3] on F.Cu, length 0.5000 mm
+    @(7.7500 mm, 3.5000 mm): Pad 3 [<no net>] of U1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(7.7500 mm, 3.5000 mm): Track [3V3] on F.Cu, length 0.5000 mm
+    @(8.2500 mm, 3.5000 mm): Pad 4 [<no net>] of U1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(7.2500 mm, 3.5000 mm): Track [3V3] on F.Cu, length 0.5000 mm
+    @(7.2500 mm, 3.5000 mm): Pad 2 [<no net>] of U1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(7.2500 mm, 3.5000 mm): Track [3V3] on F.Cu, length 0.5000 mm
+    @(7.0200 mm, 3.0000 mm): Pad 1 [<no net>] of C2 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(7.2500 mm, 3.0000 mm): Track [3V3] on F.Cu, length 1.2700 mm
+    @(7.0200 mm, 3.0000 mm): Pad 1 [<no net>] of C2 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(7.2500 mm, 3.0000 mm): Track [3V3] on F.Cu, length 1.2700 mm
+    @(7.9800 mm, 3.0000 mm): Pad 2 [<no net>] of C2 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(7.2500 mm, 3.0000 mm): Track [3V3] on F.Cu, length 1.2700 mm
+    @(8.5200 mm, 3.0000 mm): Pad 1 [<no net>] of C3 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(0.6500 mm, 6.7500 mm): Track [3V3] on F.Cu, length 6.1000 mm
+    @(0.6500 mm, 6.7500 mm): Pad 2 [<no net>] of J1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(6.7500 mm, 6.7500 mm): Track [3V3] on F.Cu, length 3.2500 mm
+    @(6.7500 mm, 3.5000 mm): Pad 1 [<no net>] of U1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(6.7500 mm, 6.7500 mm): Track [3V3] on F.Cu, length 3.2500 mm
+    @(6.7500 mm, 4.0000 mm): Pad 5 [<no net>] of U1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(6.7500 mm, 6.7500 mm): Track [3V3] on F.Cu, length 3.2500 mm
+    @(6.7500 mm, 5.0000 mm): Pad 13 [<no net>] of U1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(6.7500 mm, 6.7500 mm): Track [3V3] on F.Cu, length 3.2500 mm
+    @(6.7500 mm, 5.5000 mm): Pad 17 [<no net>] of U1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(6.7500 mm, 6.7500 mm): Track [3V3] on F.Cu, length 3.2500 mm
+    @(6.7500 mm, 4.5000 mm): Pad 9 [<no net>] of U1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(6.7500 mm, 6.7500 mm): Track [3V3] on F.Cu, length 3.2500 mm
+    @(6.5100 mm, 4.5000 mm): Pad 2 [<no net>] of R1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(6.7500 mm, 6.7500 mm): Track [3V3] on F.Cu, length 3.2500 mm
+    @(6.7500 mm, 6.0000 mm): Pad 21 [<no net>] of U1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(6.7500 mm, 6.7500 mm): Track [3V3] on F.Cu, length 3.2500 mm
+    @(6.7500 mm, 6.5000 mm): Pad 25 [<no net>] of U1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(6.7500 mm, 3.5000 mm): Track [3V3] on F.Cu, length 1.5000 mm
+    @(7.7500 mm, 3.5000 mm): Pad 3 [<no net>] of U1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(6.7500 mm, 3.5000 mm): Track [3V3] on F.Cu, length 1.5000 mm
+    @(8.2500 mm, 3.5000 mm): Pad 4 [<no net>] of U1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(6.7500 mm, 3.5000 mm): Track [3V3] on F.Cu, length 1.5000 mm
+    @(6.7500 mm, 3.5000 mm): Pad 1 [<no net>] of U1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(6.7500 mm, 3.5000 mm): Track [3V3] on F.Cu, length 1.5000 mm
+    @(7.2500 mm, 3.5000 mm): Pad 2 [<no net>] of U1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(7.2500 mm, 4.0000 mm): Track [3V3] on F.Cu, length 0.5000 mm
+    @(7.4900 mm, 4.0000 mm): Pad 1 [<no net>] of R4 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(7.2500 mm, 4.0000 mm): Track [3V3] on F.Cu, length 0.5000 mm
+    @(6.7500 mm, 4.0000 mm): Pad 5 [<no net>] of U1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(7.2500 mm, 4.0000 mm): Track [3V3] on F.Cu, length 0.5000 mm
+    @(7.2500 mm, 4.0000 mm): Pad 6 [<no net>] of U1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(6.7500 mm, 4.0000 mm): Track [3V3] on F.Cu, length 0.5000 mm
+    @(6.7500 mm, 3.5000 mm): Pad 1 [<no net>] of U1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(6.7500 mm, 4.0000 mm): Track [3V3] on F.Cu, length 0.5000 mm
+    @(6.7500 mm, 4.0000 mm): Pad 5 [<no net>] of U1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(6.7500 mm, 4.5000 mm): Track [3V3] on F.Cu, length 0.5000 mm
+    @(6.7500 mm, 4.0000 mm): Pad 5 [<no net>] of U1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(6.7500 mm, 4.5000 mm): Track [3V3] on F.Cu, length 0.5000 mm
+    @(6.7500 mm, 4.5000 mm): Pad 9 [<no net>] of U1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(6.7500 mm, 4.5000 mm): Track [3V3] on F.Cu, length 0.5000 mm
+    @(6.5100 mm, 4.5000 mm): Pad 2 [<no net>] of R1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(8.2500 mm, 4.5000 mm): Track [3V3] on F.Cu, length 1.0000 mm
+    @(8.2500 mm, 3.5000 mm): Pad 4 [<no net>] of U1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(8.2500 mm, 4.5000 mm): Track [3V3] on F.Cu, length 1.0000 mm
+    @(8.2500 mm, 4.0000 mm): Pad 8 [<no net>] of U1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(8.2500 mm, 4.5000 mm): Track [3V3] on F.Cu, length 1.0000 mm
+    @(8.2500 mm, 4.5000 mm): Pad 12 [<no net>] of U1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(8.2500 mm, 4.5000 mm): Track [3V3] on F.Cu, length 1.0000 mm
+    @(8.4900 mm, 4.0000 mm): Pad 1 [<no net>] of R3 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(8.2500 mm, 4.5000 mm): Track [3V3] on F.Cu, length 1.0000 mm
+    @(8.5100 mm, 4.0000 mm): Pad 2 [<no net>] of R4 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(8.2500 mm, 5.0000 mm): Track [3V3] on F.Cu, length 0.5000 mm
+    @(8.2500 mm, 4.5000 mm): Pad 12 [<no net>] of U1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(8.2500 mm, 5.0000 mm): Track [3V3] on F.Cu, length 0.5000 mm
+    @(8.2500 mm, 5.0000 mm): Pad 16 [<no net>] of U1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(7.2500 mm, 5.5000 mm): Track [3V3] on F.Cu, length 1.0000 mm
+    @(7.2500 mm, 5.5000 mm): Pad 18 [<no net>] of U1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(7.2500 mm, 5.5000 mm): Track [3V3] on F.Cu, length 1.0000 mm
+    @(7.7500 mm, 5.5000 mm): Pad 19 [<no net>] of U1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(7.2500 mm, 5.5000 mm): Track [3V3] on F.Cu, length 1.0000 mm
+    @(8.2500 mm, 5.5000 mm): Pad 20 [<no net>] of U1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(8.2500 mm, 5.5000 mm): Track [3V3] on F.Cu, length 1.0000 mm
+    @(8.2500 mm, 5.5000 mm): Pad 20 [<no net>] of U1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(8.2500 mm, 5.5000 mm): Track [3V3] on F.Cu, length 1.0000 mm
+    @(8.2500 mm, 6.0000 mm): Pad 24 [<no net>] of U1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(8.2500 mm, 5.5000 mm): Track [3V3] on F.Cu, length 1.0000 mm
+    @(8.2500 mm, 6.5000 mm): Pad 28 [<no net>] of U1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(8.2500 mm, 6.5000 mm): Track [3V3] on F.Cu, length 1.5000 mm
+    @(6.7500 mm, 6.5000 mm): Pad 25 [<no net>] of U1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(8.2500 mm, 6.5000 mm): Track [3V3] on F.Cu, length 1.5000 mm
+    @(7.2500 mm, 6.5000 mm): Pad 26 [<no net>] of U1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(8.2500 mm, 6.5000 mm): Track [3V3] on F.Cu, length 1.5000 mm
+    @(7.7500 mm, 6.5000 mm): Pad 27 [<no net>] of U1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(8.2500 mm, 6.5000 mm): Track [3V3] on F.Cu, length 1.5000 mm
+    @(8.2500 mm, 6.5000 mm): Pad 28 [<no net>] of U1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(6.7500 mm, 6.5000 mm): Track [3V3] on F.Cu, length 0.5000 mm
+    @(6.7500 mm, 6.0000 mm): Pad 21 [<no net>] of U1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(6.7500 mm, 6.5000 mm): Track [3V3] on F.Cu, length 0.5000 mm
+    @(6.7500 mm, 6.5000 mm): Pad 25 [<no net>] of U1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(7.2500 mm, 6.0000 mm): Track [3V3] on F.Cu, length 0.5000 mm
+    @(6.7500 mm, 6.0000 mm): Pad 21 [<no net>] of U1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(7.2500 mm, 6.0000 mm): Track [3V3] on F.Cu, length 0.5000 mm
+    @(7.2500 mm, 6.0000 mm): Pad 22 [<no net>] of U1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(7.7500 mm, 6.0000 mm): Track [3V3] on F.Cu, length 1.0000 mm
+    @(7.7500 mm, 6.0000 mm): Pad 23 [<no net>] of U1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(7.7500 mm, 6.0000 mm): Track [3V3] on F.Cu, length 1.0000 mm
+    @(6.7500 mm, 6.0000 mm): Pad 21 [<no net>] of U1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(7.7500 mm, 6.0000 mm): Track [3V3] on F.Cu, length 1.0000 mm
+    @(7.2500 mm, 6.0000 mm): Pad 22 [<no net>] of U1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(6.4800 mm, 3.0000 mm): Track [3V3] on F.Cu, length 0.2700 mm
+    @(6.4800 mm, 3.0000 mm): Pad 2 [<no net>] of C1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(6.4800 mm, 3.0000 mm): Track [3V3] on F.Cu, length 0.2700 mm
+    @(7.0200 mm, 3.0000 mm): Pad 1 [<no net>] of C2 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(6.7500 mm, 3.0000 mm): Track [3V3] on F.Cu, length 0.5000 mm
+    @(6.4800 mm, 3.0000 mm): Pad 2 [<no net>] of C1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(6.7500 mm, 3.0000 mm): Track [3V3] on F.Cu, length 0.5000 mm
+    @(6.7500 mm, 3.5000 mm): Pad 1 [<no net>] of U1 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(6.7500 mm, 3.0000 mm): Track [3V3] on F.Cu, length 0.5000 mm
+    @(7.0200 mm, 3.0000 mm): Pad 1 [<no net>] of C2 on F.Cu
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.5000 mm; actual 0.0000 mm)
+    Rule: board setup constraints edge; error
+    @(0.5000 mm, 9.5000 mm): Segment on Edge.Cuts
+    @(0.6500 mm, 7.2500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.5000 mm; actual 0.0000 mm)
+    Rule: board setup constraints edge; error
+    @(0.5000 mm, 9.5000 mm): Segment on Edge.Cuts
+    @(0.6500 mm, 6.7500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.5000 mm; actual 0.0750 mm)
+    Rule: board setup constraints edge; error
+    @(0.5000 mm, 9.5000 mm): Segment on Edge.Cuts
+    @(0.6500 mm, 6.2500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.5000 mm; actual 0.0750 mm)
+    Rule: board setup constraints edge; error
+    @(0.5000 mm, 9.5000 mm): Segment on Edge.Cuts
+    @(0.6500 mm, 5.7500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.5000 mm; actual 0.0750 mm)
+    Rule: board setup constraints edge; error
+    @(0.5000 mm, 9.5000 mm): Segment on Edge.Cuts
+    @(0.6500 mm, 5.2500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.5000 mm; actual 0.0750 mm)
+    Rule: board setup constraints edge; error
+    @(0.5000 mm, 9.5000 mm): Segment on Edge.Cuts
+    @(0.6500 mm, 4.7500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.5000 mm; actual 0.0750 mm)
+    Rule: board setup constraints edge; error
+    @(0.5000 mm, 9.5000 mm): Segment on Edge.Cuts
+    @(0.6500 mm, 4.2500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.5000 mm; actual 0.0750 mm)
+    Rule: board setup constraints edge; error
+    @(0.5000 mm, 9.5000 mm): Segment on Edge.Cuts
+    @(0.6500 mm, 3.7500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.5000 mm; actual 0.0750 mm)
+    Rule: board setup constraints edge; error
+    @(0.5000 mm, 9.5000 mm): Segment on Edge.Cuts
+    @(0.6500 mm, 3.2500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.5000 mm; actual 0.0750 mm)
+    Rule: board setup constraints edge; error
+    @(0.5000 mm, 9.5000 mm): Segment on Edge.Cuts
+    @(0.6500 mm, 2.7500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.5000 mm; actual 0.0750 mm)
+    Rule: board setup constraints edge; error
+    @(0.5000 mm, 9.5000 mm): Segment on Edge.Cuts
+    @(0.6500 mm, 7.2500 mm): Track [3V3] on F.Cu, length 4.8700 mm
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.5000 mm; actual 0.0750 mm)
+    Rule: board setup constraints edge; error
+    @(0.5000 mm, 9.5000 mm): Segment on Edge.Cuts
+    @(0.6500 mm, 6.2500 mm): Track [3V3] on F.Cu, length 3.3500 mm
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.5000 mm; actual 0.0750 mm)
+    Rule: board setup constraints edge; error
+    @(0.5000 mm, 9.5000 mm): Segment on Edge.Cuts
+    @(0.6500 mm, 5.7500 mm): Track [3V3] on F.Cu, length 3.8500 mm
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.5000 mm; actual 0.0750 mm)
+    Rule: board setup constraints edge; error
+    @(0.5000 mm, 9.5000 mm): Segment on Edge.Cuts
+    @(0.6500 mm, 5.2500 mm): Track [3V3] on F.Cu, length 3.8400 mm
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.5000 mm; actual 0.0750 mm)
+    Rule: board setup constraints edge; error
+    @(0.5000 mm, 9.5000 mm): Segment on Edge.Cuts
+    @(0.6500 mm, 4.7500 mm): Track [3V3] on F.Cu, length 6.6000 mm
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.5000 mm; actual 0.0750 mm)
+    Rule: board setup constraints edge; error
+    @(0.5000 mm, 9.5000 mm): Segment on Edge.Cuts
+    @(0.6500 mm, 4.2500 mm): Track [3V3] on F.Cu, length 4.8400 mm
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.5000 mm; actual 0.0750 mm)
+    Rule: board setup constraints edge; error
+    @(0.5000 mm, 9.5000 mm): Segment on Edge.Cuts
+    @(0.6500 mm, 3.7500 mm): Track [3V3] on F.Cu, length 4.8400 mm
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.5000 mm; actual 0.0750 mm)
+    Rule: board setup constraints edge; error
+    @(0.5000 mm, 9.5000 mm): Segment on Edge.Cuts
+    @(0.6500 mm, 3.2500 mm): Track [3V3] on F.Cu, length 7.8400 mm
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.5000 mm; actual 0.0750 mm)
+    Rule: board setup constraints edge; error
+    @(0.5000 mm, 9.5000 mm): Segment on Edge.Cuts
+    @(0.6500 mm, 2.7500 mm): Track [3V3] on F.Cu, length 6.8400 mm
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.5000 mm; actual 0.0750 mm)
+    Rule: board setup constraints edge; error
+    @(0.5000 mm, 9.5000 mm): Segment on Edge.Cuts
+    @(0.6500 mm, 6.7500 mm): Track [3V3] on F.Cu, length 6.1000 mm
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.5000 mm; actual 0.2750 mm)
+    Rule: board setup constraints edge; error
+    @(0.5000 mm, 0.5000 mm): Segment on Edge.Cuts
+    @(3.9000 mm, 0.8500 mm): Track [GND] on F.Cu, length 0.1500 mm
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.5000 mm; actual 0.2750 mm)
+    Rule: board setup constraints edge; error
+    @(14.5000 mm, 9.5000 mm): Segment on Edge.Cuts
+    @(3.9000 mm, 9.1500 mm): Track [GND] on F.Cu, length 0.1500 mm
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.5000 mm; actual 0.2750 mm)
+    Rule: board setup constraints edge; error
+    @(0.5000 mm, 0.5000 mm): Segment on Edge.Cuts
+    @(13.9000 mm, 0.8500 mm): Track [GND] on F.Cu, length 0.1500 mm
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.5000 mm; actual 0.2750 mm)
+    Rule: board setup constraints edge; error
+    @(14.5000 mm, 9.5000 mm): Segment on Edge.Cuts
+    @(13.9000 mm, 9.1500 mm): Track [GND] on F.Cu, length 0.1500 mm
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.5000 mm; actual 0.0000 mm)
+    Rule: board setup constraints edge; error
+    @(14.5000 mm, 0.5000 mm): Segment on Edge.Cuts
+    @(13.9000 mm, 9.1500 mm): Pad MP [<no net>] of J2 on F.Cu
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.5000 mm; actual 0.0000 mm)
+    Rule: board setup constraints edge; error
+    @(0.5000 mm, 0.5000 mm): Segment on Edge.Cuts
+    @(13.9000 mm, 0.8500 mm): Pad MP [<no net>] of J2 on F.Cu
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.5000 mm; actual 0.0000 mm)
+    Rule: board setup constraints edge; error
+    @(0.5000 mm, 9.5000 mm): Segment on Edge.Cuts
+    @(0.6500 mm, 7.2500 mm): Pad 1 [<no net>] of J1 on F.Cu
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.5000 mm; actual 0.0000 mm)
+    Rule: board setup constraints edge; error
+    @(0.5000 mm, 9.5000 mm): Segment on Edge.Cuts
+    @(0.6500 mm, 6.7500 mm): Pad 2 [<no net>] of J1 on F.Cu
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.5000 mm; actual 0.0000 mm)
+    Rule: board setup constraints edge; error
+    @(0.5000 mm, 9.5000 mm): Segment on Edge.Cuts
+    @(0.6500 mm, 6.2500 mm): Pad 3 [<no net>] of J1 on F.Cu
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.5000 mm; actual 0.0000 mm)
+    Rule: board setup constraints edge; error
+    @(0.5000 mm, 9.5000 mm): Segment on Edge.Cuts
+    @(0.6500 mm, 5.7500 mm): Pad 4 [<no net>] of J1 on F.Cu
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.5000 mm; actual 0.0000 mm)
+    Rule: board setup constraints edge; error
+    @(0.5000 mm, 9.5000 mm): Segment on Edge.Cuts
+    @(0.6500 mm, 5.2500 mm): Pad 5 [<no net>] of J1 on F.Cu
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.5000 mm; actual 0.0000 mm)
+    Rule: board setup constraints edge; error
+    @(0.5000 mm, 9.5000 mm): Segment on Edge.Cuts
+    @(0.6500 mm, 4.7500 mm): Pad 6 [<no net>] of J1 on F.Cu
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.5000 mm; actual 0.0000 mm)
+    Rule: board setup constraints edge; error
+    @(0.5000 mm, 9.5000 mm): Segment on Edge.Cuts
+    @(0.6500 mm, 4.2500 mm): Pad 7 [<no net>] of J1 on F.Cu
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.5000 mm; actual 0.0000 mm)
+    Rule: board setup constraints edge; error
+    @(0.5000 mm, 9.5000 mm): Segment on Edge.Cuts
+    @(0.6500 mm, 3.7500 mm): Pad 8 [<no net>] of J1 on F.Cu
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.5000 mm; actual 0.0000 mm)
+    Rule: board setup constraints edge; error
+    @(0.5000 mm, 9.5000 mm): Segment on Edge.Cuts
+    @(0.6500 mm, 3.2500 mm): Pad 9 [<no net>] of J1 on F.Cu
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.5000 mm; actual 0.0000 mm)
+    Rule: board setup constraints edge; error
+    @(0.5000 mm, 9.5000 mm): Segment on Edge.Cuts
+    @(0.6500 mm, 2.7500 mm): Pad 10 [<no net>] of J1 on F.Cu
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.5000 mm; actual 0.0000 mm)
+    Rule: board setup constraints edge; error
+    @(14.5000 mm, 9.5000 mm): Segment on Edge.Cuts
+    @(3.9000 mm, 9.1500 mm): Pad MP [<no net>] of J1 on F.Cu
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.5000 mm; actual 0.0000 mm)
+    Rule: board setup constraints edge; error
+    @(0.5000 mm, 0.5000 mm): Segment on Edge.Cuts
+    @(3.9000 mm, 0.8500 mm): Pad MP [<no net>] of J1 on F.Cu
+[courtyards_overlap]: Courtyards overlap
+    Rule: board setup constraints courtyard; error
+    @(5.0000 mm, 5.0000 mm): Footprint R5
+    @(2.5000 mm, 5.0000 mm): Footprint J1
+[courtyards_overlap]: Courtyards overlap
+    Rule: board setup constraints courtyard; error
+    @(5.0000 mm, 5.0000 mm): Footprint R5
+    @(6.0000 mm, 4.5000 mm): Footprint R1
+[courtyards_overlap]: Courtyards overlap
+    Rule: board setup constraints courtyard; error
+    @(5.0000 mm, 5.0000 mm): Footprint R5
+    @(7.5000 mm, 5.0000 mm): Footprint U1
+[courtyards_overlap]: Courtyards overlap
+    Rule: board setup constraints courtyard; error
+    @(7.0000 mm, 8.0000 mm): Footprint R7
+    @(2.5000 mm, 5.0000 mm): Footprint J1
+[courtyards_overlap]: Courtyards overlap
+    Rule: board setup constraints courtyard; error
+    @(7.0000 mm, 8.0000 mm): Footprint R7
+    @(6.0000 mm, 8.0000 mm): Footprint R6
+[courtyards_overlap]: Courtyards overlap
+    Rule: board setup constraints courtyard; error
+    @(7.0000 mm, 8.0000 mm): Footprint R7
+    @(8.0000 mm, 8.0000 mm): Footprint R8
+[courtyards_overlap]: Courtyards overlap
+    Rule: board setup constraints courtyard; error
+    @(6.0000 mm, 3.0000 mm): Footprint C1
+    @(2.5000 mm, 5.0000 mm): Footprint J1
+[courtyards_overlap]: Courtyards overlap
+    Rule: board setup constraints courtyard; error
+    @(6.0000 mm, 3.0000 mm): Footprint C1
+    @(7.5000 mm, 3.0000 mm): Footprint C2
+[courtyards_overlap]: Courtyards overlap
+    Rule: board setup constraints courtyard; error
+    @(6.0000 mm, 3.0000 mm): Footprint C1
+    @(7.5000 mm, 5.0000 mm): Footprint U1
+[courtyards_overlap]: Courtyards overlap
+    Rule: board setup constraints courtyard; error
+    @(9.0000 mm, 4.0000 mm): Footprint R3
+    @(12.5000 mm, 5.0000 mm): Footprint J2
+[courtyards_overlap]: Courtyards overlap
+    Rule: board setup constraints courtyard; error
+    @(9.0000 mm, 4.0000 mm): Footprint R3
+    @(7.5000 mm, 5.0000 mm): Footprint U1
+[courtyards_overlap]: Courtyards overlap
+    Rule: board setup constraints courtyard; error
+    @(9.0000 mm, 4.0000 mm): Footprint R3
+    @(8.0000 mm, 4.0000 mm): Footprint R4
+[courtyards_overlap]: Courtyards overlap
+    Rule: board setup constraints courtyard; error
+    @(12.5000 mm, 5.0000 mm): Footprint J2
+    @(9.0000 mm, 3.0000 mm): Footprint C3
+[courtyards_overlap]: Courtyards overlap
+    Rule: board setup constraints courtyard; error
+    @(12.5000 mm, 5.0000 mm): Footprint J2
+    @(7.5000 mm, 5.0000 mm): Footprint U1
+[courtyards_overlap]: Courtyards overlap
+    Rule: board setup constraints courtyard; error
+    @(12.5000 mm, 5.0000 mm): Footprint J2
+    @(9.0000 mm, 8.0000 mm): Footprint R9
+[courtyards_overlap]: Courtyards overlap
+    Rule: board setup constraints courtyard; error
+    @(9.0000 mm, 3.0000 mm): Footprint C3
+    @(7.5000 mm, 3.0000 mm): Footprint C2
+[courtyards_overlap]: Courtyards overlap
+    Rule: board setup constraints courtyard; error
+    @(9.0000 mm, 3.0000 mm): Footprint C3
+    @(7.5000 mm, 5.0000 mm): Footprint U1
+[courtyards_overlap]: Courtyards overlap
+    Rule: board setup constraints courtyard; error
+    @(2.5000 mm, 5.0000 mm): Footprint J1
+    @(6.0000 mm, 4.5000 mm): Footprint R1
+[courtyards_overlap]: Courtyards overlap
+    Rule: board setup constraints courtyard; error
+    @(2.5000 mm, 5.0000 mm): Footprint J1
+    @(6.0000 mm, 8.0000 mm): Footprint R6
+[courtyards_overlap]: Courtyards overlap
+    Rule: board setup constraints courtyard; error
+    @(2.5000 mm, 5.0000 mm): Footprint J1
+    @(7.5000 mm, 3.0000 mm): Footprint C2
+[courtyards_overlap]: Courtyards overlap
+    Rule: board setup constraints courtyard; error
+    @(2.5000 mm, 5.0000 mm): Footprint J1
+    @(7.5000 mm, 5.0000 mm): Footprint U1
+[courtyards_overlap]: Courtyards overlap
+    Rule: board setup constraints courtyard; error
+    @(2.5000 mm, 5.0000 mm): Footprint J1
+    @(8.0000 mm, 4.0000 mm): Footprint R4
+[courtyards_overlap]: Courtyards overlap
+    Rule: board setup constraints courtyard; error
+    @(2.5000 mm, 5.0000 mm): Footprint J1
+    @(8.0000 mm, 8.0000 mm): Footprint R8
+[courtyards_overlap]: Courtyards overlap
+    Rule: board setup constraints courtyard; error
+    @(6.0000 mm, 4.5000 mm): Footprint R1
+    @(7.5000 mm, 5.0000 mm): Footprint U1
+[courtyards_overlap]: Courtyards overlap
+    Rule: board setup constraints courtyard; error
+    @(7.5000 mm, 3.0000 mm): Footprint C2
+    @(7.5000 mm, 5.0000 mm): Footprint U1
+[courtyards_overlap]: Courtyards overlap
+    Rule: board setup constraints courtyard; error
+    @(7.5000 mm, 5.0000 mm): Footprint U1
+    @(8.0000 mm, 4.0000 mm): Footprint R4
+[courtyards_overlap]: Courtyards overlap
+    Rule: board setup constraints courtyard; error
+    @(9.0000 mm, 8.0000 mm): Footprint R9
+    @(8.0000 mm, 8.0000 mm): Footprint R8
+[shorting_items]: Items shorting two nets (nets 3V3 and )
+    Local override; error
+    @(0.6500 mm, 7.2500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+    @(0.6500 mm, 7.2500 mm): Pad 1 [<no net>] of J1 on F.Cu
+[shorting_items]: Items shorting two nets (nets  and 3V3)
+    Local override; error
+    @(0.6500 mm, 6.2500 mm): Pad 3 [<no net>] of J1 on F.Cu
+    @(0.6500 mm, 6.2500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+[shorting_items]: Items shorting two nets (nets 3V3 and )
+    Local override; error
+    @(0.6500 mm, 5.2500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+    @(4.4900 mm, 5.0000 mm): Pad 1 [<no net>] of R5 on F.Cu
+[shorting_items]: Items shorting two nets (nets  and 3V3)
+    Local override; error
+    @(4.4900 mm, 5.0000 mm): Pad 1 [<no net>] of R5 on F.Cu
+    @(4.5000 mm, 5.0000 mm): Track [3V3] on F.Cu, length 2.7500 mm
+[shorting_items]: Items shorting two nets (nets 3V3 and )
+    Local override; error
+    @(0.6500 mm, 5.7500 mm): Track [3V3] on F.Cu, length 3.8500 mm
+    @(0.6500 mm, 5.7500 mm): Pad 4 [<no net>] of J1 on F.Cu
+[shorting_items]: Items shorting two nets (nets 3V3 and )
+    Local override; error
+    @(0.6500 mm, 4.2500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+    @(8.4900 mm, 4.0000 mm): Pad 1 [<no net>] of R3 on F.Cu
+[shorting_items]: Items shorting two nets (nets  and 3V3)
+    Local override; error
+    @(4.4900 mm, 5.0000 mm): Pad 1 [<no net>] of R5 on F.Cu
+    @(4.4900 mm, 5.2500 mm): Track [3V3] on F.Cu, length 0.2500 mm
+[shorting_items]: Items shorting two nets (nets  and 3V3)
+    Local override; error
+    @(4.4900 mm, 5.0000 mm): Pad 1 [<no net>] of R5 on F.Cu
+    @(0.6500 mm, 4.7500 mm): Track [3V3] on F.Cu, length 6.6000 mm
+[shorting_items]: Items shorting two nets (nets 3V3 and )
+    Local override; error
+    @(7.5100 mm, 8.0000 mm): Track [3V3] on F.Cu, length 3.5000 mm
+    @(7.5100 mm, 8.0000 mm): Pad 2 [<no net>] of R7 on F.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.1450 mm)
+    Local override; error
+    @(4.4900 mm, 5.0000 mm): Pad 1 [<no net>] of R5 on F.Cu
+    @(4.0000 mm, 6.2500 mm): Track [3V3] on F.Cu, length 1.2500 mm
+[shorting_items]: Items shorting two nets (nets 3V3 and )
+    Local override; error
+    @(9.5100 mm, 4.0000 mm): Track [3V3] on F.Cu, length 1.2600 mm
+    @(8.4900 mm, 4.0000 mm): Pad 1 [<no net>] of R3 on F.Cu
+[shorting_items]: Items shorting two nets (nets  and 3V3)
+    Local override; error
+    @(5.5200 mm, 3.0000 mm): Pad 1 [<no net>] of C1 on F.Cu
+    @(0.6500 mm, 3.2500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+[shorting_items]: Items shorting two nets (nets  and 3V3)
+    Local override; error
+    @(0.6500 mm, 7.2500 mm): Pad 1 [<no net>] of J1 on F.Cu
+    @(0.6500 mm, 7.2500 mm): Track [3V3] on F.Cu, length 4.8700 mm
+[shorting_items]: Items shorting two nets (nets 3V3 and )
+    Local override; error
+    @(0.6500 mm, 3.7500 mm): Track [3V3] on F.Cu, length 4.8400 mm
+    @(0.6500 mm, 3.7500 mm): Pad 8 [<no net>] of J1 on F.Cu
+[shorting_items]: Items shorting two nets (nets 3V3 and )
+    Local override; error
+    @(8.5100 mm, 4.0000 mm): Track [3V3] on F.Cu, length 0.7600 mm
+    @(8.4900 mm, 4.0000 mm): Pad 1 [<no net>] of R3 on F.Cu
+[shorting_items]: Items shorting two nets (nets 3V3 and )
+    Local override; error
+    @(0.6500 mm, 3.2500 mm): Track [3V3] on F.Cu, length 7.8400 mm
+    @(5.5200 mm, 3.0000 mm): Pad 1 [<no net>] of C1 on F.Cu
+[shorting_items]: Items shorting two nets (nets 3V3 and )
+    Local override; error
+    @(6.5100 mm, 8.0000 mm): Track [3V3] on F.Cu, length 2.5000 mm
+    @(6.4900 mm, 8.0000 mm): Pad 1 [<no net>] of R7 on F.Cu
+[shorting_items]: Items shorting two nets (nets  and 3V3)
+    Local override; error
+    @(5.5200 mm, 3.0000 mm): Pad 1 [<no net>] of C1 on F.Cu
+    @(0.6500 mm, 2.7500 mm): Track [3V3] on F.Cu, length 6.8400 mm
+[shorting_items]: Items shorting two nets (nets 3V3 and )
+    Local override; error
+    @(6.7500 mm, 4.0000 mm): Track [3V3] on F.Cu, length 3.2500 mm
+    @(6.5100 mm, 4.5000 mm): Pad 2 [<no net>] of R1 on F.Cu
+[shorting_items]: Items shorting two nets (nets 3V3 and )
+    Local override; error
+    @(9.5100 mm, 8.0000 mm): Track [3V3] on F.Cu, length 0.5000 mm
+    @(9.5100 mm, 8.0000 mm): Pad 2 [<no net>] of R9 on F.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.1050 mm)
+    Local override; error
+    @(8.4900 mm, 8.0000 mm): Pad 1 [<no net>] of R9 on F.Cu
+    @(8.5100 mm, 7.5000 mm): Track [3V3] on F.Cu, length 0.5000 mm
+[shorting_items]: Items shorting two nets (nets  and 3V3)
+    Local override; error
+    @(7.9800 mm, 3.0000 mm): Pad 2 [<no net>] of C2 on F.Cu
+    @(7.2500 mm, 3.0000 mm): Track [3V3] on F.Cu, length 1.2700 mm
+[shorting_items]: Items shorting two nets (nets  and 3V3)
+    Local override; error
+    @(0.6500 mm, 6.7500 mm): Pad 2 [<no net>] of J1 on F.Cu
+    @(0.6500 mm, 6.7500 mm): Track [3V3] on F.Cu, length 6.1000 mm
+[shorting_items]: Items shorting two nets (nets  and 3V3)
+    Local override; error
+    @(6.5100 mm, 4.5000 mm): Pad 2 [<no net>] of R1 on F.Cu
+    @(6.7500 mm, 4.5000 mm): Track [3V3] on F.Cu, length 0.5000 mm
+[shorting_items]: Items shorting two nets (nets  and 3V3)
+    Local override; error
+    @(6.5100 mm, 4.5000 mm): Pad 2 [<no net>] of R1 on F.Cu
+    @(6.7500 mm, 6.7500 mm): Track [3V3] on F.Cu, length 3.2500 mm
+[shorting_items]: Items shorting two nets (nets 3V3 and )
+    Local override; error
+    @(8.2500 mm, 4.5000 mm): Track [3V3] on F.Cu, length 1.0000 mm
+    @(8.4900 mm, 4.0000 mm): Pad 1 [<no net>] of R3 on F.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.1220 mm)
+    Local override; error
+    @(7.7500 mm, 3.5000 mm): Track [3V3] on F.Cu, length 0.5000 mm
+    @(8.4900 mm, 4.0000 mm): Pad 1 [<no net>] of R3 on F.Cu
+[shorting_items]: Items shorting two nets (nets  and 3V3)
+    Local override; error
+    @(7.0200 mm, 3.0000 mm): Pad 1 [<no net>] of C2 on F.Cu
+    @(7.2500 mm, 3.5000 mm): Track [3V3] on F.Cu, length 0.5000 mm
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.1220 mm)
+    Local override; error
+    @(8.2500 mm, 5.0000 mm): Track [3V3] on F.Cu, length 0.5000 mm
+    @(8.4900 mm, 4.0000 mm): Pad 1 [<no net>] of R3 on F.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.1220 mm)
+    Local override; error
+    @(6.5100 mm, 4.5000 mm): Pad 2 [<no net>] of R1 on F.Cu
+    @(7.2500 mm, 4.0000 mm): Track [3V3] on F.Cu, length 0.5000 mm
+[shorting_items]: Items shorting two nets (nets  and 3V3)
+    Local override; error
+    @(8.2500 mm, 5.5000 mm): Pad 20 [<no net>] of U1 on F.Cu
+    @(7.2500 mm, 5.5000 mm): Track [3V3] on F.Cu, length 1.0000 mm
+[shorting_items]: Items shorting two nets (nets  and 3V3)
+    Local override; error
+    @(8.2500 mm, 5.5000 mm): Pad 20 [<no net>] of U1 on F.Cu
+    @(8.2500 mm, 5.5000 mm): Track [3V3] on F.Cu, length 1.0000 mm
+[shorting_items]: Items shorting two nets (nets  and 3V3)
+    Local override; error
+    @(6.7500 mm, 6.5000 mm): Pad 25 [<no net>] of U1 on F.Cu
+    @(8.2500 mm, 6.5000 mm): Track [3V3] on F.Cu, length 1.5000 mm
+[shorting_items]: Items shorting two nets (nets  and 3V3)
+    Local override; error
+    @(6.7500 mm, 6.0000 mm): Pad 21 [<no net>] of U1 on F.Cu
+    @(6.7500 mm, 6.5000 mm): Track [3V3] on F.Cu, length 0.5000 mm
+[shorting_items]: Items shorting two nets (nets  and 3V3)
+    Local override; error
+    @(6.7500 mm, 6.0000 mm): Pad 21 [<no net>] of U1 on F.Cu
+    @(7.2500 mm, 6.0000 mm): Track [3V3] on F.Cu, length 0.5000 mm
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.1220 mm)
+    Local override; error
+    @(6.7500 mm, 4.0000 mm): Track [3V3] on F.Cu, length 0.5000 mm
+    @(6.5100 mm, 4.5000 mm): Pad 2 [<no net>] of R1 on F.Cu
+[shorting_items]: Items shorting two nets (nets  and 3V3)
+    Local override; error
+    @(6.7500 mm, 6.0000 mm): Pad 21 [<no net>] of U1 on F.Cu
+    @(7.7500 mm, 6.0000 mm): Track [3V3] on F.Cu, length 1.0000 mm
+[shorting_items]: Items shorting two nets (nets  and 3V3)
+    Local override; error
+    @(6.4800 mm, 3.0000 mm): Pad 2 [<no net>] of C1 on F.Cu
+    @(6.4800 mm, 3.0000 mm): Track [3V3] on F.Cu, length 0.2700 mm
+[shorting_items]: Items shorting two nets (nets 3V3 and )
+    Local override; error
+    @(6.7500 mm, 3.0000 mm): Track [3V3] on F.Cu, length 0.5000 mm
+    @(6.4800 mm, 3.0000 mm): Pad 2 [<no net>] of C1 on F.Cu
+[shorting_items]: Items shorting two nets (nets  and 3V3)
+    Local override; error
+    @(7.9800 mm, 3.0000 mm): Pad 2 [<no net>] of C2 on F.Cu
+    @(7.9800 mm, 3.0000 mm): Track [3V3] on F.Cu, length 0.2700 mm
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.1220 mm)
+    Local override; error
+    @(8.2500 mm, 3.0000 mm): Track [3V3] on F.Cu, length 0.5000 mm
+    @(8.4900 mm, 4.0000 mm): Pad 1 [<no net>] of R3 on F.Cu
+[shorting_items]: Items shorting two nets (nets  and 3V3)
+    Local override; error
+    @(7.9800 mm, 3.0000 mm): Pad 2 [<no net>] of C2 on F.Cu
+    @(9.4800 mm, 3.0000 mm): Track [3V3] on F.Cu, length 1.2300 mm
+[shorting_items]: Items shorting two nets (nets  and GND)
+    Local override; error
+    @(3.9000 mm, 0.8500 mm): Pad MP [<no net>] of J1 on F.Cu
+    @(3.9000 mm, 0.8500 mm): Track [GND] on F.Cu, length 0.1500 mm
+[shorting_items]: Items shorting two nets (nets  and GND)
+    Local override; error
+    @(3.9000 mm, 9.1500 mm): Pad MP [<no net>] of J1 on F.Cu
+    @(3.9000 mm, 9.1500 mm): Track [GND] on F.Cu, length 0.1500 mm
+[shorting_items]: Items shorting two nets (nets  and GND)
+    Local override; error
+    @(13.9000 mm, 0.8500 mm): Pad MP [<no net>] of J2 on F.Cu
+    @(13.9000 mm, 0.8500 mm): Track [GND] on F.Cu, length 0.1500 mm
+[shorting_items]: Items shorting two nets (nets GND and )
+    Local override; error
+    @(13.9000 mm, 9.1500 mm): Track [GND] on F.Cu, length 0.1500 mm
+    @(13.9000 mm, 9.1500 mm): Pad MP [<no net>] of J2 on F.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0255 mm)
+    Local override; error
+    @(6.7500 mm, 6.7500 mm): Track [3V3] on F.Cu, length 3.2500 mm
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu, priority 0
+[shorting_items]: Items shorting two nets (nets  and 3V3)
+    Local override; error
+    @(6.5100 mm, 4.5000 mm): Pad 2 [<no net>] of R1 on F.Cu
+    @(6.5100 mm, 4.5000 mm): Track [3V3] on F.Cu, length 1.0000 mm
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.1220 mm)
+    Local override; error
+    @(8.4900 mm, 4.0000 mm): Pad 1 [<no net>] of R3 on F.Cu
+    @(6.7500 mm, 3.5000 mm): Track [3V3] on F.Cu, length 1.5000 mm
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0000 mm)
+    Local override; error
+    @(0.6500 mm, 6.2500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu, priority 0
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0000 mm)
+    Local override; error
+    @(4.5000 mm, 5.0000 mm): Track [3V3] on F.Cu, length 2.7500 mm
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu, priority 0
+[shorting_items]: Items shorting two nets (nets 3V3 and )
+    Local override; error
+    @(0.6500 mm, 5.7500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+    @(0.6500 mm, 5.7500 mm): Pad 4 [<no net>] of J1 on F.Cu
+[shorting_items]: Items shorting two nets (nets  and 3V3)
+    Local override; error
+    @(4.4900 mm, 5.0000 mm): Pad 1 [<no net>] of R5 on F.Cu
+    @(0.6500 mm, 5.2500 mm): Track [3V3] on F.Cu, length 3.8400 mm
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0000 mm)
+    Local override; error
+    @(0.6500 mm, 5.2500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu, priority 0
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0000 mm)
+    Local override; error
+    @(0.6500 mm, 6.7500 mm): Track [3V3] on F.Cu, length 6.1000 mm
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu, priority 0
+[shorting_items]: Items shorting two nets (nets  and 3V3)
+    Local override; error
+    @(4.4900 mm, 5.0000 mm): Pad 1 [<no net>] of R5 on F.Cu
+    @(0.6500 mm, 4.7500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+[shorting_items]: Items shorting two nets (nets  and 3V3)
+    Local override; error
+    @(0.6500 mm, 4.2500 mm): Pad 7 [<no net>] of J1 on F.Cu
+    @(0.6500 mm, 4.2500 mm): Track [3V3] on F.Cu, length 4.8400 mm
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0220 mm)
+    Local override; error
+    @(6.5100 mm, 4.5000 mm): Track [3V3] on F.Cu, length 1.0000 mm
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu, priority 0
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.1955 mm)
+    Local override; error
+    @(4.4900 mm, 5.2500 mm): Track [3V3] on F.Cu, length 0.2500 mm
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu, priority 0
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0000 mm)
+    Local override; error
+    @(8.4900 mm, 7.2500 mm): Track [3V3] on F.Cu, length 1.0000 mm
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu, priority 0
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0000 mm)
+    Local override; error
+    @(5.5200 mm, 7.2500 mm): Track [3V3] on F.Cu, length 1.5000 mm
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu, priority 0
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0000 mm)
+    Local override; error
+    @(0.6500 mm, 3.2500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu, priority 0
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0000 mm)
+    Local override; error
+    @(0.6500 mm, 5.2500 mm): Track [3V3] on F.Cu, length 3.8400 mm
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu, priority 0
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0000 mm)
+    Local override; error
+    @(0.6500 mm, 5.7500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu, priority 0
+[shorting_items]: Items shorting two nets (nets  and 3V3)
+    Local override; error
+    @(7.7500 mm, 5.5000 mm): Pad 19 [<no net>] of U1 on F.Cu
+    @(6.5100 mm, 5.5000 mm): Track [3V3] on F.Cu, length 1.2400 mm
+[shorting_items]: Items shorting two nets (nets  and 3V3)
+    Local override; error
+    @(5.5100 mm, 5.0000 mm): Pad 2 [<no net>] of R5 on F.Cu
+    @(5.5100 mm, 5.0000 mm): Track [3V3] on F.Cu, length 1.2400 mm
+[shorting_items]: Items shorting two nets (nets  and 3V3)
+    Local override; error
+    @(5.5200 mm, 3.0000 mm): Pad 1 [<no net>] of C1 on F.Cu
+    @(0.6500 mm, 2.7500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0150 mm)
+    Local override; error
+    @(7.2500 mm, 4.5000 mm): Pad 10 [<no net>] of U1 on F.Cu
+    @(7.4900 mm, 7.2500 mm): Track [3V3] on F.Cu, length 3.2500 mm
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0050 mm)
+    Local override; error
+    @(7.0200 mm, 7.2500 mm): Track [3V3] on F.Cu, length 4.2500 mm
+    @(7.2500 mm, 4.5000 mm): Pad 10 [<no net>] of U1 on F.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0000 mm)
+    Local override; error
+    @(0.6500 mm, 4.7500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu, priority 0
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0000 mm)
+    Local override; error
+    @(9.5100 mm, 8.0000 mm): Track [3V3] on F.Cu, length 0.5000 mm
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu, priority 0
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0000 mm)
+    Local override; error
+    @(5.5100 mm, 5.0000 mm): Track [3V3] on F.Cu, length 1.2400 mm
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu, priority 0
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0000 mm)
+    Local override; error
+    @(6.5100 mm, 8.0000 mm): Track [3V3] on F.Cu, length 2.5000 mm
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu, priority 0
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0355 mm)
+    Local override; error
+    @(6.5100 mm, 5.5000 mm): Track [3V3] on F.Cu, length 1.2400 mm
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu, priority 0
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0000 mm)
+    Local override; error
+    @(4.0000 mm, 6.2500 mm): Track [3V3] on F.Cu, length 1.2500 mm
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu, priority 0
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.1050 mm)
+    Local override; error
+    @(8.4900 mm, 8.0000 mm): Pad 1 [<no net>] of R9 on F.Cu
+    @(9.5100 mm, 7.5000 mm): Track [3V3] on F.Cu, length 1.0000 mm
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0000 mm)
+    Local override; error
+    @(7.5100 mm, 8.0000 mm): Track [3V3] on F.Cu, length 3.5000 mm
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu, priority 0
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0000 mm)
+    Local override; error
+    @(0.6500 mm, 2.7500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu, priority 0
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0000 mm)
+    Local override; error
+    @(7.4900 mm, 7.2500 mm): Track [3V3] on F.Cu, length 3.2500 mm
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu, priority 0
+[shorting_items]: Items shorting two nets (nets 3V3 and )
+    Local override; error
+    @(4.0000 mm, 5.0000 mm): Track [3V3] on F.Cu, length 3.7500 mm
+    @(4.4900 mm, 5.0000 mm): Pad 1 [<no net>] of R5 on F.Cu
+[shorting_items]: Items shorting two nets (nets  and 3V3)
+    Local override; error
+    @(8.4900 mm, 8.0000 mm): Pad 1 [<no net>] of R9 on F.Cu
+    @(8.5100 mm, 8.0000 mm): Track [3V3] on F.Cu, length 1.0000 mm
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0000 mm)
+    Local override; error
+    @(7.0200 mm, 7.2500 mm): Track [3V3] on F.Cu, length 4.2500 mm
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu, priority 0
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0000 mm)
+    Local override; error
+    @(0.6500 mm, 4.2500 mm): Track [3V3] on F.Cu, length 4.8400 mm
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu, priority 0
+[shorting_items]: Items shorting two nets (nets  and 3V3)
+    Local override; error
+    @(7.2500 mm, 4.5000 mm): Pad 10 [<no net>] of U1 on F.Cu
+    @(7.5100 mm, 4.5000 mm): Track [3V3] on F.Cu, length 0.2600 mm
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.1050 mm)
+    Local override; error
+    @(5.5100 mm, 5.0000 mm): Pad 2 [<no net>] of R5 on F.Cu
+    @(5.4900 mm, 4.2500 mm): Track [3V3] on F.Cu, length 0.2500 mm
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0000 mm)
+    Local override; error
+    @(8.5100 mm, 7.5000 mm): Track [3V3] on F.Cu, length 0.5000 mm
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu, priority 0
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0000 mm)
+    Local override; error
+    @(7.0200 mm, 7.2500 mm): Track [3V3] on F.Cu, length 0.5300 mm
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu, priority 0
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0000 mm)
+    Local override; error
+    @(4.0000 mm, 5.0000 mm): Track [3V3] on F.Cu, length 3.7500 mm
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu, priority 0
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.1271 mm)
+    Local override; error
+    @(7.9800 mm, 3.0000 mm): Pad 2 [<no net>] of C2 on F.Cu
+    @(7.7500 mm, 4.5000 mm): Track [3V3] on F.Cu, length 1.0000 mm
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0000 mm)
+    Local override; error
+    @(9.5100 mm, 7.5000 mm): Track [3V3] on F.Cu, length 1.0000 mm
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu, priority 0
+[shorting_items]: Items shorting two nets (nets 3V3 and )
+    Local override; error
+    @(6.4900 mm, 7.2500 mm): Track [3V3] on F.Cu, length 0.7500 mm
+    @(6.4900 mm, 8.0000 mm): Pad 1 [<no net>] of R7 on F.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0000 mm)
+    Local override; error
+    @(8.5100 mm, 7.0000 mm): Track [3V3] on F.Cu, length 2.0000 mm
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu, priority 0
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0000 mm)
+    Local override; error
+    @(6.4900 mm, 7.2500 mm): Track [3V3] on F.Cu, length 2.0000 mm
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu, priority 0
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0000 mm)
+    Local override; error
+    @(8.5100 mm, 8.0000 mm): Track [3V3] on F.Cu, length 1.0000 mm
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu, priority 0
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0150 mm)
+    Local override; error
+    @(6.7500 mm, 5.5000 mm): Pad 17 [<no net>] of U1 on F.Cu
+    @(6.5100 mm, 7.0000 mm): Track [3V3] on F.Cu, length 1.5000 mm
+[shorting_items]: Items shorting two nets (nets 3V3 and )
+    Local override; error
+    @(8.4900 mm, 7.2500 mm): Track [3V3] on F.Cu, length 3.2500 mm
+    @(8.4900 mm, 4.0000 mm): Pad 1 [<no net>] of R3 on F.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0000 mm)
+    Local override; error
+    @(0.6500 mm, 5.7500 mm): Track [3V3] on F.Cu, length 3.8500 mm
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu, priority 0
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0000 mm)
+    Local override; error
+    @(0.6500 mm, 3.2500 mm): Track [3V3] on F.Cu, length 7.8400 mm
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu, priority 0
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0000 mm)
+    Local override; error
+    @(0.6500 mm, 7.2500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu, priority 0
+[shorting_items]: Items shorting two nets (nets  and 3V3)
+    Local override; error
+    @(4.4900 mm, 5.0000 mm): Pad 1 [<no net>] of R5 on F.Cu
+    @(4.5000 mm, 5.7500 mm): Track [3V3] on F.Cu, length 0.7500 mm
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.1955 mm)
+    Local override; error
+    @(5.4900 mm, 4.2500 mm): Track [3V3] on F.Cu, length 0.2500 mm
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu, priority 0
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0000 mm)
+    Local override; error
+    @(0.6500 mm, 7.2500 mm): Track [3V3] on F.Cu, length 4.8700 mm
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu, priority 0
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0000 mm)
+    Local override; error
+    @(0.6500 mm, 4.7500 mm): Track [3V3] on F.Cu, length 6.6000 mm
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu, priority 0
+[shorting_items]: Items shorting two nets (nets 3V3 and )
+    Local override; error
+    @(8.4900 mm, 3.2500 mm): Track [3V3] on F.Cu, length 4.7500 mm
+    @(8.4900 mm, 4.0000 mm): Pad 1 [<no net>] of R3 on F.Cu
+[shorting_items]: Items shorting two nets (nets  and 3V3)
+    Local override; error
+    @(0.6500 mm, 6.7500 mm): Pad 2 [<no net>] of J1 on F.Cu
+    @(0.6500 mm, 6.7500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0000 mm)
+    Local override; error
+    @(0.6500 mm, 2.7500 mm): Track [3V3] on F.Cu, length 6.8400 mm
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu, priority 0
+[shorting_items]: Items shorting two nets (nets  and 3V3)
+    Local override; error
+    @(5.5200 mm, 3.0000 mm): Pad 1 [<no net>] of C1 on F.Cu
+    @(5.5200 mm, 7.2500 mm): Track [3V3] on F.Cu, length 4.2500 mm
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0000 mm)
+    Local override; error
+    @(0.6500 mm, 4.2500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu, priority 0
+[shorting_items]: Items shorting two nets (nets 3V3 and )
+    Local override; error
+    @(7.2500 mm, 4.7500 mm): Track [3V3] on F.Cu, length 0.2500 mm
+    @(7.2500 mm, 4.5000 mm): Pad 10 [<no net>] of U1 on F.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0000 mm)
+    Local override; error
+    @(0.6500 mm, 3.7500 mm): Track [3V3] on F.Cu, length 4.8400 mm
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu, priority 0
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0000 mm)
+    Local override; error
+    @(6.5100 mm, 7.0000 mm): Track [3V3] on F.Cu, length 1.5000 mm
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu, priority 0
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0000 mm)
+    Local override; error
+    @(6.4900 mm, 7.2500 mm): Track [3V3] on F.Cu, length 0.7500 mm
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu, priority 0
+[shorting_items]: Items shorting two nets (nets 3V3 and )
+    Local override; error
+    @(7.4900 mm, 2.7500 mm): Track [3V3] on F.Cu, length 5.2500 mm
+    @(7.5100 mm, 8.0000 mm): Pad 2 [<no net>] of R7 on F.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0000 mm)
+    Local override; error
+    @(6.7500 mm, 4.0000 mm): Track [3V3] on F.Cu, length 3.2500 mm
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu, priority 0
+[shorting_items]: Items shorting two nets (nets 3V3 and )
+    Local override; error
+    @(0.6500 mm, 3.7500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+    @(8.4900 mm, 4.0000 mm): Pad 1 [<no net>] of R3 on F.Cu
+[shorting_items]: Items shorting two nets (nets  and 3V3)
+    Local override; error
+    @(5.5100 mm, 5.0000 mm): Pad 2 [<no net>] of R5 on F.Cu
+    @(5.4900 mm, 3.7500 mm): Track [3V3] on F.Cu, length 4.2500 mm
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0000 mm)
+    Local override; error
+    @(4.5000 mm, 5.7500 mm): Track [3V3] on F.Cu, length 0.7500 mm
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu, priority 0
+[shorting_items]: Items shorting two nets (nets  and 3V3)
+    Local override; error
+    @(0.6500 mm, 6.2500 mm): Pad 3 [<no net>] of J1 on F.Cu
+    @(0.6500 mm, 6.2500 mm): Track [3V3] on F.Cu, length 3.3500 mm
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0000 mm)
+    Local override; error
+    @(8.4900 mm, 7.2500 mm): Track [3V3] on F.Cu, length 3.2500 mm
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu, priority 0
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0000 mm)
+    Local override; error
+    @(8.4900 mm, 3.2500 mm): Track [3V3] on F.Cu, length 4.7500 mm
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu, priority 0
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0000 mm)
+    Local override; error
+    @(0.6500 mm, 6.7500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu, priority 0
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0000 mm)
+    Local override; error
+    @(7.4900 mm, 2.7500 mm): Track [3V3] on F.Cu, length 5.2500 mm
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu, priority 0
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0000 mm)
+    Local override; error
+    @(5.5200 mm, 7.2500 mm): Track [3V3] on F.Cu, length 4.2500 mm
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu, priority 0
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0000 mm)
+    Local override; error
+    @(0.6500 mm, 6.2500 mm): Track [3V3] on F.Cu, length 3.3500 mm
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu, priority 0
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0000 mm)
+    Local override; error
+    @(5.4900 mm, 3.7500 mm): Track [3V3] on F.Cu, length 4.2500 mm
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu, priority 0
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0000 mm)
+    Local override; error
+    @(0.6500 mm, 3.7500 mm): Track [3V3] on F.Cu, length 10.0000 mm
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu, priority 0
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0000 mm)
+    Local override; error
+    @(5.5100 mm, 5.0000 mm): Pad 2 [<no net>] of R5 on F.Cu
+    @(5.4900 mm, 4.5000 mm): Pad 1 [<no net>] of R1 on F.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0000 mm)
+    Local override; error
+    @(6.4900 mm, 8.0000 mm): Pad 1 [<no net>] of R7 on F.Cu
+    @(6.5100 mm, 8.0000 mm): Pad 2 [<no net>] of R6 on F.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0000 mm)
+    Local override; error
+    @(7.5100 mm, 8.0000 mm): Pad 2 [<no net>] of R7 on F.Cu
+    @(7.4900 mm, 8.0000 mm): Pad 1 [<no net>] of R8 on F.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0000 mm)
+    Local override; error
+    @(6.4800 mm, 3.0000 mm): Pad 2 [<no net>] of C1 on F.Cu
+    @(7.0200 mm, 3.0000 mm): Pad 1 [<no net>] of C2 on F.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0400 mm)
+    Local override; error
+    @(6.4800 mm, 3.0000 mm): Pad 2 [<no net>] of C1 on F.Cu
+    @(6.7500 mm, 3.5000 mm): Pad 1 [<no net>] of U1 on F.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0000 mm)
+    Local override; error
+    @(8.4900 mm, 4.0000 mm): Pad 1 [<no net>] of R3 on F.Cu
+    @(8.5100 mm, 4.0000 mm): Pad 2 [<no net>] of R4 on F.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0300 mm)
+    Local override; error
+    @(8.4900 mm, 4.0000 mm): Pad 1 [<no net>] of R3 on F.Cu
+    @(8.2500 mm, 4.5000 mm): Pad 12 [<no net>] of U1 on F.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0300 mm)
+    Local override; error
+    @(8.4900 mm, 4.0000 mm): Pad 1 [<no net>] of R3 on F.Cu
+    @(8.2500 mm, 3.5000 mm): Pad 4 [<no net>] of U1 on F.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0000 mm)
+    Local override; error
+    @(8.4900 mm, 4.0000 mm): Pad 1 [<no net>] of R3 on F.Cu
+    @(8.2500 mm, 4.0000 mm): Pad 8 [<no net>] of U1 on F.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0400 mm)
+    Local override; error
+    @(6.7500 mm, 3.5000 mm): Pad 1 [<no net>] of U1 on F.Cu
+    @(7.0200 mm, 3.0000 mm): Pad 1 [<no net>] of C2 on F.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0400 mm)
+    Local override; error
+    @(7.2500 mm, 3.5000 mm): Pad 2 [<no net>] of U1 on F.Cu
+    @(7.0200 mm, 3.0000 mm): Pad 1 [<no net>] of C2 on F.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0300 mm)
+    Local override; error
+    @(7.2500 mm, 3.5000 mm): Pad 2 [<no net>] of U1 on F.Cu
+    @(7.4900 mm, 4.0000 mm): Pad 1 [<no net>] of R4 on F.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0400 mm)
+    Local override; error
+    @(7.7500 mm, 3.5000 mm): Pad 3 [<no net>] of U1 on F.Cu
+    @(7.9800 mm, 3.0000 mm): Pad 2 [<no net>] of C2 on F.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0300 mm)
+    Local override; error
+    @(7.7500 mm, 3.5000 mm): Pad 3 [<no net>] of U1 on F.Cu
+    @(7.4900 mm, 4.0000 mm): Pad 1 [<no net>] of R4 on F.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0300 mm)
+    Local override; error
+    @(8.2500 mm, 3.5000 mm): Pad 4 [<no net>] of U1 on F.Cu
+    @(8.5100 mm, 4.0000 mm): Pad 2 [<no net>] of R4 on F.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0400 mm)
+    Local override; error
+    @(8.2500 mm, 3.5000 mm): Pad 4 [<no net>] of U1 on F.Cu
+    @(7.9800 mm, 3.0000 mm): Pad 2 [<no net>] of C2 on F.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0400 mm)
+    Local override; error
+    @(8.2500 mm, 3.5000 mm): Pad 4 [<no net>] of U1 on F.Cu
+    @(8.5200 mm, 3.0000 mm): Pad 1 [<no net>] of C3 on F.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0300 mm)
+    Local override; error
+    @(6.7500 mm, 4.0000 mm): Pad 5 [<no net>] of U1 on F.Cu
+    @(6.5100 mm, 4.5000 mm): Pad 2 [<no net>] of R1 on F.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0000 mm)
+    Local override; error
+    @(7.2500 mm, 4.0000 mm): Pad 6 [<no net>] of U1 on F.Cu
+    @(7.4900 mm, 4.0000 mm): Pad 1 [<no net>] of R4 on F.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0000 mm)
+    Local override; error
+    @(7.7500 mm, 4.0000 mm): Pad 7 [<no net>] of U1 on F.Cu
+    @(7.4900 mm, 4.0000 mm): Pad 1 [<no net>] of R4 on F.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0000 mm)
+    Local override; error
+    @(8.2500 mm, 4.0000 mm): Pad 8 [<no net>] of U1 on F.Cu
+    @(8.5100 mm, 4.0000 mm): Pad 2 [<no net>] of R4 on F.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0000 mm)
+    Local override; error
+    @(6.7500 mm, 4.5000 mm): Pad 9 [<no net>] of U1 on F.Cu
+    @(6.5100 mm, 4.5000 mm): Pad 2 [<no net>] of R1 on F.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0300 mm)
+    Local override; error
+    @(7.2500 mm, 4.5000 mm): Pad 10 [<no net>] of U1 on F.Cu
+    @(7.4900 mm, 4.0000 mm): Pad 1 [<no net>] of R4 on F.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0300 mm)
+    Local override; error
+    @(7.7500 mm, 4.5000 mm): Pad 11 [<no net>] of U1 on F.Cu
+    @(7.4900 mm, 4.0000 mm): Pad 1 [<no net>] of R4 on F.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0300 mm)
+    Local override; error
+    @(8.2500 mm, 4.5000 mm): Pad 12 [<no net>] of U1 on F.Cu
+    @(8.5100 mm, 4.0000 mm): Pad 2 [<no net>] of R4 on F.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0300 mm)
+    Local override; error
+    @(6.7500 mm, 5.0000 mm): Pad 13 [<no net>] of U1 on F.Cu
+    @(6.5100 mm, 4.5000 mm): Pad 2 [<no net>] of R1 on F.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0000 mm)
+    Local override; error
+    @(8.5200 mm, 3.0000 mm): Pad 1 [<no net>] of C3 on F.Cu
+    @(7.9800 mm, 3.0000 mm): Pad 2 [<no net>] of C2 on F.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0000 mm)
+    Local override; error
+    @(8.4900 mm, 8.0000 mm): Pad 1 [<no net>] of R9 on F.Cu
+    @(8.5100 mm, 8.0000 mm): Pad 2 [<no net>] of R8 on F.Cu
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(9.0000 mm, 2.8300 mm): Reference field of R3
+    @(8.0000 mm, 2.8300 mm): Reference field of R4
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(9.0000 mm, 2.8300 mm): Reference field of R3
+    @(8.8922 mm, 3.3600 mm): Segment of C3 on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(5.4000 mm, 3.1000 mm): Segment of U1 on F.Silkscreen
+    @(9.0000 mm, 2.8300 mm): Reference field of R3
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(9.0000 mm, 2.8300 mm): Reference field of R3
+    @(9.0000 mm, 1.8400 mm): Reference field of C3
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(9.0000 mm, 2.8300 mm): Reference field of R3
+    @(7.5000 mm, 2.1000 mm): Reference field of U1
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(9.0000 mm, 2.8300 mm): Reference field of R3
+    @(7.5000 mm, 1.8400 mm): Reference field of C2
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(9.0000 mm, 1.8400 mm): Reference field of C3
+    @(8.0000 mm, 2.8300 mm): Reference field of R4
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(5.4000 mm, 3.1000 mm): Segment of U1 on F.Silkscreen
+    @(8.0000 mm, 2.8300 mm): Reference field of R4
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(8.8000 mm, 5.0000 mm): Reference field of J2
+    @(8.8464 mm, 4.3800 mm): Segment of R3 on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(9.0000 mm, 2.8300 mm): Reference field of R3
+    @(8.8922 mm, 2.6400 mm): Segment of C3 on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(4.9000 mm, 6.9000 mm): Segment of U1 on F.Silkscreen
+    @(9.0000 mm, 6.8300 mm): Reference field of R9
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(9.0000 mm, 1.8400 mm): Reference field of C3
+    @(7.5000 mm, 1.8400 mm): Reference field of C2
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(5.4000 mm, 3.1000 mm): Segment of U1 on F.Silkscreen
+    @(6.0000 mm, 3.3300 mm): Reference field of R1
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(5.4000 mm, 3.1000 mm): Segment of U1 on F.Silkscreen
+    @(7.0000 mm, 9.1500 mm): Segment of J1 on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(8.0000 mm, 2.8300 mm): Reference field of R4
+    @(7.3922 mm, 2.6400 mm): Segment of C2 on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(8.0000 mm, 2.8300 mm): Reference field of R4
+    @(7.5000 mm, 2.1000 mm): Reference field of U1
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(8.0000 mm, 2.8300 mm): Reference field of R4
+    @(7.5000 mm, 1.8400 mm): Reference field of C2
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(6.0000 mm, 1.8400 mm): Reference field of C1
+    @(7.5000 mm, 2.1000 mm): Reference field of U1
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(6.0000 mm, 1.8400 mm): Reference field of C1
+    @(7.5000 mm, 1.8400 mm): Reference field of C2
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(7.5000 mm, 2.1000 mm): Reference field of U1
+    @(7.5000 mm, 1.8400 mm): Reference field of C2
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(7.5000 mm, 1.8400 mm): Reference field of C2
+    @(7.0000 mm, 9.1500 mm): Segment of J1 on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(8.0000 mm, 6.8300 mm): Reference field of R8
+    @(9.0000 mm, 6.8300 mm): Reference field of R9
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(7.0000 mm, 6.8300 mm): Reference field of R7
+    @(6.0000 mm, 6.8300 mm): Reference field of R6
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(4.9000 mm, 6.9000 mm): Segment of U1 on F.Silkscreen
+    @(6.0000 mm, 6.8300 mm): Reference field of R6
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(7.0000 mm, 6.8300 mm): Reference field of R7
+    @(8.0000 mm, 6.8300 mm): Reference field of R8
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(4.9000 mm, 6.9000 mm): Segment of U1 on F.Silkscreen
+    @(8.0000 mm, 6.8300 mm): Reference field of R8
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(5.0000 mm, 3.8300 mm): Reference field of R5
+    @(5.8464 mm, 4.1200 mm): Segment of R1 on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(4.8464 mm, 4.6200 mm): Segment of R5 on F.Silkscreen
+    @(4.9000 mm, 3.1000 mm): Segment of U1 on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(4.9000 mm, 3.1000 mm): Segment of U1 on F.Silkscreen
+    @(4.8464 mm, 5.3800 mm): Segment of R5 on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(5.0000 mm, 3.8300 mm): Reference field of R5
+    @(4.9000 mm, 3.1000 mm): Segment of U1 on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(5.0000 mm, 3.8300 mm): Reference field of R5
+    @(6.0000 mm, 3.3300 mm): Reference field of R1
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(7.0000 mm, 6.8300 mm): Reference field of R7
+    @(4.9000 mm, 6.9000 mm): Segment of U1 on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(4.9000 mm, 6.9000 mm): Segment of U1 on F.Silkscreen
+    @(7.0000 mm, 9.1500 mm): Segment of J1 on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(7.5000 mm, 2.1000 mm): Reference field of U1
+    @(7.0000 mm, 9.1500 mm): Segment of J1 on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(6.8464 mm, 7.6200 mm): Segment of R7 on F.Silkscreen
+    @(7.0000 mm, 9.1500 mm): Segment of J1 on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(6.8464 mm, 8.3800 mm): Segment of R7 on F.Silkscreen
+    @(7.0000 mm, 9.1500 mm): Segment of J1 on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(5.0000 mm, 3.8300 mm): Reference field of R5
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(7.0000 mm, 6.8300 mm): Reference field of R7
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(9.0000 mm, 2.8300 mm): Reference field of R3
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(8.8000 mm, 5.0000 mm): Reference field of J2
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(5.4000 mm, 3.1000 mm): Segment of U1 on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(4.9000 mm, 6.9000 mm): Segment of U1 on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(10.1000 mm, 3.1000 mm): Segment of U1 on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(7.0000 mm, 9.1500 mm): Segment of J1 on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(6.0000 mm, 3.3300 mm): Reference field of R1
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(6.0000 mm, 6.8300 mm): Reference field of R6
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(7.3922 mm, 3.3600 mm): Segment of C2 on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(8.0000 mm, 2.8300 mm): Reference field of R4
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(7.8464 mm, 3.6200 mm): Segment of R4 on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(7.8464 mm, 4.3800 mm): Segment of R4 on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(9.0000 mm, 6.8300 mm): Reference field of R9
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(8.0000 mm, 6.8300 mm): Reference field of R8
+[lib_footprint_mismatch]: Footprint 'BNO085_SIP_LGA-28_5.2x3.8mm_P0.5mm' does not match copy in library 'bno085_carrier'.
+    Local override; warning
+    @(7.5000 mm, 5.0000 mm): Footprint U1
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; warning
+    @(0.5000 mm, 9.5000 mm): Segment on Edge.Cuts
+    @(1.2000 mm, 7.6600 mm): Segment of J1 on F.Silkscreen
+[isolated_copper]: Isolated copper fill
+    Local override; warning
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu, priority 0
+[isolated_copper]: Isolated copper fill
+    Local override; warning
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on B.Cu, priority 0
+
+** Found 3 unconnected pads **
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(3.9000 mm, 0.8500 mm): Track [GND] on F.Cu, length 0.1500 mm
+    @(3.9000 mm, 9.1500 mm): Track [GND] on F.Cu, length 0.1500 mm
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(13.9000 mm, 0.8500 mm): Track [GND] on F.Cu, length 0.1500 mm
+    @(3.9000 mm, 0.8500 mm): Track [GND] on F.Cu, length 0.1500 mm
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(13.9000 mm, 9.1500 mm): Track [GND] on F.Cu, length 0.1500 mm
+    @(13.9000 mm, 0.8500 mm): Track [GND] on F.Cu, length 0.1500 mm
+
+** Found 0 Footprint errors **
+
+** End of Report **

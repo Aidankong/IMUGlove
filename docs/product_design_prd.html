@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IMUGlove 五指无线数采手套 PRD v0.3</title>
+  <style>
+    :root {
+      --ink: #18212f;
+      --muted: #5c6778;
+      --line: #dce3ec;
+      --panel: #ffffff;
+      --soft: #f4f7fb;
+      --blue: #2364aa;
+      --teal: #178f89;
+      --green: #2f8f4e;
+      --amber: #c97912;
+      --red: #c24134;
+      --purple: #6b4db5;
+      --shadow: 0 18px 50px rgba(24, 33, 47, .10);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "Microsoft YaHei", Arial, sans-serif;
+      color: var(--ink);
+      background: #eef3f8;
+      line-height: 1.55;
+    }
+
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .page {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 28px;
+    }
+
+    .hero {
+      background: #f9fbfd;
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      padding: 36px;
+      display: grid;
+      grid-template-columns: 1.05fr .95fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    .eyebrow {
+      color: var(--teal);
+      font-weight: 700;
+      letter-spacing: 0;
+      margin: 0 0 8px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 42px;
+      line-height: 1.12;
+      letter-spacing: 0;
+    }
+
+    h2 {
+      margin: 0 0 16px;
+      font-size: 26px;
+      letter-spacing: 0;
+    }
+
+    h3 {
+      margin: 0 0 10px;
+      font-size: 18px;
+      letter-spacing: 0;
+    }
+
+    p { margin: 0 0 12px; }
+
+    .lead {
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: 17px;
+      max-width: 760px;
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    .pill {
+      border: 1px solid var(--line);
+      background: #fff;
+      padding: 7px 11px;
+      font-size: 13px;
+      font-weight: 650;
+      color: #303b4d;
+    }
+
+    .hero-visual {
+      min-height: 360px;
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, #ffffff 0%, #edf5f8 100%);
+      display: grid;
+      place-items: center;
+      padding: 12px;
+    }
+
+    .section {
+      margin-top: 28px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      padding: 28px;
+    }
+
+    .grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+    .card {
+      border: 1px solid var(--line);
+      background: #fff;
+      padding: 18px;
+    }
+
+    .card h3 {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 42px;
+      height: 24px;
+      padding: 0 8px;
+      font-size: 12px;
+      font-weight: 750;
+      color: #fff;
+      background: var(--blue);
+    }
+
+    .tag.teal { background: var(--teal); }
+    .tag.green { background: var(--green); }
+    .tag.amber { background: var(--amber); }
+    .tag.red { background: var(--red); }
+    .tag.purple { background: var(--purple); }
+
+    .metric {
+      display: grid;
+      gap: 4px;
+      border-left: 4px solid var(--blue);
+      background: #f7fafd;
+      padding: 14px;
+    }
+
+    .metric strong {
+      font-size: 26px;
+      line-height: 1;
+    }
+
+    .metric span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      background: #fff;
+    }
+
+    th, td {
+      border: 1px solid var(--line);
+      padding: 10px 12px;
+      vertical-align: top;
+      text-align: left;
+    }
+
+    th {
+      background: #edf3fa;
+      color: #243246;
+      font-weight: 750;
+    }
+
+    .note {
+      background: #fff8ea;
+      border: 1px solid #f2d3a2;
+      color: #5a3d12;
+      padding: 14px 16px;
+      margin-top: 14px;
+    }
+
+    .arch {
+      display: grid;
+      grid-template-columns: 1.2fr .15fr 1fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .swimlane {
+      border: 1px solid var(--line);
+      background: #f8fbfd;
+      padding: 16px;
+    }
+
+    .lane-title {
+      font-weight: 800;
+      margin-bottom: 12px;
+      color: var(--blue);
+    }
+
+    .block {
+      background: #fff;
+      border: 1px solid var(--line);
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .arrow {
+      display: grid;
+      place-items: center;
+      color: var(--blue);
+      font-size: 34px;
+      font-weight: 700;
+    }
+
+    .module-map {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .module {
+      padding: 14px;
+      min-height: 120px;
+      border: 1px solid var(--line);
+      background: #fbfcfe;
+    }
+
+    .module strong {
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    .module p {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .timeline {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .phase {
+      border-top: 5px solid var(--blue);
+      background: #f9fbfd;
+      border-left: 1px solid var(--line);
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      padding: 14px;
+      min-height: 150px;
+    }
+
+    .phase:nth-child(2) { border-top-color: var(--teal); }
+    .phase:nth-child(3) { border-top-color: var(--green); }
+    .phase:nth-child(4) { border-top-color: var(--amber); }
+    .phase:nth-child(5) { border-top-color: var(--purple); }
+    .phase:nth-child(6) { border-top-color: var(--red); }
+
+    .phase b {
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .phase span {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+
+    .heat td:first-child {
+      font-weight: 750;
+      width: 170px;
+    }
+
+    .ok { background: #e9f7ee; color: #185b2f; }
+    .mid { background: #fff4dd; color: #6a4206; }
+    .hot { background: #fdecea; color: #8b2319; }
+
+    .footer {
+      color: var(--muted);
+      font-size: 13px;
+      margin: 26px 0 8px;
+      text-align: center;
+    }
+
+    @media (max-width: 960px) {
+      .hero,
+      .arch,
+      .grid.cols-2,
+      .grid.cols-3,
+      .grid.cols-4,
+      .timeline,
+      .module-map {
+        grid-template-columns: 1fr;
+      }
+
+      h1 { font-size: 32px; }
+      .page { padding: 16px; }
+    }
+
+    @media print {
+      body { background: #fff; }
+      .page { max-width: none; padding: 0; }
+      .section, .hero { box-shadow: none; break-inside: avoid; }
+      a { color: #000; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">PRD v0.3 / Alpha + Beta Productization</p>
+        <h1>IMUGlove 五指无线数采手套</h1>
+        <p class="lead">一份面向工程落地的产品设计 PRD：把 16-IMU 手套拆成掌背主控、五指传感、电源电池、结构佩戴、固件协议、上位机、标定、制造测试和合规安全模块，让工程人员拿到后可以明确开工。</p>
+        <div class="meta">
+          <span class="pill">16 x BNO085 IMU</span>
+          <span class="pill">ESP32-S3</span>
+          <span class="pill">USB CDC + WiFi UDP</span>
+          <span class="pill">MuJoCo / CSV / Host App</span>
+          <span class="pill">右手 Alpha 样机</span>
+        </div>
+      </div>
+      <div class="hero-visual" aria-label="IMUGlove product sketch">
+        <svg viewBox="0 0 420 360" width="100%" height="100%" role="img" aria-label="五指手套传感器布局示意图">
+          <defs>
+            <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+              <feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#1f2d3d" flood-opacity=".16"/>
+            </filter>
+          </defs>
+          <path d="M175 280 C138 250 120 214 121 170 C121 135 141 112 164 118 C172 83 195 69 215 84 C227 54 254 48 271 70 C286 48 313 52 321 82 C344 75 365 92 363 123 C360 176 342 228 302 276 C274 309 212 311 175 280 Z" fill="#f6efe6" stroke="#d2b99e" stroke-width="3"/>
+          <rect x="163" y="205" width="106" height="76" rx="10" fill="#26384f" filter="url(#shadow)"/>
+          <rect x="178" y="220" width="76" height="42" rx="5" fill="#f8fbfd"/>
+          <text x="216" y="246" text-anchor="middle" font-size="14" font-weight="700" fill="#26384f">ESP32-S3</text>
+          <circle cx="216" cy="201" r="9" fill="#178f89"/>
+          <text x="216" y="192" text-anchor="middle" font-size="12" fill="#178f89" font-weight="700">IMU00</text>
+          <g stroke="#2364aa" stroke-width="5" stroke-linecap="round" fill="none">
+            <path d="M187 205 C163 178 151 151 154 122"/>
+            <path d="M205 204 C198 166 200 126 213 85"/>
+            <path d="M225 204 C228 163 242 119 263 72"/>
+            <path d="M244 207 C262 171 288 124 311 83"/>
+            <path d="M264 215 C301 183 332 148 351 116"/>
+          </g>
+          <g fill="#ffffff" stroke="#2364aa" stroke-width="3">
+            <circle cx="158" cy="128" r="10"/><circle cx="170" cy="161" r="10"/><circle cx="188" cy="192" r="10"/>
+            <circle cx="214" cy="91" r="10"/><circle cx="205" cy="139" r="10"/><circle cx="207" cy="181" r="10"/>
+            <circle cx="263" cy="78" r="10"/><circle cx="246" cy="130" r="10"/><circle cx="229" cy="181" r="10"/>
+            <circle cx="311" cy="90" r="10"/><circle cx="288" cy="136" r="10"/><circle cx="260" cy="185" r="10"/>
+            <circle cx="348" cy="121" r="10"/><circle cx="323" cy="153" r="10"/><circle cx="289" cy="189" r="10"/>
+          </g>
+          <g font-size="11" fill="#18212f" font-weight="700">
+            <text x="142" y="112">1</text><text x="154" y="148">2</text><text x="174" y="183">3</text>
+            <text x="200" y="74">4</text><text x="190" y="128">5</text><text x="191" y="172">6</text>
+            <text x="268" y="62">7</text><text x="251" y="119">8</text><text x="236" y="170">9</text>
+            <text x="319" y="78">10</text><text x="296" y="126">11</text><text x="269" y="175">12</text>
+            <text x="361" y="120">13</text><text x="336" y="154">14</text><text x="303" y="192">15</text>
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>1. 产品目标</h2>
+      <div class="grid cols-4">
+        <div class="metric"><strong>16</strong><span>IMU：掌背 1 个，五指各 3 个</span></div>
+        <div class="metric"><strong>100 Hz</strong><span>每路 IMU Alpha 目标输出频率</span></div>
+        <div class="metric"><strong>&lt; 50 ms</strong><span>WiFi 端到端 Alpha 验收上限</span></div>
+        <div class="metric"><strong>2 h</strong><span>Alpha 满电无线采集续航目标</span></div>
+      </div>
+      <div class="note">产品定位：Alpha 是专业实验室工程样机，不承诺消费级量产外观；Beta 开始进入结构、可靠性、制造测试、认证资料和小批量一致性。</div>
+    </section>
+
+    <section class="section">
+      <h2>2. 外部调研转化</h2>
+      <table>
+        <thead>
+          <tr><th>标杆来源</th><th>产品启发</th><th>转化为 IMUGlove 要求</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Rokoko Smartgloves II</td><td>强调无线、动捕流程和软件生态。</td><td>上位机必须有状态矩阵、标定、录制和可视化，不只输出串口数据。</td></tr>
+          <tr><td>MANUS Metagloves</td><td>专业用户关心延迟、无线/USB、可换电池和机器人集成。</td><td>PRD 明确 WiFi/USB 双链路、MuJoCo/robot bridge、续航和可维护性。</td></tr>
+          <tr><td>StretchSense MoCap Pro Fidelity</td><td>高端产品强调自由度覆盖、20 m 无线和 8 h 工作流。</td><td>Alpha 先保证 16 IMU 直接覆盖；Beta 再优化续航、无线范围和软件流程。</td></tr>
+          <tr><td>SenseGlove Nova 2</td><td>生态和佩戴完整性是产品价值的一部分。</td><td>需要结构固定、标定质量、SDK/ROS2 演进和可靠性矩阵。</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="section">
+      <h2>3. 系统架构</h2>
+      <div class="arch">
+        <div class="swimlane">
+          <div class="lane-title">Glove Body</div>
+          <div class="block"><b>GLV-PWR</b><br>1S LiPo、USB-C 充电、3V3_SYS、3V3_IMU、load switch、电量计</div>
+          <div class="block"><b>GLV-MCU</b><br>ESP32-S3 掌背主控、USB CDC、WiFi UDP、掌背 IMU</div>
+          <div class="block"><b>GLV-FGR</b><br>5 根手指传感条，15 个 BNO085，14P 接口</div>
+          <div class="block"><b>GLV-MEC</b><br>手套、掌背盒、腕背电池、指背固定和应力释放</div>
+        </div>
+        <div class="arrow">→</div>
+        <div class="swimlane">
+          <div class="lane-title">PC / Host / Robot</div>
+          <div class="block"><b>GLV-HOST</b><br>USB/WiFi 接收、BinaryFrameStream、状态 UI、CSV</div>
+          <div class="block"><b>GLV-CAL</b><br>佩戴检查、零位、握拳、单指屈伸、质量评分</div>
+          <div class="block"><b>Bridge</b><br>MuJoCo / Robot UDP 5010 hand pose 输出</div>
+          <div class="block"><b>GLV-MFG</b><br>EOL 测试、SN 追溯、报告生成</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>4. 模块地图</h2>
+      <div class="module-map">
+        <div class="module"><strong><span class="tag">MCU</span> 掌背主控板</strong><p>ESP32-S3、USB-C、WiFi、掌背 IMU、五指接口、测试点。</p></div>
+        <div class="module"><strong><span class="tag teal">FGR</span> 五指传感模块</strong><p>每指 3 个 BNO085 sensor island，14P 可更换接口。</p></div>
+        <div class="module"><strong><span class="tag green">PWR</span> 电源电池</strong><p>1S LiPo、充电保护、3V3 rail、电量计、温升和续航。</p></div>
+        <div class="module"><strong><span class="tag amber">MEC</span> 结构佩戴</strong><p>掌背盒、指背固定、腕背电池、应力释放和尺码。</p></div>
+        <div class="module"><strong><span class="tag purple">FW</span> 固件采集</strong><p>16 route、INT 事件、retry、stats、二进制帧。</p></div>
+        <div class="module"><strong><span class="tag">COM</span> 通信协议</strong><p>USB CDC + WiFi UDP 5011/5012，命令和重连。</p></div>
+        <div class="module"><strong><span class="tag teal">HOST</span> 上位机</strong><p>连接、IMU 矩阵、角度、电源、CSV、事件日志。</p></div>
+        <div class="module"><strong><span class="tag green">CAL</span> 标定</strong><p>佩戴检查、零位、轴向估计、质量评分、漂移监控。</p></div>
+        <div class="module"><strong><span class="tag amber">MFG</span> 制造测试</strong><p>EOL、SN/QR、烧录、8 秒采集、校准文件。</p></div>
+        <div class="module"><strong><span class="tag red">COMP</span> 合规安全</strong><p>无线、电池、RoHS/REACH、USB-C、温升、标签。</p></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>5. 关键接口</h2>
+      <div class="grid cols-2">
+        <div>
+          <h3>14P 手指模块接口</h3>
+          <table>
+            <tbody>
+              <tr><th>Pin</th><th>Net</th><th>用途</th></tr>
+              <tr><td>1</td><td>3V3_IMU</td><td>手指 IMU 电源</td></tr>
+              <tr><td>2</td><td>GND</td><td>回流地</td></tr>
+              <tr><td>3-5</td><td>SPI_SCK/MOSI/MISO</td><td>共享 SPI</td></tr>
+              <tr><td>6</td><td>RST</td><td>BNO085 reset</td></tr>
+              <tr><td>7-9</td><td>CS_A/B/C</td><td>每指 3 个 IMU 片选</td></tr>
+              <tr><td>10</td><td>RESERVED_CS/ID</td><td>模块 ID 或扩展</td></tr>
+              <tr><td>11-13</td><td>INT_A/B/C</td><td>每指 3 个 IMU 中断</td></tr>
+              <tr><td>14</td><td>GND/SHIELD</td><td>屏蔽/应力释放参考</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <h3>数据与命令接口</h3>
+          <table>
+            <tbody>
+              <tr><th>接口</th><th>端口/文件</th><th>说明</th></tr>
+              <tr><td>IMU UDP</td><td>5011</td><td>ESP32 到 PC 二进制帧</td></tr>
+              <tr><td>Command UDP</td><td>5012</td><td>PC 到 ESP32 命令</td></tr>
+              <tr><td>MuJoCo UDP</td><td>5010</td><td>PC 到 MuJoCo hand pose</td></tr>
+              <tr><td>USB CDC</td><td>COMx</td><td>烧录、调试、数据兜底</td></tr>
+              <tr><td>CSV</td><td>imu_raw / hand_pose / summary</td><td>数据集输出</td></tr>
+              <tr><td>Log</td><td>events.log</td><td>retry、reinit、WiFi、校准、电源事件</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>6. 验收矩阵</h2>
+      <table>
+        <thead>
+          <tr><th>ID</th><th>模块</th><th>测试</th><th>Alpha 通过标准</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>V-01</td><td>MCU</td><td>主控板 bring-up</td><td>USB、WiFi、电源、电量计、LED、按键、16 route map 正常。</td></tr>
+          <tr><td>V-02</td><td>FGR</td><td>单指 60 s 采集</td><td>每指 3 路 IMU sample_count >= 5700，p95 gap <= 15 ms。</td></tr>
+          <tr><td>V-03</td><td>FW</td><td>16 路 USB 60 s</td><td>每路 sample_count >= 5700，max gap <= 30 ms。</td></tr>
+          <tr><td>V-04</td><td>COM</td><td>16 路 WiFi 60 s</td><td>有效帧丢失率 < 1%，命令可用。</td></tr>
+          <tr><td>V-05</td><td>HOST</td><td>会话采集</td><td>生成 metadata、raw、pose、summary、events。</td></tr>
+          <tr><td>V-06</td><td>CAL</td><td>基础标定</td><td>标定 <= 2 min，输出 calibration_id 和 quality_score。</td></tr>
+          <tr><td>V-07</td><td>MEC</td><td>佩戴 10 min</td><td>不明显压痛，不掉线，抓握常见物体。</td></tr>
+          <tr><td>V-08</td><td>PWR</td><td>续航</td><td>满电 WiFi 采集 >= 2 h。</td></tr>
+          <tr><td>V-09</td><td>PWR/MEC</td><td>温升</td><td>皮肤接触区域 < 45 C。</td></tr>
+          <tr><td>V-10</td><td>MFG</td><td>EOL</td><td>Alpha <= 10 min，失败项可定位模块。</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="section">
+      <h2>7. 阶段路线</h2>
+      <div class="timeline">
+        <div class="phase"><b>TR0 PRD</b><span>Week 0</span>冻结 v0.3、模块 owner、Alpha 边界。</div>
+        <div class="phase"><b>TR1 台架</b><span>Week 1-2</span>16 路线束/模块完成 USB/WiFi 60 s。</div>
+        <div class="phase"><b>EVT-A 主控</b><span>Week 2-5</span>掌背主控板、电源、WiFi、route map。</div>
+        <div class="phase"><b>EVT-B 五指</b><span>Week 3-6</span>五指传感模块、佩戴结构、弯折初测。</div>
+        <div class="phase"><b>Alpha 整手</b><span>Week 6-8</span>10 min 佩戴采集、MuJoCo、温升、续航。</div>
+        <div class="phase"><b>Beta 输入</b><span>Week 8-10</span>ECO、成本、可靠性、制造测试建议。</div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>8. 风险热区</h2>
+      <table class="heat">
+        <tbody>
+          <tr><td>BNO085 FPC 扇出</td><td class="hot">高：Alpha 推荐刚性 sensor island，避免强行上标准 FPC。</td></tr>
+          <tr><td>16 路 SPI 时序</td><td class="hot">高：需要 MISO 串阻、CS 策略、8/12/16 分阶段压力测试。</td></tr>
+          <tr><td>佩戴滑移</td><td class="hot">高：结构定位和标定质量评分必须同步设计。</td></tr>
+          <tr><td>WiFi 丢包</td><td class="mid">中：保留 USB 兜底，支持广播和固定 IP。</td></tr>
+          <tr><td>电池温升/压迫</td><td class="hot">高：腕背固定、隔热、温升测试、低电量策略。</td></tr>
+          <tr><td>合规返工</td><td class="mid">中：早期选择认证模组，记录材料和电池资料。</td></tr>
+          <tr><td>上位机体验</td><td class="mid">中：必须让异常定位到 IMU ID、手指、指段和事件。</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="section">
+      <h2>9. 工程人员拿到 PRD 后的第一批任务</h2>
+      <div class="grid cols-3">
+        <div class="card"><h3>硬件</h3><p>冻结掌背主控板原理图、五指 14P 接口、电源 rail、测试点和 BNO085 sensor island 方案。</p></div>
+        <div class="card"><h3>结构</h3><p>设计掌背盒、腕背电池、指背固定、连接器应力释放和 M 号右手 Alpha 载体。</p></div>
+        <div class="card"><h3>固件</h3><p>扩展 16 route、CS backend、glove stats、power status、hand pose 和 WiFi/USB 双链路压力测试。</p></div>
+        <div class="card"><h3>上位机</h3><p>实现 16 路 IMU 矩阵、标定向导、CSV session、MuJoCo 转发和事件日志。</p></div>
+        <div class="card"><h3>测试</h3><p>建立 V-01 到 V-12 测试用例、60 s/10 min 采集脚本、温升、续航和弯折记录模板。</p></div>
+        <div class="card"><h3>供应链/质量</h3><p>收集 BNO085、ESP32-S3 模组、电池、FPC、织物、连接器的供应和合规资料。</p></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>10. 参考与正式文本</h2>
+      <p>正式 Markdown PRD：<a href="./product_design_spec.md">docs/product_design_spec.md</a></p>
+      <p>外部参考：<a href="https://www.rokoko.com/products/smartgloves-ii">Rokoko Smartgloves II</a>、<a href="https://www.manus-meta.com/products/compare-gloves">MANUS Metagloves</a>、<a href="https://stretchsense.com/mocap-pro-fidelity/">StretchSense MoCap Pro Fidelity</a>、<a href="https://www.senseglove.com/wp-content/uploads/2022/04/2021-03-17_SenseGlove_specsheet_Nova.pdf">SenseGlove Nova 2</a>、<a href="https://www.mdpi.com/1424-8220/20/4/1074">wearable hand pose survey</a>。</p>
+    </section>
+
+    <p class="footer">IMUGlove PRD v0.3 · 2026-05-27 · Alpha engineering input with Beta productization path</p>
+  </main>
+</body>
+</html>

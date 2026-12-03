@@ -1,0 +1,11 @@
+area,requirement,check_method,pass_condition
+outline,rigid island fits within main FPC stiffened sensor area,pcb_measurement,outline <= 12.0 mm x 8.5 mm
+stackup,standard rigid PCB process is used,fab_stackup_review,2-layer FR4 0.6-0.8 mm ENIG
+interface,8-signal island interface is used,schematic_review,pads match rigid_island_pinout.csv
+mode_straps,PS0 and PS1 select SPI mode,schematic_review,both straps connect to 3V3
+boot,R_BOOT pulls BOOT or BOOTN high,schematic_review,no normal-mode low strap on BOOT
+cap_routing,C_CAP is close to BNO085 CAP pad,pcb_measurement,CAP route length <= 2 mm
+power,C_VIN and C_BULK are close to VIN,pcb_measurement,local decoupling is adjacent to BNO085
+miso_protection,R_MISO is before the shared output pad,schematic_and_pcb_review,BNO085 MISO does not connect directly to island pad
+interrupt,INT is routed to interface pad,schematic_review,H_INTN is not left NC
+manufacturing,SMT assembly is feasible,dfm_review,no BNO085 pad/space violation under selected fab rules

@@ -1,0 +1,19 @@
+area,requirement,check_method,pass_condition
+connector_zone,14-pin 0.5 mm connector or tail uses fixed pinout,schematic_and_pcb_review,pins 1-14 match finger_flex_pinout.csv
+sensor_islands,U0-U3 each expose the 8-signal rigid island landing interface,schematic_and_pcb_review,pads match rigid_island_fpc_mapping.csv
+sensor_islands,V1 uses standard-process rigid BNO085 sensor islands,fanout_feasibility_review,main FPC does not directly fan out the BNO085 SIP
+sensor_islands,each island has visible Ux label and axis arrow,silkscreen_or_coverlay_review,label and arrow visible after assembly
+stiffeners,each rigid island landing area has local reinforcement only outside bend keepouts,mechanical_layer_review,reinforcement does not cross bend keepout
+bend_zones,bend zones contain no components pads vias test points or copper pours,pcb_drc_and_visual_review,no forbidden objects inside keepout polygons
+spi_routing,SPI_SCK has short route and continuous nearby ground reference,pcb_review,no unnecessary loops through bend zones
+island_mapping,each island's pad 7 and pad 8 map to the correct CSx and INTx nets,schematic_and_pcb_review,U0=CS0/INT0 U1=CS1/INT1 U2=CS2/INT2 U3=CS3/INT3
+island_power,3V3 and GND reach every rigid island landing pattern,pcb_review,all four landing patterns connect to shared power rails
+fpc_landing_routing,each rigid-island landing pad is routed to the correct bus spine net,kicad_drc_and_visual_review,0 DRC violations and 0 unconnected pads in bno085_finger_flex_rigid_island_drc.rpt
+panelization,FPC panel includes 5 mm border tooling holes and per-unit fiducials,jlc_panel_review,JLC FPC panel DFM accepts panel
+fabrication,Gerber drill BOM and CPL are generated after ERC/DRC pass,kicad_cli_or_gui,release files exist and match project revision
+mechanical_reference,adult medium index-finger geometry is used for v1,source_review,M0-M9 values are present in mechanical_measurements_template.csv
+strip_width,main FPC strip width is 8.5 mm except local sensor islands,pcb_measurement,strip width is 8.0-9.0 mm outside islands
+sensor_island_width,local stiffened sensor island width is no more than 12 mm,pcb_measurement,U0-U3 stiffeners are <= 12 mm wide
+bend_keepouts,MCP/PIP/DIP bend keepouts are 16/12/10 mm,pcb_measurement,keepout polygons match mechanical_measurements_template.csv
+trace_geometry,initial FPC routing uses conservative trace and space,pcb_drc,signal traces are >= 0.10 mm and clearance is >= 0.10 mm
+power_integrity,3V3 and GND use wider traces than signal traces,pcb_review,3V3 and GND are >= 0.25 mm where routing allows

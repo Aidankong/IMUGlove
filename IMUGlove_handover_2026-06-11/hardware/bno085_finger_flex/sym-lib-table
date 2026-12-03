@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "IMUGlove")(type "KiCad")(uri "${KIPRJMOD}/imuglove_flex.kicad_sym")(options "")(descr "IMUGlove finger flex schematic symbols"))
+)

@@ -1,0 +1,20 @@
+#pragma once
+
+// Copy this file to wifi_config.h and edit the values for your local network.
+// wifi_config.h is intentionally ignored by git so SSID/password stay local.
+
+#define LUXGLOVE_WIFI_ENABLED 1
+#define LUXGLOVE_WIFI_SSID "your-router-ssid"
+#define LUXGLOVE_WIFI_PASSWORD "your-router-password"
+
+// Empty target IP uses the ESP32-S3 subnet broadcast address.
+// If your router blocks broadcast or enables client isolation, set this to the
+// host PC address, for example "192.168.1.23".
+#define LUXGLOVE_WIFI_TARGET_IP ""
+
+#define LUXGLOVE_WIFI_DATA_PORT 5011
+#define LUXGLOVE_WIFI_COMMAND_PORT 5012
+
+// Keep transmit power low when the PC/router is nearby. This reduces ESP32-S3
+// current spikes and helps avoid BNO085 brownout on small 3.3 V rails.
+#define LUXGLOVE_WIFI_TX_POWER WIFI_POWER_2dBm

@@ -1,0 +1,33 @@
+island,pad,rigid_island_net,fpc_net,description
+U0,1,3V3,3V3,Shared 3.3 V rail
+U0,2,GND,GND,Shared ground return
+U0,3,SPI_SCK,SPI_SCK,Shared SPI clock
+U0,4,SPI_MOSI,SPI_MOSI,Shared SPI MOSI
+U0,5,SPI_MISO,SPI_MISO,Shared SPI MISO after island resistor
+U0,6,RST,RST,Shared reset
+U0,7,CS,CS0,U0 chip select
+U0,8,INT,INT0,U0 active-low data-ready interrupt
+U1,1,3V3,3V3,Shared 3.3 V rail
+U1,2,GND,GND,Shared ground return
+U1,3,SPI_SCK,SPI_SCK,Shared SPI clock
+U1,4,SPI_MOSI,SPI_MOSI,Shared SPI MOSI
+U1,5,SPI_MISO,SPI_MISO,Shared SPI MISO after island resistor
+U1,6,RST,RST,Shared reset
+U1,7,CS,CS1,U1 chip select
+U1,8,INT,INT1,U1 active-low data-ready interrupt
+U2,1,3V3,3V3,Shared 3.3 V rail
+U2,2,GND,GND,Shared ground return
+U2,3,SPI_SCK,SPI_SCK,Shared SPI clock
+U2,4,SPI_MOSI,SPI_MOSI,Shared SPI MOSI
+U2,5,SPI_MISO,SPI_MISO,Shared SPI MISO after island resistor
+U2,6,RST,RST,Shared reset
+U2,7,CS,CS2,U2 chip select
+U2,8,INT,INT2,U2 active-low data-ready interrupt
+U3,1,3V3,3V3,Shared 3.3 V rail
+U3,2,GND,GND,Shared ground return
+U3,3,SPI_SCK,SPI_SCK,Shared SPI clock
+U3,4,SPI_MOSI,SPI_MOSI,Shared SPI MOSI
+U3,5,SPI_MISO,SPI_MISO,Shared SPI MISO after island resistor
+U3,6,RST,RST,Shared reset
+U3,7,CS,CS3,U3 chip select
+U3,8,INT,INT3,U3 active-low data-ready interrupt

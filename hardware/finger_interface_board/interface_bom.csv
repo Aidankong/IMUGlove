@@ -1,0 +1,10 @@
+reference,value,package,quantity,notes
+FPC1,14P 0.5mm FPC connector,SMT,1,Match finger-flex contact orientation
+J2,J_ESP32 1x14 or 2x7 header,2.54mm,1,ESP32-S3 N16R8 validation harness
+J3,J_STM32_DEBUG 1x14 or 2x7 header,2.54mm optional,1,STM32 Blue Pill compatibility/debug harness
+R8-R11,10k,0402,4,Pull CS0-CS3 high before MCU config
+R12,10k,0402,1,Shared reset pull-up if not provided elsewhere
+R1-R7,0R or 33R,0402,7,Optional series damping footprints for SCK MOSI RST and CS0-CS3; first article may populate 0R
+C1,1uF,0402 or 0603,1,Local 3V3 decoupling near FPC connector
+TP1-TP2,test point,SMD,2,Power probing for 3V3 and GND
+TP3-TP14,test point,SMD,12,Bring-up probing for SPI RST CS and INT nets

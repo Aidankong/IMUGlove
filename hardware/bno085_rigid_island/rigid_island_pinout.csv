@@ -1,0 +1,9 @@
+pad,net_on_island,direction,connects_to,notes
+1,3V3,power,main_fpc_3V3,3.3 V only
+2,GND,power,main_fpc_GND,Common return
+3,SPI_SCK,input,main_fpc_SPI_SCK,Shared SPI clock
+4,SPI_MOSI,input,main_fpc_SPI_MOSI,Shared SPI MOSI
+5,SPI_MISO,output,main_fpc_SPI_MISO,After local 1 k MISO series resistor
+6,RST,input,main_fpc_RST,Shared active-low BNO085 reset
+7,CS,input,main_fpc_CSx,Maps to CS0 CS1 CS2 or CS3 by island position
+8,INT,output,main_fpc_INTx,Maps to INT0 INT1 INT2 or INT3 by island position

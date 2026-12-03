@@ -1,0 +1,15 @@
+pin,net,direction,description
+1,3V3,power,Shared 3.3 V rail for all four BNO085 islands
+2,GND,power,Shared ground return
+3,SPI_SCK,mcu_to_imu,Shared SPI clock
+4,SPI_MOSI,mcu_to_imu,Shared SPI MOSI
+5,SPI_MISO,imu_to_mcu,Shared SPI MISO after per-island 1 k series resistors
+6,RST,mcu_to_imu,Shared BNO085 reset
+7,CS0,mcu_to_u0,Chip select for hand/back reference IMU U0
+8,CS1,mcu_to_u1,Chip select for proximal phalanx IMU U1
+9,CS2,mcu_to_u2,Chip select for middle phalanx IMU U2
+10,CS3,mcu_to_u3,Chip select for distal phalanx IMU U3
+11,INT0,u0_to_mcu,Active-low H_INTN from U0
+12,INT1,u1_to_mcu,Active-low H_INTN from U1
+13,INT2,u2_to_mcu,Active-low H_INTN from U2
+14,INT3,u3_to_mcu,Active-low H_INTN from U3
